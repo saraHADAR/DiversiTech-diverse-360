@@ -57,8 +57,8 @@ npm run dev
 ```
 
 **Live URLs after deployment:**
-- Frontend: `https://your-app.netlify.app`
-- Backend API: `https://your-backend.onrender.com/api`
+- Frontend: `https://diverse-360.netlify.app`
+- Backend API: `https://diverse-360-backend.onrender.com/api`
 - Database: Managed by Supabase
 
 ---
@@ -80,7 +80,7 @@ Before starting, ensure you have accounts on:
 
 1. **Sign up/Login** to [Supabase](https://supabase.com)
 2. **Create New Project**
-   - Project name: `project-template-db` (or your choice)
+   - Project name: `diverse-360-db`
    - Database password: Generate and **save securely**
    - Region: Choose closest to your users
    - Click "Create new project"
@@ -151,10 +151,10 @@ git push origin main
 3. **Create New Web Service**
    - Click "New +" → "Web Service"
    - Connect your repository
-   - Select your `project-template` repository
+   - Select your `diverse-360` repository
 
 4. **Configure the service:**
-   - **Name**: `project-template-backend`
+   - **Name**: `diverse-360-backend`
    - **Region**: Oregon (or closest to your users)
    - **Branch**: `main`
    - **Root Directory**: `packages/backend`
@@ -173,7 +173,7 @@ In the Render dashboard, go to **Environment** tab and add:
 | Key | Value | Notes |
 |-----|-------|-------|
 | `NODE_ENV` | `production` | |
-| `CORS_ORIGIN` | `https://your-frontend-url.netlify.app` | Update after frontend deployment |
+| `CORS_ORIGIN` | `https://diverse-360.netlify.app` | Update after frontend deployment |
 | `SUPABASE_URL` | `https://xxxxx.supabase.co` | From Supabase dashboard |
 | `SUPABASE_ANON_KEY` | `eyJhbGciOiJIUzI1...` | From Supabase dashboard |
 | `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbGciOiJIUzI1...` | From Supabase dashboard (optional) |
@@ -182,7 +182,7 @@ In the Render dashboard, go to **Environment** tab and add:
 
 1. Click **"Create Web Service"**
 2. Wait for deployment (5-10 minutes)
-3. **Test your backend**: Visit `https://your-backend.onrender.com/api/health`
+3. **Test your backend**: Visit `https://diverse-360-backend.onrender.com/api/health`
 
 > 📝 **Save your backend URL** - you'll need it for frontend configuration!
 
@@ -199,7 +199,7 @@ In the Render dashboard, go to **Environment** tab and add:
    - Select your `project-template` repository
 
 3. **Configure the project:**
-   - **Project Name**: `project-template-frontend`
+   - **Project Name**: `diverse-360-frontend`
    - **Framework Preset**: Create React App
    - **Base Directory**: `packages/frontend`
    - **Build Command**: 
@@ -214,7 +214,7 @@ In Netlify dashboard, go to **Settings** → **Environment Variables**:
 
 | Key | Value | Environment |
 |-----|-------|-------------|
-| `REACT_APP_API_URL` | `https://your-backend.onrender.com/api` | Production |
+| `REACT_APP_API_URL` | `https://diverse-360-backend.onrender.com/api` | Production |
 | `REACT_APP_ENV` | `production` | Production |
 
 ### Step 3: Deploy
@@ -231,7 +231,7 @@ In Netlify dashboard, go to **Settings** → **Environment Variables**:
 
 1. **Go back to Render** (backend)
 2. **Update Environment Variables**:
-   - Set `CORS_ORIGIN` to your actual Netlify URL: `https://your-app.netlify.app`
+   - Set `CORS_ORIGIN` to your actual Netlify URL: `https://diverse-360.netlify.app`
 3. **Redeploy** the backend service
 
 ### Enable Auto-Deploy (Optional)
@@ -248,7 +248,7 @@ In Netlify dashboard, go to **Settings** → **Environment Variables**:
 ## ✅ Testing Your Production Setup
 
 ### 1. Health Check
-Visit: `https://your-backend.onrender.com/api/health`
+Visit: `https://diverse-360-backend.onrender.com/api/health`
 
 **Expected response:**
 ```json
@@ -264,7 +264,7 @@ Visit: `https://your-backend.onrender.com/api/health`
 ```
 
 ### 3. Frontend Application
-Visit: `https://your-app.netlify.app`
+Visit: `https://diverse-360.netlify.app`
 
 **Should show:**
 - ✅ Items list loads successfully
