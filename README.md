@@ -1,6 +1,8 @@
-# 🚀 Project template - Production Deployment Guide
+# Diverse360 - Production Deployment Guide
 
-A full-stack TypeScript monorepo with Express backend, React frontend, and Supabase database.
+A platform for Diversitech students and alumni, offering learning, jobs, and community.
+
+Powered by a TypeScript monorepo with Express, React, and Supabase.
 
 ## 🚀 Quick Start
 
