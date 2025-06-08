@@ -8,7 +8,7 @@ interface ItemCardProps {
 
 const ItemCard: React.FC<ItemCardProps> = ({ item, onClick }) => {
   return (
-    <div 
+    <div
       className="item-card"
       onClick={() => onClick?.(item)}
       style={{
