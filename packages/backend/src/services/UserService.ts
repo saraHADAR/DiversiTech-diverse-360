@@ -1,32 +1,47 @@
-import { User, users } from "../models/UserModel"
+import { createClient } from '@supabase/supabase-js'
+import { User } from "../models/UserModel"
+
+const supabaseUrl = process.env.SUPABASE_URL as string
+const supabaseKey = process.env.SUPABASE_ANON_KEY as string
+const supabase = createClient(supabaseUrl, supabaseKey)
 
 export const userService = {
-  getAllUsers(): User[] {
-    return users
+  async getAllUsers(): Promise<User[]> {
+    const { data, error } = await supabase.from('users').select('*')
+    if (error) throw error
+    return (data as User[]) || []
   },
 
-  getUserById(id: number): User | undefined {
-    return users.find(u => u.id === id)
+  async getUserById(id: number): Promise<User | null> {
+    const { data, error } = await supabase.from('users').select('*').eq('id', id).single()
+    if (error) {
+      if (error.message.includes("No rows found")) return null
+      throw error
+    }
+    return data as User
   },
 
-  createUser(newUser: Omit<User, "id">): User {
-    const id = users.length ? users[users.length - 1].id + 1 : 1
-    const user: User = { id, ...newUser }
-    users.push(user)
-    return user
+  async createUser(newUser: Omit<User, 'id'>): Promise<User> {
+    const { data, error } = await supabase.from('users').insert(newUser).select().single()
+    if (error) throw error
+    return data as User
   },
 
-  updateUser(id: number, updates: Partial<Omit<User, "id">>): User | null {
-    const userIndex = users.findIndex(u => u.id === id)
-    if (userIndex === -1) return null
-    users[userIndex] = { ...users[userIndex], ...updates }
-    return users[userIndex]
+  async updateUser(id: number, updates: Partial<Omit<User, 'id'>>): Promise<User | null> {
+    const { data, error } = await supabase.from('users').update(updates).eq('id', id).select().single()
+    if (error) {
+      if (error.message.includes("No rows found")) return null
+      throw error
+    }
+    return data as User
   },
 
-  deleteUser(id: number): boolean {
-    const index = users.findIndex(u => u.id === id)
-    if (index === -1) return false
-    users.splice(index, 1)
+  async deleteUser(id: number): Promise<boolean> {
+    const { error } = await supabase.from('users').delete().eq('id', id)
+    if (error) {
+      if (error.message.includes("No rows found")) return false
+      throw error
+    }
     return true
   },
 }

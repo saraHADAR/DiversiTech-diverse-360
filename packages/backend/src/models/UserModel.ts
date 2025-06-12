@@ -1,21 +1,16 @@
 export interface User {
-  id: number
+  id: string
   firstName: string
   lastName: string
   email: string
-  role: "student" | "manager"
   phone?: string
+  role: 'student' | 'manager'
+  group?: string
+  createdAt: Date
   isActive: boolean
+
 }
 
 export let users: User[] = [
-  {
-    id: 1,
-    firstName: "Yafit",
-    lastName: "Bar Shaul",
-    email: "yafit@example.com",
-    role: "student",
-    phone: "0501234567",
-    isActive: true,
-  },
+  
 ]

@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.8.2",
+    "@supabase/supabase-js": "^2.50.0",
     "multer": "^2.0.1",
     "react-redux": "^9.2.0",
     "zod": "^3.25.63"
