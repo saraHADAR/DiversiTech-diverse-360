@@ -10,10 +10,15 @@ export class DatabaseService {
       const supabaseUrl = process.env.SUPABASE_URL;
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
+      console.log(supabaseUrl);
+      console.log(supabaseKey);
+      
+      
       if (!supabaseUrl || !supabaseKey) {
         throw new Error('Missing Supabase configuration. Please check your environment variables.');
       }
-
+     
+      
       this.supabase = createClient(supabaseUrl, supabaseKey);
     }
     return this.supabase;
