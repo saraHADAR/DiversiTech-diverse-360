@@ -9,6 +9,11 @@ export interface SignUpFormValues {
   group?: string;
 }
 
+export interface LogInValues{
+  userName:string;
+  password:string;
+}
+
 export interface User {
   id: string;
   firstName: string;
