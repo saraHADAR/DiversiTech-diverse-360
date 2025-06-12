@@ -20,6 +20,7 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.8.2",
     "multer": "^2.0.1",
+    "react-material-ui-carousel": "^3.4.2",
     "react-redux": "^9.2.0",
     "zod": "^3.25.63"
   }
