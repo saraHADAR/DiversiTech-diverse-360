@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { uploadFile, deleteFile, downloadFile } from '../services/supabaseFileService';
+import { uploadFile, deleteFile } from '../services/supabaseFileService';
 
 export const handleFileUpload = async (
   req: Request & { file?: Express.Multer.File },
