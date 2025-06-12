@@ -4,6 +4,8 @@ dotenv.config();
 import express from 'express';
 import cors from 'cors';
 
+
+import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 
 const app = express();
@@ -18,6 +20,7 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
+app.use('/files', ResumeRoute);
 
 // Server start & database initialization
 app.listen(PORT, async () => {
