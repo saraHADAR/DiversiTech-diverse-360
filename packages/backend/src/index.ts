@@ -4,6 +4,7 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
+import userRoutes from '../src/routes/UserRoute';
 
 import { databaseService } from './services/databaseService';
 
@@ -20,8 +21,9 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
+app.use('/api/users', userRoutes);
 
-
+console.log(PORT);
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
