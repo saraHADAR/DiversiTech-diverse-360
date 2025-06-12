@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Item } from '@base-project/shared';
 import { apiService } from './services/api';
-import ItemCard from './components/ItemCard';
+import ItemCard from './old/ItemCard';
 import './App.css';
 
 function App() {
