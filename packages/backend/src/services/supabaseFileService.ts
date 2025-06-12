@@ -13,6 +13,7 @@ export const uploadFile = async (filePath: string, file: Buffer) => {
   
   return data;
 };
+
 export const deleteFile = async (filePath: string) => {
   const { data, error } = await supabase.storage
     .from('user-files-uploads')
@@ -33,3 +34,4 @@ export const deleteFile = async (filePath: string) => {
 
 //   return data;
 // };
+
