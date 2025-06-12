@@ -4,9 +4,8 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
-import healthRoutes from './routes/health';
-import itemsRoutes from './routes/items';
-import { databaseService } from './services/database';
+
+import { databaseService } from './services/databaseService';
 
 
 const app = express();
@@ -21,8 +20,6 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
-app.use('/api/health', healthRoutes);
-app.use('/api/items', itemsRoutes);
 
 
 app.listen(PORT, async () => {
