@@ -18,6 +18,9 @@
     "concurrently": "^8.2.2"
   },
   "dependencies": {
-    "multer": "^2.0.1"
+    "@reduxjs/toolkit": "^2.8.2",
+    "multer": "^2.0.1",
+    "react-redux": "^9.2.0",
+    "zod": "^3.25.63"
   }
 }
