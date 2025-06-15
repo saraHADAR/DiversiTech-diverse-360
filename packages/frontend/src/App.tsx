@@ -5,6 +5,7 @@ import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LoginPage from './features/auth/LoginPage';
 
+
 function HomePage() {
   return <h2>Welcome to the Base Project Home</h2>;
 }
