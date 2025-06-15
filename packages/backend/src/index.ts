@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
+import coursesRouter from './routes/CourseRoute'
 dotenv.config();
 
 import express from 'express';
@@ -26,6 +27,7 @@ app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
 app.use('/api/users',userRouter);
   
+app.use('/courses',coursesRouter)
 // Server start & database initialization
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);

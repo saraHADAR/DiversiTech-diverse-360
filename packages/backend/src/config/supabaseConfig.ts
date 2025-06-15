@@ -7,5 +7,3 @@ const supabaseKey = process.env.SUPABASE_ANON_KEY as string;
 
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
-
-
