@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import LogInForm from './components/LogInForm';
 import {
-  auth,
+ auth,
   googleProvider,
   githubProvider,
   // facebookProvider אם תשתמשי בו בהמשך
@@ -12,8 +12,8 @@ export default function LogInPage() {
   const [loading, setLoading] = useState(false);
 
   const handleLogIn = (data: any) => {
-    console.log('Form Data:', data);
-    alert('הטופס נשלח! תבדקי את הקונסולה');
+    // console.log('Form Data:', data);
+    // alert('הטופס נשלח! תבדקי את הקונסולה');
   };
 
   const handleGoogleLogIn = async () => {
