@@ -4,7 +4,7 @@ import { Forum } from "./forumTypes"; // שים לב: צריך גם לשנות �
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getAllForums: builder.query<Forum[], void>({
-      query: () => "/getAllForumsSortedByActivity",
+      query: () => "forums/",
       providesTags: ["Forum"],
     }),
 
@@ -13,9 +13,14 @@ const forumApiSlice = apiSlice.injectEndpoints({
       providesTags: ["Forum"],
     }),
 
+    getForumByTitle: builder.query<Forum, string>({
+      query: (title) => `/forums/title/${title}`,
+      providesTags: ["Forum"],
+    }),
+
     createForum: builder.mutation<Forum, Forum>({
       query: (newForum) => ({
-        url: "/addForum",
+        url: "forums/",
         method: "POST",
         body: newForum,
       }),
@@ -24,7 +29,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
     updateForum: builder.mutation<Forum, Forum>({
       query: (updatedForum) => ({
-        url: `/forums/${updatedForum.id}`,
+        url: `forums/${updatedForum.id}/${updatedForum.permissions}`,
         method: "PUT",
         body: updatedForum,
       }),
@@ -33,7 +38,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
     deleteForum: builder.mutation<void, string>({
       query: (id) => ({
-        url: `/deleteForum/${id}`,
+        url: `forums/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["Forum"],
@@ -44,6 +49,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 export const {
   useGetAllForumsQuery,
   useGetForumByIdQuery,
+  useGetForumByTitleQuery,
   useCreateForumMutation,
   useUpdateForumMutation,
   useDeleteForumMutation,
