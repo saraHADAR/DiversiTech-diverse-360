@@ -3,8 +3,11 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
+
 import CoursesPage from './features/courses/CoursesPage';
 // import logInPage from './features/auth/LoginPage';
+
+import LoginPage from './features/auth/LoginPage';
 
 
 
