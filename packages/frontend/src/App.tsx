@@ -9,11 +9,9 @@ import CoursesPage from './features/courses/CoursesPage';
 
 import LoginPage from './features/auth/LoginPage';
 
+import HomePage from './features/home/HomePage';
 
 
-function HomePage() {
-  return <h2>Welcome to the Base Project Home</h2>;
-}
 
 function App() {
   return (
