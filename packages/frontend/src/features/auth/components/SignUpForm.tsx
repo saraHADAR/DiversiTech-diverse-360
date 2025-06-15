@@ -9,7 +9,12 @@ const signUpSchema = z.object({
   firstName: z.string().min(2, 'שם פרטי חובה'),
   lastName: z.string().min(2, 'שם משפחה חובה'),
   email: z.string().email('כתובת אימייל לא תקינה'),
-  password: z.string().min(6, 'הסיסמה חייבת להיות לפחות 6 תווים'),
+  password: z.string()
+  .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
+  .regex(/[A-Z]/, 'הסיסמה חייבת להכיל אות גדולה באנגלית')
+  .regex(/[a-z]/, 'הסיסמה חייבת להכיל אות קטנה באנגלית')
+  .regex(/[0-9]/, 'הסיסמה חייבת להכיל ספרה')
+  .regex(/[^A-Za-z0-9]/, 'הסיסמה חייבת להכיל תו מיוחד'),
   phone: z.string().optional(),
   role: z.enum(['student', 'manager']),
   group: z.string().optional(),
@@ -63,7 +68,7 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn }: Sig
         </div>
 
         <div>
-          <label>טלפון (אופציונלי)</label>
+          <label>טלפון</label>
           <input {...register('phone')} />
         </div>
 
@@ -77,7 +82,7 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn }: Sig
         </div>
 
         <div>
-          <label>קבוצה (אופציונלי)</label>
+          <label>קבוצה</label>
           <input {...register('group')} />
         </div>
 
