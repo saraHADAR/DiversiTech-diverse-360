@@ -14,11 +14,17 @@
     "install:all": "npm install && npm install --workspace=packages/backend && npm install --workspace=packages/frontend && npm install --workspace=packages/shared"
   },
   "devDependencies": {
+    "@types/body-parser": "^1.19.6",
+    "@types/http-errors": "^2.0.5",
     "@types/multer": "^1.4.13",
+    "@types/node": "^24.0.1",
+    "@types/send": "^0.17.5",
+    "@types/serve-static": "^1.15.8",
     "concurrently": "^8.2.2"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
+    "@mui/material": "^7.1.1",
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.50.0",
     "multer": "^2.0.1",
