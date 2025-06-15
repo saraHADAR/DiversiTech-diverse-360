@@ -3,6 +3,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
+import UsersList from './features/users/components/UsersList';
 
 function HomePage() {
   return <h2>Welcome to the Base Project Home</h2>;
