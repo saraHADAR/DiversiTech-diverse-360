@@ -10,6 +10,9 @@ import cors from 'cors';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 
+import courseRoutes from './routes/CourseRoute';
+
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN;
@@ -22,6 +25,8 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
+app.use('/api/courses', courseRoutes);
+
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
 
@@ -35,7 +40,7 @@ app.listen(PORT, async () => {
     console.log('🗄️ Initializing database...');
     try {
       databaseService.canInitialize();
-      await databaseService.initializeSampleData();
+      // await databaseService.initializeSampleData();
       console.log('✅ Database initialized successfully');
     } catch (error) {
       console.error('❌ Database initialization failed');
