@@ -5,6 +5,8 @@ import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LoginPage from './features/auth/LoginPage';
 
+import DeleteCVButton from './features/resume/components/DeleteCVButton';
+
 
 function HomePage() {
   return <h2>Welcome to the Base Project Home</h2>;
@@ -20,6 +22,8 @@ function App() {
             <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>
           </nav>
         </header>
+
+  <DeleteCVButton />
 
         <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
           <Routes>
