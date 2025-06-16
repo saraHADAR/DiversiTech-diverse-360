@@ -3,24 +3,25 @@ import { Forum } from "./forumTypes"; // שים לב: צריך גם לשנות �
 
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+
     getAllForums: builder.query<Forum[], void>({
-      query: () => "forums/",
+      query: () => "api/forums",
       providesTags: ["Forum"],
     }),
 
     getForumById: builder.query<Forum, string>({
-      query: (id) => `/forums/${id}`,
+      query: (id) => `api/forums/${id}`,
       providesTags: ["Forum"],
     }),
 
     getForumByTitle: builder.query<Forum, string>({
-      query: (title) => `/forums/title/${title}`,
+      query: (title) => `api/forums/title/${title}`,
       providesTags: ["Forum"],
     }),
 
     createForum: builder.mutation<Forum, Forum>({
       query: (newForum) => ({
-        url: "forums/",
+        url: "api/forums",
         method: "POST",
         body: newForum,
       }),
@@ -29,7 +30,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
     updateForum: builder.mutation<Forum, Forum>({
       query: (updatedForum) => ({
-        url: `forums/${updatedForum.id}/${updatedForum.permissions}`,
+      url: `api/forums/${updatedForum.id}/permissions`,
         method: "PUT",
         body: updatedForum,
       }),
@@ -38,7 +39,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
     deleteForum: builder.mutation<void, string>({
       query: (id) => ({
-        url: `forums/${id}`,
+        url: `api/forums/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["Forum"],

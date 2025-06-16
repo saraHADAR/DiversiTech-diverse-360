@@ -1,54 +1,56 @@
 import { useState } from "react";
 import AddForum from "./components/AddForum";
+import DisplayAllForums from "./components/DisplayAllForums";
 
-export default function ForumPage() {
-  const [showModal, setShowModal] = useState(false);
+export default function CreateForumPage() {
+  const [showForm, setShowForm] = useState(false);
 
   return (
-    <>
-      <button onClick={() => setShowModal(true)}>צור פורום חדש</button>
+    <div style={{ display: "flex", height: "100vh" }}>
+      <div style={{ flex: 2, padding: "1rem", backgroundColor: "#f9f9f9" }}>
+      {/* פה אמור להיות תוכן הצ'א הנוכחי */}
+      </div>
+      {/* אזור ימני – פורומים */}
+      <div
+        style={{
+          flex: 1,
+          padding: "1rem",
+          borderRight: "1px solid #ccc",
+          display: "flex",
+          flexDirection: "column",
+          gap: "1rem",
+          backgroundColor: "#fff",
+        }}
+      >
+        <DisplayAllForums />
 
-      {showModal && (
-        <div style={overlayStyle}>
-          <div style={modalStyle}>
-            <button style={closeButtonStyle} onClick={() => setShowModal(false)}>
-              סגור ✖
-            </button>
+        <button
+          onClick={() => setShowForm((prev) => !prev)}
+          style={{
+            padding: "0.5rem",
+            backgroundColor: "#007bff",
+            color: "#fff",
+            border: "none",
+            borderRadius: "4px",
+            cursor: "pointer",
+          }}
+        >
+          {showForm ? "סגור טופס יצירה" : "צור פורום חדש"}
+        </button>
+
+        {showForm && (
+          <div
+            style={{
+              padding: "1rem",
+              border: "1px solid #ccc",
+              borderRadius: "6px",
+              backgroundColor: "#f2f2f2",
+            }}
+          >
             <AddForum />
           </div>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 }
-
-// סגנונות בסיסיים – אפשר להחליף ב־Tailwind או CSS Modules
-const overlayStyle: React.CSSProperties = {
-  position: "fixed",
-  top: 0, left: 0,
-  width: "100vw",
-  height: "100vh",
-  backgroundColor: "rgba(0, 0, 0, 0.5)",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  zIndex: 1000,
-};
-
-const modalStyle: React.CSSProperties = {
-  backgroundColor: "#fff",
-  padding: "2rem",
-  borderRadius: "10px",
-  minWidth: "400px",
-  position: "relative",
-};
-
-const closeButtonStyle: React.CSSProperties = {
-  position: "absolute",
-  top: "0.5rem",
-  right: "0.5rem",
-  background: "none",
-  border: "none",
-  fontSize: "1.2rem",
-  cursor: "pointer",
-};

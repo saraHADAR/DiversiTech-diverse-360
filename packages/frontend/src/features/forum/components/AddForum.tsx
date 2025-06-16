@@ -1,32 +1,30 @@
 import { useForm, Controller } from "react-hook-form";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useCreateForumMutation } from "../fourmApi";
-import { ForumPermissions } from "../forumTypes";
+import { Forum } from "../forumTypes";
 import { useState } from "react";
 
-// סכימת ולידציה
+// סכימת ולידציה עם Zod
 const forumSchema = z.object({
   title: z.string().min(1, "יש להזין שם פורום"),
-  description: z.string().min(1, "יש להזין תיאור"),
+  description: z.string().optional(),
   isPublic: z.boolean(),
-  allowedUserIds: z.array(z.string()).optional(),
+  allowedUserIds: z.array(z.string()),
   academicCycleId: z.string().min(1, "יש לבחור מחזור לימודים"),
 });
 
-type ForumFormData = z.infer<typeof forumSchema>;
+type ForumFormValues = z.infer<typeof forumSchema>;
 
 export default function CreateForumForm() {
-  const [createForum, { isLoading, isError, error }] = useCreateForumMutation();
+  const [createForum] = useCreateForumMutation();
   const {
     register,
     control,
     handleSubmit,
-    watch,
     reset,
-    setValue,
     formState: { errors },
-  } = useForm<ForumFormData>({
+  } = useForm<ForumFormValues>({
     resolver: zodResolver(forumSchema),
     defaultValues: {
       title: "",
@@ -37,78 +35,66 @@ export default function CreateForumForm() {
     },
   });
 
-  const isPublic = watch("isPublic");
-
-  const onSubmit = async (data: ForumFormData) => {
-    const permissions: ForumPermissions = {
-      isPublic: data.isPublic,
-      allowedUserIds: data.isPublic ? [] : data.allowedUserIds || [],
-      academicCycleId: data.academicCycleId,
+  const onSubmit = async (data: ForumFormValues) => {
+    const newForum: Forum = {
+      id: "", // ייווצר בשרת
+      title: data.title,
+      description: data.description ?? "",
+      created_by_user_id: "", // תוסיפי לפי מערכת ההרשאות שלך
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      Forum_Permissions: {
+        isPublic: data.isPublic,
+        allowedUserIds: data.allowedUserIds,
+        academicCycleId: data.academicCycleId,
+      },
     };
 
-    await createForum({
-      title: data.title,
-      description: data.description,
-      createdByUserId: "CURRENT_USER_ID", // יש להחליף במזהה המשתמש הנוכחי
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      permissions,
-      id: crypto.randomUUID(), // יצירת מזהה רנדומלי, אפשר לשנות בהתאם ל־Backend
-    });
-
-    reset();
+    try {
+      await createForum(newForum).unwrap();
+      reset();
+      alert("הפורום נוצר בהצלחה!");
+    } catch (e) {
+      console.error(e);
+      alert("אירעה שגיאה ביצירת הפורום.");
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div>
-        <label>שם פורום</label>
+    <form onSubmit={handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <label>
+        שם הצ'אט:
         <input {...register("title")} />
-        {errors.title && <p>{errors.title.message}</p>}
-      </div>
+        {errors.title && <span>{errors.title.message}</span>}
+      </label>
 
-      <div>
-        <label>תיאור</label>
-        <textarea {...register("description")} />
-        {errors.description && <p>{errors.description.message}</p>}
-      </div>
+      <label>
+        תיאור:
+        <input {...register("description")} />
+      </label>
 
-      <div>
-        <label>
-          <input type="checkbox" {...register("isPublic")} />
-          פורום ציבורי
-        </label>
-      </div>
+      <label>
+        ציבורי?
+        <input type="checkbox" {...register("isPublic")} />
+      </label>
 
-      {!isPublic && (
-        <div>
-          <label>משתמשים מורשים (IDs)</label>
-          <input
-            {...register("allowedUserIds")}
-            placeholder="הפרד עם פסיקים"
-            onChange={(e) =>
-              setValue("allowedUserIds", e.target.value.split(",").map(s => s.trim()))
-            }
-          />
-        </div>
-      )}
+      <label>
+        משתמשים מורשים (IDs מופרדים בפסיקים):
+        <input
+          {...register("allowedUserIds", {
+            setValueAs: (value) =>
+              typeof value === "string" ? value.split(",").map((s) => s.trim()) : [],
+          })}
+        />
+      </label>
 
-      <div>
-        <label>מחזור לימודים</label>
-        <select {...register("academicCycleId")}>
-          <option value="">בחר מחזור</option>
-          <option value="cycle1">מחזור א</option>
-          <option value="cycle2">מחזור ב</option>
-        </select>
-        {errors.academicCycleId && <p>{errors.academicCycleId.message}</p>}
-      </div>
+      <label>
+        מחזור לימודים:
+        <input {...register("academicCycleId")} placeholder="הזיני מזהה מחזור" />
+        {errors.academicCycleId && <span>{errors.academicCycleId.message}</span>}
+      </label>
 
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? "שולח..." : "צור פורום"}
-      </button>
-
-      {isError && <p>שגיאה בשליחה: {(error as any).data?.message || "לא ידועה"}</p>}
+      <button type="submit">צור פורום</button>
     </form>
   );
 }
-
