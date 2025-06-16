@@ -1,18 +1,16 @@
 import React from 'react';
 import SignUp from './components/SignUpForm';
-import axios from 'axios';
-
+import { useCreateUserMutation } from '../../app/apiSlice'
 export default function SignUpPage() {
+  const [createUser, { isLoading }] = useCreateUserMutation();
   const handleSignUp = async (data: any) => {
     try {
-      const response = await axios.post('http://localhost:3001/api/users', data);
-      console.log('📦 response.data:', response.data);
-
-alert(`המשתמש ${response.data.data.firstName} נוצר בהצלחה`);
+      const response = await createUser(data).unwrap(); 
+      console.log('📦 response.data:', response);
+      alert(`המשתמש ${response.data.firstName} נוצר בהצלחה`);
     } catch (error: any) {
-      if (error.response) {
-        alert(`שגיאה: ${error.response.data.message}`);
-      }
+      // console.error('❌ Error:', error);
+      alert(`שגיאה: ${error?.data?.message || 'שגיאה כללית'}`);
     }
   };
 
