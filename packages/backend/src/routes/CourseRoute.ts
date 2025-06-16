@@ -1,17 +1,18 @@
-// import express from 'express';
-// import { handleCreateCourse } from '../controllers/CourseController';
-
-// const router = express.Router();
-
-// router.post('/api', handleCreateCourse);
-
-// export default router;
-
 import express, { Router } from 'express';
-import { handleCreateCourse } from '../controllers/CourseController';
+import { CourseController } from "../controllers/CourseController"
 
-const router: Router = express.Router();//?????
+// const router: Router = express.Router();//?????
 
-router.post('/api', handleCreateCourse);
+const router: Router = Router()
+console.log("-------------------");
 
-export default router;
+const courseController = new CourseController(); 
+router.get('/', courseController.getAllCourses)
+router.get('/subject/:subject',courseController.getCoursesBySubject )
+router.get('/lecturer/:lecturer', courseController.getCoursesByLecturer)
+router.get('/:title', courseController.getCourseBtTitle)
+router.put('/course/:id', courseController.updateCourseController);
+router.post('/api', courseController.CreateCourse);
+
+export default router
+

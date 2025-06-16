@@ -1,7 +1,7 @@
-import express from 'express';
+import express, { Router } from 'express';
 import multer from 'multer';
 import { handleFileDelete, handleFileUpload } from '../controllers/ResumeController';
-const router = express.Router();
+const router:Router = express.Router();
 const upload = multer();
 router.post('/', upload.single('file'), handleFileUpload);
 router.delete('/:path', handleFileDelete);
