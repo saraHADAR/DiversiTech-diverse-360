@@ -11,8 +11,7 @@ import cors from 'cors';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 
-import courseRoutes from './routes/CourseRoute';
-
+import courseRoutes from '../src/routes/CourseRoute';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +29,13 @@ app.use('/api/courses', courseRoutes);
 
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
+  console.log('GET /api/forums called');
+
+console.log("✅ forumRoute mounted at /api/forums");
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
 
 app.use('/api/users',userRouter);
  
@@ -45,7 +51,6 @@ app.listen(PORT, async () => {
     console.log('🗄️ Initializing database...');
     try {
       databaseService.canInitialize();
-      // await databaseService.initializeSampleData();
       console.log('✅ Database initialized successfully');
     } catch (error) {
       console.error('❌ Database initialization failed');

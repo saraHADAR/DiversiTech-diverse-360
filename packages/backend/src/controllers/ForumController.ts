@@ -4,6 +4,7 @@ import { forumService } from '../services/ForumService';
 
 export const getAllForumsSortedByActivity = async (req: Request, res: Response) => {
   try {
+    console.log('GET /api/forums hit');
     const forums = await forumService.getAllForumsSortedByActivity();
     res.json(forums);
   } catch (error) {

@@ -1,8 +1,8 @@
-import express, { Router } from 'express';
+
+import { Router } from "express"
 import { CourseController } from "../controllers/CourseController"
 
 // const router: Router = express.Router();//?????
-
 const router: Router = Router()
 console.log("-------------------");
 
@@ -13,6 +13,5 @@ router.get('/lecturer/:lecturer', courseController.getCoursesByLecturer)
 router.get('/:title', courseController.getCourseBtTitle)
 router.put('/course/:id', courseController.updateCourseController);
 router.post('/api', courseController.CreateCourse);
-
 export default router
 

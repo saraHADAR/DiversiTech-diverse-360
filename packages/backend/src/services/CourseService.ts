@@ -1,8 +1,6 @@
-import { supabase } from '../config/supabaseConfig';
+
 import { Course } from "../models/CourseModel"
-
-
-
+import { supabase } from '../config/supabaseConfig';
 export const courseService = {
     async getAllCourses(): Promise<Course[]> {
         const { data, error } = await supabase
@@ -98,8 +96,6 @@ export const courseService = {
         console.log('✅ עדכון קורס:', data);
         return data as Course[];
     },
-
-
     async createCourse(courseData: Course) {
         const { title, description, uploadedAt, videoUrl } = courseData;
 
