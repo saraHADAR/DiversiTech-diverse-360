@@ -2,8 +2,8 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
-import SignUpPage from './features/auth/SignUpPage';
-import LoginPage from './features/auth/LogInPage';
+import SignUpPage from '../src/features/auth/SignUpPage';
+import LoginPage from '../src/features/auth/LoginPage'
 
 
 function HomePage() {
