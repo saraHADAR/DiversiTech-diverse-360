@@ -31,7 +31,10 @@ const DisplayAllForums = () => {
         </div>
       ))}
     </div>
+
+
   );
 };
 
 export default DisplayAllForums;
+
