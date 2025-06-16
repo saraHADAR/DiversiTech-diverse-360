@@ -3,7 +3,9 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
-import LoginPage from './features/auth/LogInPage';
+import LoginPage from './features/auth/LoginPage';
+import ForumPage from './features/forum/ForumPage';
+
 
 
 function HomePage() {
@@ -17,7 +19,7 @@ function App() {
         <header className="App-header">
           <h1>Base Project</h1>
           <nav>
-            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>
+            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/forum">Forums</Link>
           </nav>
         </header>
 
@@ -26,6 +28,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forum" element={<ForumPage/>} /> 
           </Routes>
         </main>
       </div>
