@@ -1,17 +1,21 @@
 import { Forum, ForumPermissions } from '../models/ForumModel';
 import { supabase } from '../config/supabaseConfig';
+import { log } from 'console';
 
 export class ForumService {
-  private readonly tableName = 'forums';
+  private readonly tableName = 'forum';
 
   async getAllForumsSortedByActivity(): Promise<Forum[]> {
     const { data, error } = await supabase
       .from(this.tableName)
       .select('*')
-      .order('createdAt', { ascending: false });
+      .order('created_at', { ascending: false });
+      console.log(data);
+      console.log(error)  
     if (error) throw error;
     return data || [];
-  }
+    
+  } 
 
   async addForum(forum: Omit<Forum, 'id'>): Promise<Forum> {
     const { data, error } = await supabase
