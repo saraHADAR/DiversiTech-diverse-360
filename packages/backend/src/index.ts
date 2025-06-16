@@ -28,7 +28,7 @@ app.use('/jobs', jobRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
-app.use('/users', userRouter);
+app.use('/api/users', userRouter);
 app.use('/courses', coursesRouter);
 
 // Start Server
