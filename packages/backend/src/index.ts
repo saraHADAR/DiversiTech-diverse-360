@@ -24,6 +24,9 @@ app.use(express.json());
 // Routes
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
+  console.log('GET /api/forums called');
+
+console.log("✅ forumRoute mounted at /api/forums");
 
 // Server start & database initialization
 app.listen(PORT, async () => {
@@ -35,7 +38,7 @@ app.listen(PORT, async () => {
     console.log('🗄️ Initializing database...');
     try {
       databaseService.canInitialize();
-      await databaseService.initializeSampleData();
+     // await databaseService.initializeSampleData();
       console.log('✅ Database initialized successfully');
     } catch (error) {
       console.error('❌ Database initialization failed');
