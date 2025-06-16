@@ -1,10 +1,14 @@
-import React from 'react'
+import { useGetAllCoursesQuery } from "./coursesApi"
 
 const CoursesPage = () => {
+  const { data: AllCourses } = useGetAllCoursesQuery()
+  console.log(AllCourses);
   return (
-    <div>
-      
-    </div>
+    <>
+      <div>
+        קורסים
+      </div>
+    </>
   )
 }
 

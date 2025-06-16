@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import forumRoute from './routes/ForumRoute';
-
+import userRouter from './routes/UserRoute';
+import coursesRouter from './routes/CourseRoute'
 dotenv.config();
 
 import express from 'express';
@@ -9,7 +10,7 @@ import cors from 'cors';
 
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
-
+import courseRoutes from '../src/routes/CourseRoute';
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN;
@@ -27,6 +28,10 @@ app.use('/api/forums',forumRoute);
   console.log('GET /api/forums called');
 
 console.log("✅ forumRoute mounted at /api/forums");
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
 
 // Server start & database initialization
 app.listen(PORT, async () => {
