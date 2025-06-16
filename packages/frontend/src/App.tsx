@@ -12,8 +12,6 @@ import DisplayAllForums from './features/forum/components/DisplayAllForums';
 
 import HomePage from './features/home/HomePage';
 
-import HomePage from './features/home/HomePage';
-
 
 
 function App() {

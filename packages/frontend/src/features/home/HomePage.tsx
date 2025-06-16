@@ -5,6 +5,7 @@ import ProjectList from "../home/components/ProjectList";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store";
 
+
 const HomePage: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
 

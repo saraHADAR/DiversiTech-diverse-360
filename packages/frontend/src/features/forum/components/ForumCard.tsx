@@ -1,7 +1,12 @@
 import React, { useState } from "react";
-import {Forum} from "./../forumTypes"
+import { Forum } from "../forumTypes";
 
-const ForumCard = ({ forum }: { forum: Forum }) => {
+interface ForumCardProps {
+  forum: Forum;
+  onEditClick: () => void;
+}
+
+const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const styles = {
@@ -73,7 +78,15 @@ const ForumCard = ({ forum }: { forum: Forum }) => {
           </button>
           {isDropdownOpen && (
             <div style={styles.dropdown}>
-              <button style={styles.dropdownItem}>✏️ עדכן</button>
+              <button
+                style={styles.dropdownItem}
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  onEditClick();
+                }}
+              >
+                ✏️ עדכן
+              </button>
               <button style={styles.dropdownItem}>🗑️ מחק</button>
             </div>
           )}
