@@ -48,11 +48,11 @@ export default function LogInPage() {
 
   return (
     <>
-      {/* <LogInForm
+      <LogInForm
         onSubmit={handleLogIn}
-        // onGoogleLogIn={handleGoogleLogIn}
-        // onGithubLogIn={handleGithubLogIn}
-      /> */}
+        onGoogleLogIn={handleGoogleLogIn}
+        onGithubLogIn={handleGithubLogIn}
+      />
     </>
   );
 }
