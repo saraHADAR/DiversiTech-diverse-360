@@ -11,9 +11,6 @@ import HomePage from './features/home/HomePage';
 
 
 
-
-
-
 function App() {
   return (
     <BrowserRouter>
