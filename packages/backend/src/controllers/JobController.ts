@@ -27,7 +27,6 @@ export const createJob = async (req: Request, res: Response) => {
     res.status(201).json(data?.[0]);
   };
   
-  
   export const getJobs = async (_req: Request, res: Response) => {
     const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false });
   
