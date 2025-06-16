@@ -1,7 +1,6 @@
 
 import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
-import { updateCourse } from '../services/CourseService';
 import { Course } from "../models/CourseModel";
 
 export class CourseController {
@@ -70,22 +69,24 @@ async getAllCourses(req: Request, res: Response): Promise<void>{
             res.status(500).json({ error: err.message || "Internal server error" });
         }
 }
-  export const updateCourseController = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const updatedData = req.body;
+  async updateCourseController(req: Request, res: Response): Promise<void> {
+    const { id } = req.params;
+    const updatedData = req.body;
 
-  try {
-    if (!id || typeof id !== 'string') {
-      return res.status(400).json({ message: 'Invalid course id' });
+    try {
+        if (!id || typeof id !== 'string') {
+            res.status(400).json({ message: 'Invalid course id' });
+            return;
+        }
+
+        const updatedCourse: Course[] = await courseService.updateCourse(id, updatedData);
+        res.status(200).json(updatedCourse);
+    } catch (error: any) {
+        console.error('Error updating course:', error);
+        res.status(500).json({ message: error.message || 'Internal server error' });
     }
+}
 
-    const updatedCourse = await updateCourse(id, updatedData); // אין המרה ל־number
-    res.status(200).json(updatedCourse);
-  } catch (error) {
-    console.error('שגיאה ב-controller:', error);
-    res.status(500).json({ message: 'שגיאה בעדכון הקורס', error });
-  }
-};
 
 }
 

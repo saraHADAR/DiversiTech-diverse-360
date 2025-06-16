@@ -1,14 +1,11 @@
 
-import { createClient } from '@supabase/supabase-js'
 import { Course } from "../models/CourseModel"
 import { supabase } from '../config/supabaseConfig';
-
-
 export const courseService = {
     async getAllCourses(): Promise<Course[]> {
         const { data, error } = await supabase
             .from("course")
-            .select("*"); 
+            .select("*");
 
         if (error) {
             console.error("Error fetching all courses:", error);
@@ -32,7 +29,7 @@ export const courseService = {
 
     async getCoursesBySubject(subject: string): Promise<Course[]> {
         const { data, error } = await supabase
-            .from('course').select('*').ilike('subject', `${ subject }`)
+            .from('course').select('*').ilike('subject', `${subject}`)
 
         if (error) {
             console.error('Error fetching courses by subject:', error)
@@ -68,40 +65,37 @@ export const courseService = {
         }
 
         return data as Course[];
+    },
+    async updateCourse(id: string, updatedData: Partial<Course>): Promise<Course[]> {
+        const { data: existing, error: fetchError } = await supabase
+            .from('course')
+            .select()
+            .eq('id', id)
+            .maybeSingle();
+
+        if (fetchError) {
+            console.error('❌ שגיאה באחזור הקורס:', fetchError);
+            throw fetchError;
+        }
+
+        if (!existing) {
+            throw new Error(`קורס עם מזהה ${id} לא נמצא`);
+        }
+
+        const { data, error } = await supabase
+            .from('course')
+            .update(updatedData)
+            .eq('id', id)
+            .select();
+
+        if (error) {
+            console.error('❌ שגיאה בעדכון הקורס:', error);
+            throw error;
+        }
+
+        console.log('✅ עדכון קורס:', data);
+        return data as Course[];
     }
-  export const updateCourse = async (
-  id: string,
-  updatedData: Partial<Course>
-): Promise<Course[]> => {
-  const { data: existing, error: fetchError } = await supabase
-    .from('course')
-    .select()
-    .eq('id', id) 
-    .maybeSingle();
 
-  if (fetchError) {
-    console.error('❌ שגיאה באחזור הקורס:', fetchError);
-    throw new Error('שגיאה באחזור הנתונים ממסד הנתונים');
-  }
-
-  if (!existing) {
-    throw new Error(`קורס עם מזהה ${id} לא נמצא`);
-  }
-
-  const { data, error } = await supabase
-    .from('course')
-    .update(updatedData)
-    .eq('id', id) 
-    .select();
-
-  console.log('✅ עדכון קורס:', data);
-
-  if (error) {
-    console.error('❌ שגיאה בעדכון הקורס:', error);
-    throw new Error('שגיאה בעדכון הקורס');
-  }
-
-  return data as Course[];
-};
 }
 
