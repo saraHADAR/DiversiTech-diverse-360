@@ -1,55 +1,61 @@
-"use client"
-import type React from "react"
-import { useState } from "react"
-import { Button } from "../components/button"
-import { Input } from "../components/input"
-import { Send } from "lucide-react"
-interface MessageInputProps {
-  forumId: string
-  onMessageSent?: () => void
-}
+import { useState } from "react";
+import { Send, Mic, Upload, Smile, Underline, Image as GifIcon } from "lucide-react";
 
-export default function MessageInput({ forumId, onMessageSent }: MessageInputProps) {
-  const [message, setMessage] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
+export default function MessageInput({ forumId }: { forumId: string }) {
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!message.trim()) return
-    setIsLoading(true)
-
-     try {
-      await createForum({
-        content: message,
-        forumId,
-      })
-
-      setMessage("")
-      onMessageSent?.()
-    } catch (error) {
-      console.error("Error sending message:", error)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!message.trim()) return;
+    console.log("שליחה:", message);
+    setMessage("");
+  };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 p-4 border-t">
-      <Input
-        value={message}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>  setMessage(e.target.value)}
-        placeholder="כתוב הודעה..."
-        disabled={isLoading}
-        className="flex-1"
-      />
-      <Button type="submit" disabled={isLoading || !message.trim()} size="icon">
-        <Send className="h-4 w-4" />
-      </Button>
-    </form>
-  )
-}
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        position: "absolute",
+        bottom: "1rem",
+        left: "1rem",
+        right: "1rem",
+        display: "flex",
+        alignItems: "center",
+        padding: "0.75rem 1rem",
+        background: "white",
+        borderRadius: "9999px",
+        boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
+        border: "1px solid #ddd",
+        gap: "0.75rem",
+      }}
+    >
+      {/* שליחה */}
+      <button type="submit" style={{ background: "none", border: "none", cursor: "pointer" }}>
+        <Send size={20} style={{ transform: "rotate(180deg)", color: "#a0a0a0" }} />
+      </button>
 
-function createForum(arg0: { content: string; forumId: string }) {
-  throw new Error("Function not implemented.")
+      {/* אייקונים */}
+      <Mic size={18} />
+      <Upload size={18} />
+      <GifIcon size={18} />
+      <Smile size={18} />
+      <Underline size={18} />
+
+      {/* שדה טקסט */}
+      <input
+        type="text"
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        placeholder="היסטוריה מופעלת"
+        style={{
+          flex: 1,
+          border: "none",
+          outline: "none",
+          fontSize: "1rem",
+          background: "transparent",
+          direction: "rtl",
+        }}
+      />
+    </form>
+  );
 }

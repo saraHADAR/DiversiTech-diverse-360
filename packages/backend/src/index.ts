@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import forumRoute from './routes/ForumRoute';
-
+import userRouter from './routes/UserRoute';
+import coursesRouter from './routes/CourseRoute'
 dotenv.config();
 
 import express from 'express';
@@ -9,6 +10,8 @@ import cors from 'cors';
 
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
+
+import courseRoutes from '../src/routes/CourseRoute';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,8 +25,21 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
+app.use('/api/courses', courseRoutes);
+
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
+  console.log('GET /api/forums called');
+
+console.log("✅ forumRoute mounted at /api/forums");
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
 
 // Server start & database initialization
 app.listen(PORT, async () => {
@@ -35,7 +51,6 @@ app.listen(PORT, async () => {
     console.log('🗄️ Initializing database...');
     try {
       databaseService.canInitialize();
-      await databaseService.initializeSampleData();
       console.log('✅ Database initialized successfully');
     } catch (error) {
       console.error('❌ Database initialization failed');
