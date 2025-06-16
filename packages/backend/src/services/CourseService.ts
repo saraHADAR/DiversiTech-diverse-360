@@ -95,6 +95,26 @@ export const courseService = {
 
         console.log('✅ עדכון קורס:', data);
         return data as Course[];
+    },
+    async createCourse(courseData: Course) {
+        const { title, description, uploadedAt, videoUrl } = courseData;
+
+        const { data, error } = await supabase
+            .from('courses')
+            .insert([
+                {
+                    title,
+                    description,
+                    upload_date: uploadedAt,
+                    video_url: videoUrl,
+                }
+            ]);
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        return data;
     }
 
 }
