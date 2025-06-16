@@ -6,16 +6,7 @@ const apiSlice = createApi({
     baseUrl: "http://localhost:3001/",
   }),
   tagTypes: ["Job", "Course","Forum","User"],
-  endpoints: (builder) => ({
-    createUser: builder.mutation<any, any>({
-      query: (newUser) => ({
-        url: "users",
-        method: "POST",
-        body: newUser,
-      }),
-    }),
-  }),
+  endpoints: (builder) => ({}),
 });
-export const { useCreateUserMutation } = apiSlice;
 
 export default apiSlice;
