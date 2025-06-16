@@ -10,7 +10,7 @@ import cors from 'cors';
 
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
-
+import courseRoutes from '../src/routes/CourseRoute';
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN;
@@ -25,9 +25,11 @@ app.use(express.json());
 // Routes
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
+
 app.use('/api/users',userRouter);
-  
+ 
 app.use('/courses',coursesRouter)
+
 // Server start & database initialization
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
