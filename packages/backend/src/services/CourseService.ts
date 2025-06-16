@@ -1,14 +1,82 @@
-import { supabase } from '../config/supabaseConfig';
-import { Course } from '../models/CourseModel';
 
-export const updateCourse = async (
-  id: string, // שים לב, עכשיו זה string ולא number
+import { createClient } from '@supabase/supabase-js'
+import { Course } from "../models/CourseModel"
+import { supabase } from '../config/supabaseConfig';
+
+
+export const courseService = {
+    async getAllCourses(): Promise<Course[]> {
+        const { data, error } = await supabase
+            .from("course")
+            .select("*"); 
+
+        if (error) {
+            console.error("Error fetching all courses:", error);
+            throw error;
+        }
+        return data as Course[];
+    },
+    async getCourseByName(title: string): Promise<Course | null> {
+        const { data, error } = await supabase
+            .from('course').select('*').ilike('title', title)
+
+        if (error) {
+            if (error.message.includes("No rows found")) return null
+            throw error
+        }
+
+        if (!data || data.length === 0) return null
+        return data[0] as Course
+    },
+
+
+    async getCoursesBySubject(subject: string): Promise<Course[]> {
+        const { data, error } = await supabase
+            .from('course').select('*').ilike('subject', `${ subject }`)
+
+        if (error) {
+            console.error('Error fetching courses by subject:', error)
+            throw error
+        }
+
+        return data as Course[] || []
+    },
+    async getCoursesByCategory(category: string): Promise<Course[]> {
+        const { data, error } = await supabase
+            .from("course")
+            .select("*")
+            .eq("category", category);
+
+        if (error) {
+            console.error("Supabase error:", error);
+            throw error;
+        }
+
+        return data as Course[];
+    },
+
+
+    async getCoursesByLecturer(lecturer: string): Promise<Course[]> {
+        const { data, error } = await supabase
+            .from("course")
+            .select("*")
+            .eq("lecturer", lecturer);
+
+        if (error) {
+            console.error("Supabase error:", error);
+            throw error;
+        }
+
+        return data as Course[];
+    }
+  export const updateCourse = async (
+  id: string,
   updatedData: Partial<Course>
 ): Promise<Course[]> => {
   const { data: existing, error: fetchError } = await supabase
     .from('course')
     .select()
-    .eq('id', id) // לא צריך המרה
+    .eq('id', id) 
     .maybeSingle();
 
   if (fetchError) {
@@ -23,7 +91,7 @@ export const updateCourse = async (
   const { data, error } = await supabase
     .from('course')
     .update(updatedData)
-    .eq('id', id) // נשאר string
+    .eq('id', id) 
     .select();
 
   console.log('✅ עדכון קורס:', data);
@@ -35,3 +103,5 @@ export const updateCourse = async (
 
   return data as Course[];
 };
+}
+
