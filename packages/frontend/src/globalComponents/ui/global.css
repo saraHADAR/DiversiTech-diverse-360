@@ -17,9 +17,21 @@ body {
   direction: rtl; 
   text-align: center; 
 }
+a,
+a:visited,
+a:active {
+  color: white;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #DE1380;
+}
+
 
 button {
-  background-color: var(--color-button);
+  all: unset; /* מאפס הכל כולל צבע ברירת מחדל */
+  background-color: #DE1380;
   color: white;
   padding: 10px 20px;
   border: none;
@@ -27,7 +39,10 @@ button {
   cursor: pointer;
   font-weight: 500;
   transition: background-color 0.2s ease;
+  display: inline-block;
+  text-align: center;
 }
+
 
 button:hover {
   background-color: #b31065;
