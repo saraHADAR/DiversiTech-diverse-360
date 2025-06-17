@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
 import { Course } from "../models/CourseModel";
@@ -19,6 +18,7 @@ export class CourseController {
       res.status(500).json({ error: err.message || "Internal server error" });
     }
   }
+  
   async getCoursesBySubject(req: Request, res: Response){
         try {
         const subject = req.params.subject;
@@ -60,6 +60,7 @@ async getCourseBtTitle(req: Request, res: Response): Promise<void>{
       res.status(500).json({ error: error.message || "Internal server error" });
     }
 }
+
 async getAllCourses(req: Request, res: Response): Promise<void>{
             try {
             const courses: Course[] = await courseService.getAllCourses();
