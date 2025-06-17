@@ -1,18 +1,16 @@
-import React from 'react';
-import SignUp from './components/SignUpForm';
-import axios from 'axios';
 
+import SignUp from './components/SignUpForm';
+import { useRegisterMutation } from './authApi'
 export default function SignUpPage() {
+  const [register, { isLoading }] = useRegisterMutation();
   const handleSignUp = async (data: any) => {
     try {
-      const response = await axios.post('http://localhost:3001/api/users', data);
-      console.log('📦 response.data:', response.data);
+      const response = await register(data).unwrap();
+      console.log('📦 response.data:', response);
+alert(`המשתמש ${response.data.firstName} נוצר בהצלחה`);
 
-alert(`המשתמש ${response.data.data.firstName} נוצר בהצלחה`);
     } catch (error: any) {
-      if (error.response) {
-        alert(`שגיאה: ${error.response.data.message}`);
-      }
+      alert(`שגיאה: ${error?.data?.message || 'שגיאה כללית'}`);
     }
   };
 
