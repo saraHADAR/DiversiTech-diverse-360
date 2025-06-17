@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה השם הנכון
+import CourseRoute from '../src/routes/CourseRoute'; 
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
@@ -9,7 +9,6 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
-import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -24,7 +23,7 @@ app.use(express.json());
 
 // Routes
 app.use('/jobs', jobRoutes);
-app.use('/api/courses', courseRoutes);
+app.use('/api/courses', CourseRoute);
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/users', userRouter);
