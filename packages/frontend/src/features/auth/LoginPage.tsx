@@ -13,7 +13,7 @@ import { useLoginMutation } from './authApi';
 import { setCredentials, logout } from './authSlice';
 import { LogInValues } from './authTypes';
 import { RootState } from '../../app/store';
-import { Button, Typography, Box, Divider } from '@mui/material';
+import { Button, Typography, Box } from '@mui/material';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ export default function LogInPage() {
       const response = await login(data).unwrap();
       dispatch(setCredentials(response.data));
       alert('התחברת בהצלחה!');
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error: any) {
       alert(`שגיאה בהתחברות: ${error?.data?.message || 'שגיאה כללית'}`);
     } finally {
@@ -43,7 +43,7 @@ export default function LogInPage() {
       const loggedInUser = result.user;
       console.log('התחברות עם Google הצליחה:', loggedInUser);
       alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם Google:', error);
       alert('שגיאה בהתחברות עם Google – ראו קונסולה');
@@ -59,7 +59,7 @@ export default function LogInPage() {
       const loggedInUser = result.user;
       console.log('התחברות עם GitHub הצליחה:', loggedInUser);
       alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם GitHub:', error);
       alert('שגיאה בהתחברות עם GitHub – ראו קונסולה');
@@ -71,6 +71,7 @@ export default function LogInPage() {
   const handleLogout = () => {
     dispatch(logout());
     alert('התנתקת בהצלחה!');
+    navigate('/login');
   };
 
   return (
@@ -89,10 +90,6 @@ export default function LogInPage() {
           >
             התנתק
           </Button>
-          <Divider sx={{ my: 4 }} />
-          <Typography variant="h6" gutterBottom>
-            התחבר כמשתמש אחר
-          </Typography>
         </Box>
       )}
       <LogInForm

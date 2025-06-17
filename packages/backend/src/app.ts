@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Express } from "express";
 import cors from "cors";
 import authRoutes from "./routes/authRoutes";
 import jobRouter from './routes/JobRoute';
@@ -8,8 +8,8 @@ import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 
-const app = express();
-const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+const app: Express = express();
+const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
 // Middleware
 app.use(cors({
