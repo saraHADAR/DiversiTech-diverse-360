@@ -1,8 +1,5 @@
 import dotenv from 'dotenv';
-<<<<<<< HEAD
 import CourseRoute from '../src/routes/CourseRoute'; 
-=======
->>>>>>> 83c8e80cc7ae6f5470876cac0dda08a458ee027b
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
@@ -12,11 +9,8 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
-<<<<<<< HEAD
-=======
 import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
 import forumMessageRouter from './routes/ForumMessageRoute';
->>>>>>> 83c8e80cc7ae6f5470876cac0dda08a458ee027b
 
 const app = express();
 const PORT = process.env.PORT || 3001;
