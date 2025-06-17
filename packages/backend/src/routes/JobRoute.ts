@@ -1,18 +1,18 @@
-import express, { Router } from 'express';
-import {
-  createJob,
-  getJobs,
+const express = require("express");
+const router = express.Router();
+const {
   getJobById,
-    updateJob,  
-    deleteJob
-} from '../controllers/JobController';
+  getAllJobs,
+   createJob,
+  updateJob,
+  deleteJob,
+  getAll,
+} = require("../controllers/JobController");
 
-const router: Router = express.Router();
+ router.post('/', createJob);
+ router.get('/', getAllJobs);
+ router.get('/:id', getJobById);
+ router.put('/:id', updateJob)
+ router.delete('/:id', deleteJob)
 
-router.post('/', createJob);
-router.get('/', getJobs);
-router.get('/:id', getJobById);
-router.put('/:id', updateJob)
-router.delete('/:id', deleteJob)
-
-export default router;
+module.exports = router;
