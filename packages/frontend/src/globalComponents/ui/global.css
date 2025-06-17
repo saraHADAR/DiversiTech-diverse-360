@@ -1,0 +1,34 @@
+
+:root {
+  --color-primary: #DE1380;
+  --color-secondary: #000000;
+  --color-background: #FFFFFF;
+  --color-text: #000000;
+  --color-button: #DE1380;
+  --border-radius: 8px;
+  --font-family: 'Heebo', sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  direction: rtl; 
+  text-align: center; 
+}
+
+button {
+  background-color: var(--color-button);
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: #b31065;
+}
