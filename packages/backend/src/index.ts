@@ -3,7 +3,7 @@ import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
-import jobRoutes from './routes/JobRoute';
+
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
@@ -23,7 +23,7 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
-app.use('/jobs', jobRoutes);
+
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
