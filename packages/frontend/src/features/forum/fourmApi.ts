@@ -19,11 +19,9 @@ const forumApiSlice = apiSlice.injectEndpoints({
       providesTags: ["Forum"],
     }),
 
-  createForum: builder.mutation<Forum, Forum>({
+createForum: builder.mutation<Forum, Forum>({
   query: (newForum) => {
-    const {id,created_at,updated_at,...forumToInsert
-    } = newForum;
-
+    const {id,created_at,updated_at,...forumToInsert} = newForum;
     return {
       url: "api/forums",
       method: "POST",
