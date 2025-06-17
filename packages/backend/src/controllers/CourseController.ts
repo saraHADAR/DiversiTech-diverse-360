@@ -96,7 +96,5 @@ async CreateCourse(req: Request, res: Response): Promise<void> {
       res.status(500).json({ error: error.message });
     }
   }
-
-
 }
 

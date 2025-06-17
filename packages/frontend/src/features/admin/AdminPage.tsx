@@ -1,5 +1,5 @@
 import React from 'react'
-import CoursesAdmin from './components/CoursesAdmin'
+import CoursesAdmin from './components/AdminCourses/CoursesAdmin'
 
 const AdminPage = () => {
   return (

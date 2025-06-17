@@ -118,6 +118,5 @@ export const courseService = {
 
     return data;
 },
-
 }
 
