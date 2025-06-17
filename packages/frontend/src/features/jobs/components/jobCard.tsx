@@ -48,4 +48,5 @@ const JobCard = ({ job }: JobCardProps) => {
   )
 }
 
+
 export default JobCard
