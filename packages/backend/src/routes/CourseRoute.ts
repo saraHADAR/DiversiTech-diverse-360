@@ -1,3 +1,13 @@
+<<<<<<< deleate-course
+const express = require('express')
+import { DeleteCourse } from '../controllers/CourseController'
+
+const router = express.Router()
+
+    router.delete('/:id', DeleteCourse)
+
+export default router
+=======
 
 import { Router } from "express"
 import { CourseController } from "../controllers/CourseController"
@@ -15,3 +25,4 @@ router.put('/course/:id', courseController.updateCourseController);
 router.post('/api', courseController.CreateCourse);
 export default router
 
+>>>>>>> main
