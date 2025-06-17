@@ -1,7 +1,10 @@
 import dotenv from 'dotenv';
+
+import forumRoute from './routes/ForumRoute';
+import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה השם הנכון
 dotenv.config();
 
-import express from 'express';
+  import express from 'express';
 import cors from 'cors';
 
 import jobRoutes from './routes/JobRoute';
