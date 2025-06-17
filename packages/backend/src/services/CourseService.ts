@@ -118,5 +118,18 @@ export const courseService = {
 
     return data;
 },
+
+async  deleteCourse(id: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('course')
+    .delete()
+    .eq('id', id)
+  if (error) {
+    if (error.message.includes("No rows found")) return false
+    throw error
+  }
+  return true
+}
+
 }
 

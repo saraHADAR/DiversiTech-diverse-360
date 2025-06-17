@@ -1,10 +1,15 @@
 
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import EmailIcon from '@mui/icons-material/Email';
+
 import './App.css';
 import SignUpPage from '../src/features/auth/SignUpPage';
 import LoginPage from '../src/features/auth/LoginPage'
 import CoursesPage from './features/courses/CoursesPage';
+
+import ForumPage from './features/forum/forumPage';
+
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
 import CreateForumPage from './features/forum/forumPage';
@@ -40,7 +45,11 @@ function App() {
 
           </Routes>
         </main>
-        {/* <footer>footer</footer> */}
+
+        <footer> 
+           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+        </footer>
+
       </div>
     </BrowserRouter>
   );
