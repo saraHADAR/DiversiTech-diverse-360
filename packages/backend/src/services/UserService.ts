@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { User } from "../models/UserModel";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 const supabaseUrl = process.env.SUPABASE_URL as string;
