@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Base project with backend, frontend, and shared packages",
   "private": true,
+  "main": "dist/index.js",
   "workspaces": [
     "packages/*"
   ],
@@ -22,6 +23,7 @@
     "@types/node": "^24.0.1",
     "@types/send": "^0.17.5",
     "@types/serve-static": "^1.15.8",
+    "@types/uuid": "^10.0.0",
     "concurrently": "^8.2.2"
   },
   "dependencies": {
@@ -31,9 +33,12 @@
     "@mui/material": "^7.1.1",
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.50.0",
+    "lucide-react": "^0.516.0",
     "multer": "^2.0.1",
     "react-hook-form": "^7.57.0",
     "react-redux": "^9.2.0",
+
+    "uuid": "^11.1.0",
     "zod": "^3.25.64"
   }
 }

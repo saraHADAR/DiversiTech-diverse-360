@@ -4,7 +4,12 @@ import ForumCard from "../components/ForumCard";
 import EditForum from "../components/EditForum";
 import { Forum } from "../forumTypes";
 
-const DisplayAllForums = () => {
+interface DisplayAllForumsProps {
+  onSelectForum: (forum: Forum) => void;
+}
+
+const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) => {
+
   const { data: forums, isLoading, error } = useGetAllForumsQuery();
   const [editingForumId, setEditingForumId] = useState<string | null>(null);
 
@@ -24,7 +29,12 @@ const DisplayAllForums = () => {
       <h2>כל הפורומים:</h2>
       {forums?.map((forum: Forum) => (
         <div key={forum.id} style={{ marginBottom: "20px" }}>
-          <ForumCard forum={forum} onEditClick={() => handleEditClick(forum.id)} />
+        <ForumCard
+  forum={forum}
+  onEditClick={() => handleEditClick(forum.id)}
+  onClick={() => onSelectForum(forum)}
+/>
+
           {editingForumId === forum.id && (
             <EditForum forum={forum} onCancel={handleEditCancel} onSave={handleEditCancel} />
           )}

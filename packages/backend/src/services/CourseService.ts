@@ -118,6 +118,7 @@ export const courseService = {
 
     return data;
 },
+
 async  deleteCourse(id: string): Promise<boolean> {
   const { error } = await supabase
     .from('course')
@@ -129,5 +130,6 @@ async  deleteCourse(id: string): Promise<boolean> {
   }
   return true
 }
+
 }
 
