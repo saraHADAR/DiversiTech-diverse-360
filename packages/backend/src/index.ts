@@ -1,5 +1,8 @@
 import dotenv from 'dotenv';
+<<<<<<< HEAD
 import CourseRoute from '../src/routes/CourseRoute'; 
+=======
+>>>>>>> 83c8e80cc7ae6f5470876cac0dda08a458ee027b
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
@@ -9,6 +12,11 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
+<<<<<<< HEAD
+=======
+import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
+import forumMessageRouter from './routes/ForumMessageRoute';
+>>>>>>> 83c8e80cc7ae6f5470876cac0dda08a458ee027b
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -25,9 +33,20 @@ app.use(express.json());
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', CourseRoute);
 app.use('/files', ResumeRoute);
-app.use('/api/forums', forumRoute);
-app.use('/api/users', userRouter);
-app.use('/courses', coursesRouter);
+app.use('/api/forums',forumRoute);
+app.use('/api/messages', forumMessageRouter);
+
+  console.log('GET /api/forums called');
+
+console.log("✅ forumRoute mounted at /api/forums");
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
 
 // Start Server
 app.listen(PORT, () => {
