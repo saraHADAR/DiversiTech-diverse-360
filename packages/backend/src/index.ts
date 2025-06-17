@@ -9,6 +9,7 @@ import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
+import forumMessageRouter from './routes/ForumMessageRoute';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
