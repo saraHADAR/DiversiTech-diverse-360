@@ -9,17 +9,18 @@ import { string } from 'zod';
 export class JobController {
 
     // שליפת כל המשרות
- async  getAllJobs   (req: Request, res: Response):  Promise<void> {
-              try {
-              const jobs: Job[] = await jobService.getAllJobs();
-              res.status(200).json(jobs);
-          } catch (err: any) {
-              console.error("Error fetching all jobs:", err);
-              res.status(500).json({ error: err.message || "Internal server error" });
-          }
-  };
-// עדכון משרה לפי ID
- async updateJob(req: Request, res: Response): Promise<void> {
+    async getAllJobs(req: Request, res: Response): Promise<void> {
+        try {
+            const jobs: Job[] = await jobService.getAllJobs();
+            res.status(200).json(jobs);
+        } catch (err: any) {
+            console.error("Error fetching all jobs:", err);
+            res.status(500).json({ error: err.message || "Internal server error" });
+        }
+    }
+
+    // עדכון משרה לפי ID
+    async updateJob(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
     const updatedData = req.body;
 
