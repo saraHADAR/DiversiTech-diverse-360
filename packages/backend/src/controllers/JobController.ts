@@ -2,9 +2,42 @@ import { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel';
+import { jobService } from "../services/JobService";
+import { string } from 'zod';
 
-//יצירת משרה חדשה
-export const createJob = async (req: Request, res: Response) => {
+
+export class JobController {
+
+    // שליפת כל המשרות
+ async  getAllJobs   (req: Request, res: Response):  Promise<void> {
+              try {
+              const jobs: Job[] = await jobService.getAllJobs();
+              res.status(200).json(jobs);
+          } catch (err: any) {
+              console.error("Error fetching all jobs:", err);
+              res.status(500).json({ error: err.message || "Internal server error" });
+          }
+  };
+// עדכון משרה לפי ID
+ async updateJob(req: Request, res: Response): Promise<void> {
+    const { id } = req.params;
+    const updatedData = req.body;
+
+    try {
+        if (!id || typeof id !== 'string') {
+            res.status(400).json({ message: 'Invalid job id' });
+            return;
+        }
+
+        const updatedJob: Job[] = await jobService.updateJob(id, updatedData);
+        res.status(200).json(updatedJob);
+    } catch (error: any) {
+        console.error('Error updating job:', error);
+        res.status(500).json({ message: error.message || 'Internal server error' });
+    }
+   }; 
+//  יצירת משרה חדשה
+    async createJob (req: Request, res: Response): Promise<void> {
     const { title, description, location, requirements } = req.body;
     const id = uuidv4();
     const newJob = {
@@ -21,66 +54,48 @@ export const createJob = async (req: Request, res: Response) => {
   
     if (error) {
       console.error('שגיאה ביצירת משרה:', error);
-      return res.status(500).json({ error: 'Error creating job', details: error.message });
+       res.status(500).json({ error: 'Error creating job', details: error.message });
     }
-  
-    res.status(201).json(data?.[0]);
-  };
-  
-  export const getJobs = async (_req: Request, res: Response) => {
-    const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false });
-  
-    if (error) {
-      return res.status(500).json({ error: 'Error fetching jobs', details: error.message });
+        res.status(201).json(data?.[0]);
+     };
+// מחיקת משרה לפי ID
+ async deleteJob(req: Request, res: Response) {
+    try {
+      const id = req.params.id;
+      const success = await jobService.deleteJob(id);
+      if (!success)
+        return res.status(404).json({ success: false, message: "job not found" });
+      res.json({ success: true, message: "User deleted" });
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        res.status(500).json({ success: false, message: error.message });
+      } else {
+        res.status(500).json({ success: false, message: "Unknown error" });
+      }
     }
-  
-    res.json(data);
-  };
-  
-  // שליפת משרה לפי ID
-  export const getJobById = async (req: Request, res: Response) => {
+  }
+// שליפת משרה לפי Id
+async getJobById(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
-  
-    const { data, error } = await supabase.from('jobs').select('*').eq('id', id).single();
-  
-    if (error) {
-      return res.status(404).json({ error: 'Job not found', details: error.message });
+
+    try {
+        if (!id || typeof id !== 'string') {
+            res.status(400).json({ message: 'Invalid job id' });
+            return;
+        }
+
+        const job: Job | null = await jobService.getJobById(id);
+        if (!job) {
+            res.status(404).json({ message: 'Job not found' });
+            return;
+        }
+
+        res.status(200).json(job);
+    } catch (error: any) {
+        console.error('Error fetching job by ID:', error);
+        res.status(500).json({ message: error.message || 'Internal server error' });
     }
-  
-    res.json(data);
-  };
-  
-  // עדכון משרה
-  export const updateJob = async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const updatedData = req.body as Partial<Job>;
-  
-    const { data, error } = await supabase.from('jobs').update(updatedData).eq('id', id).select();
-  
-    if (error) {
-      return res.status(500).json({ error: 'Error updating job', details: error.message });
-    }
-  
-    if (!data || data.length === 0) {
-      return res.status(404).json({ error: 'Job not found' });
-    }
-  
-    res.json(data[0]);
-  };
-  
-  // מחיקת משרה
-  export const deleteJob = async (req: Request, res: Response) => {
-    const { id } = req.params;
-  
-    const { data, error } = await supabase.from('jobs').delete().eq('id', id).select();
-  
-    if (error) {
-      return res.status(500).json({ error: 'Error deleting job', details: error.message });
-    }
-  
-    if (!data || data.length === 0) {
-      return res.status(404).json({ error: 'Job not found' });
-    }
-  
-    res.status(204).send();
-  };
+}
+}
+
+
