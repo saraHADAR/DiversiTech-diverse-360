@@ -1,51 +1,3 @@
-<<<<<<< deleate-course
-// import { Request, Response } from 'express'
-// import { deleteCourse } from '../services/CourseService'
-
-// export async function DeleteCourse(req: Request, res: Response) {
-//   const { id } = req.params
-
-//   try {
-//     const success = await deleteCourse(id)
-//     if (!success) {
-//       return res.status(404).json({ error: 'Course not found' })
-//     }
-//     return res.status(200).json({ message: 'Course deleted successfully' })
-//   } catch (error) {
-//     return res.status(500).json({ error: 'Failed to delete course' })
-//   }
-// }
-
-
-import { Request, Response } from 'express';
-import { deleteCourse } from '../services/CourseService';
-
-export async function DeleteCourse(req: Request, res: Response) {
-  const { id } = req.params;
-
-  try {
-    // בדיקה אם קיבלת מזהה
-    if (!id) {
-      return res.status(400).json({ error: 'Missing course id in request params' });
-    }
-
-    const success = await deleteCourse(id);
-
-    if (!success) {
-      return res.status(404).json({ error: 'Course not found' });
-    }
-
-    return res.status(200).json({ message: 'Course deleted successfully' });
-  } catch (error: any) {
-    console.error('Error deleting course:', error);
-    return res.status(500).json({ 
-      error: 'Failed to delete course', 
-      details: error.message || error.toString() 
-    });
-  }
-}
-=======
-
 import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
 import { Course } from "../models/CourseModel";
@@ -66,6 +18,7 @@ export class CourseController {
       res.status(500).json({ error: err.message || "Internal server error" });
     }
   }
+  
   async getCoursesBySubject(req: Request, res: Response){
         try {
         const subject = req.params.subject;
@@ -107,6 +60,7 @@ async getCourseBtTitle(req: Request, res: Response): Promise<void>{
       res.status(500).json({ error: error.message || "Internal server error" });
     }
 }
+
 async getAllCourses(req: Request, res: Response): Promise<void>{
             try {
             const courses: Course[] = await courseService.getAllCourses();
@@ -136,13 +90,33 @@ async getAllCourses(req: Request, res: Response): Promise<void>{
 async CreateCourse(req: Request, res: Response): Promise<void> {
     try {
       const courseData = req.body;
+      console.log(courseData);
       const result = await courseService.createCourse(courseData);
       res.status(201).json({ message: 'קורס נוצר בהצלחה', data: result });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   }
+  async  DeleteCourse(req: Request, res: Response) {
+  const { id } = req.params;
+  try {
+   
+    if (!id) {
+      return res.status(400).json({ error: 'Missing course id in request params' });
+    }
+    const success = await courseService.deleteCourse(id);
+    if (!success) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+    return res.status(200).json({ message: 'Course deleted successfully' });
+  } catch (error: any) {
+    console.error('Error deleting course:', error);
+    return res.status(500).json({
+      error: 'Failed to delete course',
+      details: error.message || error.toString()
+    });
+  }
+}
 
 }
 
->>>>>>> main
