@@ -4,9 +4,10 @@ import { Forum } from "../forumTypes";
 interface ForumCardProps {
   forum: Forum;
   onEditClick: () => void;
+  onClick?: () => void;
 }
 
-const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick }) => {
+const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick ,onClick}) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const styles = {
@@ -66,7 +67,7 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick }) => {
   };
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} onClick={onClick}>
       <div style={styles.header}>
         <h3 style={styles.title}>{forum.title}</h3>
         <div style={styles.menuWrapper}>
