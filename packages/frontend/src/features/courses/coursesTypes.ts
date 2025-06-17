@@ -1,7 +1,7 @@
 export interface Course{
-id: string
+id: string| undefined
 title: string
-description: string
+description: string | undefined
 videoUrl: string
 uploadedAt: Date
 isActive: boolean

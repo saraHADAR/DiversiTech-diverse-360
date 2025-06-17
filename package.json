@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Base project with backend, frontend, and shared packages",
   "private": true,
+  "main": "dist/index.js",
   "workspaces": [
     "packages/*"
   ],
@@ -34,8 +35,6 @@
     "multer": "^2.0.1",
     "react-hook-form": "^7.57.0",
     "react-redux": "^9.2.0",
-
-   main
-    "zod": "^3.25.64"
+    "zod": "^3.0.0"
   }
 }

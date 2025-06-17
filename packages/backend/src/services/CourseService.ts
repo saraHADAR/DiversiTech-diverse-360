@@ -97,25 +97,27 @@ export const courseService = {
         return data as Course[];
     },
     async createCourse(courseData: Course) {
-        const { title, description, uploadedAt, videoUrl } = courseData;
+    const courseToInsert = {
+        title: courseData.title,
+        description: courseData.description,
+        uploadedAt: courseData.uploadedAt,
+        videoUrl: courseData.videoUrl,
+        isActive: courseData.isActive ?? false,
+        subject: courseData.subject || '',
+        lecturer: courseData.lecturer || '',
+    };
 
-        const { data, error } = await supabase
-            .from('courses')
-            .insert([
-                {
-                    title,
-                    description,
-                    upload_date: uploadedAt,
-                    video_url: videoUrl,
-                }
-            ]);
+    const { data, error } = await supabase
+        .from('course')
+        .insert([courseToInsert]);
 
-        if (error) {
-            throw new Error(error.message);
-        }
+  if (error) {
+    console.error("Supabase insert error detailed:", JSON.stringify(error, null, 2));
+    throw new Error(error.message || "Unknown Supabase insert error");
+}
 
-        return data;
-    }
+    return data;
+},
 
 }
 

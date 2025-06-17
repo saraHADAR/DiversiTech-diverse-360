@@ -19,7 +19,7 @@ const courseApiSlice = apiSlice.injectEndpoints({
             providesTags: ["Course"]
         }),
 
-        createCourse: builder.mutation<string, Course>({
+        createCourse: builder.mutation<string, Course>({        
             query: (newCourse) => ({
                 url: "/courses",
                 method: "POST",
