@@ -15,7 +15,7 @@ import { RootState } from '../../../app/store';
 import { Link as RouterLink } from 'react-router-dom';
 
 const loginSchema = z.object({
-  userName: z.string().min(2, 'שם משתמש חובה'),
+  userName: z.string().email('כתובת אימייל לא תקינה').min(2, 'כתובת אימייל חובה'),
   password: z.string().min(6, 'הסיסמה חייבת להיות לפחות 6 תווים'),
 });
 
@@ -39,7 +39,11 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
   const handleClickShowPassword = () => setShowPassword((prev) => !prev);
   const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault();
 
-  const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
+  const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
+
+  if (isLoggedIn) {
+    return null;
+  }
 
   return (
     <Box sx={{ 
@@ -52,12 +56,12 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
       margin: '0 auto'
     }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        {isLoggedIn ? 'התחבר כמשתמש אחר' : 'התחברות'}
+        התחברות
       </Typography>
       <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
         {/* USERNAME FIELD */}
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.userName}>
-          <InputLabel htmlFor="username">שם משתמש</InputLabel>
+          <InputLabel htmlFor="username">אימייל</InputLabel>
           <OutlinedInput
             id="username"
             type="text"
@@ -67,7 +71,7 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
                 <AccountCircle />
               </InputAdornment>
             }
-            label="שם משתמש"
+            label="אימייל"
             disabled={isLoading}
           />
           {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
@@ -131,14 +135,12 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
         </Button>
 
         {/* SIGN UP LINK */}
-        {!isLoggedIn && (
-          <Typography variant="body2" align="center" sx={{ mt: 2 }}>
-            עדיין לא נרשמת?{' '}
-            <Link component={RouterLink} to="/signup" color="primary">
-              להרשמה
-            </Link>
-          </Typography>
-        )}
+        <Typography variant="body2" align="center" sx={{ mt: 2 }}>
+          עדיין לא נרשמת?{' '}
+          <Link component={RouterLink} to="/signup" color="primary">
+            להרשמה
+          </Link>
+        </Typography>
 
         {/* SOCIAL LOGIN */}
         <GoogleLoginButton 

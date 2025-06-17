@@ -9,17 +9,18 @@ import {
   // facebookProvider אם תשתמשי בו בהמשך
 } from "./components/firebase";
 import { signInWithPopup } from "firebase/auth";
-import { useLoginMutation } from './authApi';
+import { useLoginMutation, useRegisterMutation } from './authApi';
 import { setCredentials, logout } from './authSlice';
-import { LogInValues } from './authTypes';
+import { LogInValues, SignUpFormValues } from './authTypes';
 import { RootState } from '../../app/store';
-import { Button, Typography, Box, Divider } from '@mui/material';
+import { Button, Typography, Box } from '@mui/material';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login] = useLoginMutation();
+  const [register] = useRegisterMutation();
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
 
   const handleLogIn = async (data: LogInValues) => {
@@ -28,9 +29,25 @@ export default function LogInPage() {
       const response = await login(data).unwrap();
       dispatch(setCredentials(response.data));
       alert('התחברת בהצלחה!');
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error: any) {
       alert(`שגיאה בהתחברות: ${error?.data?.message || 'שגיאה כללית'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (data: SignUpFormValues) => {
+    setLoading(true);
+    try {
+      const response = await register(data).unwrap();
+      alert('נרשמת בהצלחה!');
+      // התחברות אוטומטית אחרי הרשמה
+      const loginResponse = await login({ userName: data.email, password: data.password }).unwrap();
+      dispatch(setCredentials(loginResponse.data));
+      navigate('/');
+    } catch (error: any) {
+      alert(`שגיאה בהרשמה: ${error?.data?.message || 'שגיאה כללית'}`);
     } finally {
       setLoading(false);
     }
@@ -43,7 +60,7 @@ export default function LogInPage() {
       const loggedInUser = result.user;
       console.log('התחברות עם Google הצליחה:', loggedInUser);
       alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם Google:', error);
       alert('שגיאה בהתחברות עם Google – ראו קונסולה');
@@ -59,7 +76,7 @@ export default function LogInPage() {
       const loggedInUser = result.user;
       console.log('התחברות עם GitHub הצליחה:', loggedInUser);
       alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      // לא מנווטים אוטומטית לדף הבית
+      navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם GitHub:', error);
       alert('שגיאה בהתחברות עם GitHub – ראו קונסולה');
@@ -71,6 +88,7 @@ export default function LogInPage() {
   const handleLogout = () => {
     dispatch(logout());
     alert('התנתקת בהצלחה!');
+    navigate('/login');
   };
 
   return (
@@ -89,10 +107,6 @@ export default function LogInPage() {
           >
             התנתק
           </Button>
-          <Divider sx={{ my: 4 }} />
-          <Typography variant="h6" gutterBottom>
-            התחבר כמשתמש אחר
-          </Typography>
         </Box>
       )}
       <LogInForm
