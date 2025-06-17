@@ -6,7 +6,7 @@ import SignUpPage from './features/auth/SignUpPage';
 import LoginPage from './features/auth/LoginPage';
 
 import CoursesPage from './features/courses/CoursesPage';
-import ForumPage from './features/forum/ForumPage';
+import ForumPage from './features/forum/forumPage';
 import HomePage from './features/home/HomePage';
 
 

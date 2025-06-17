@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute'
+import forumMessageRouter from './routes/ForumMessageRoute';
 dotenv.config();
 
 import express from 'express';
@@ -29,6 +30,8 @@ app.use('/api/courses', courseRoutes);
 
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
+app.use('/api/messages', forumMessageRouter);
+
   console.log('GET /api/forums called');
 
 console.log("✅ forumRoute mounted at /api/forums");
