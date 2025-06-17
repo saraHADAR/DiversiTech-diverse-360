@@ -1,9 +1,8 @@
 import dotenv from 'dotenv';
+import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה השם הנכון
 dotenv.config();
-
 import express from 'express';
 import cors from 'cors';
-
 import jobRoutes from './routes/JobRoute';
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
@@ -28,7 +27,7 @@ app.use('/jobs', jobRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
-app.use('/users', userRouter);
+app.use('/api/users', userRouter);
 app.use('/courses', coursesRouter);
 
 // Start Server

@@ -1,15 +1,15 @@
-import React from 'react';
+
 import SignUp from './components/SignUpForm';
-import { useCreateUserMutation } from '../../app/apiSlice'
+import { useRegisterMutation } from './authApi'
 export default function SignUpPage() {
-  const [createUser, { isLoading }] = useCreateUserMutation();
+  const [register, { isLoading }] = useRegisterMutation();
   const handleSignUp = async (data: any) => {
     try {
-      const response = await createUser(data).unwrap(); 
+      const response = await register(data).unwrap();
       console.log('📦 response.data:', response);
-      alert(`המשתמש ${response.data.firstName} נוצר בהצלחה`);
+alert(`המשתמש ${response.data.firstName} נוצר בהצלחה`);
+
     } catch (error: any) {
-      // console.error('❌ Error:', error);
       alert(`שגיאה: ${error?.data?.message || 'שגיאה כללית'}`);
     }
   };
