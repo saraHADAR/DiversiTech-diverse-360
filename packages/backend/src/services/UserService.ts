@@ -29,7 +29,7 @@ async getUserByEmail(email: string): Promise<User | null> {
     .from("users")
     .select("*")
     .eq("email", email)
-    .maybeSingle();  // <--- כאן השינוי
+    .maybeSingle(); 
   if (error) {
     throw error;
   }
@@ -45,7 +45,7 @@ async getUserByEmail(email: string): Promise<User | null> {
       phone: newUser.phone,
       role: newUser.role,
       group: newUser.group,
-      created_at: new Date().toISOString(), // תשימי לב לשם השדה בטבלה — אם זה createdAt או created_at
+      created_at: new Date().toISOString(), 
       is_active: true,
     };
 

@@ -6,8 +6,10 @@ import './App.css';
 import SignUpPage from '../src/features/auth/SignUpPage';
 import LoginPage from '../src/features/auth/LoginPage'
 import CoursesPage from './features/courses/CoursesPage';
-import ForumPage from './features/forum//forumPage'
+
+       main
 import HomePage from './features/home/HomePage';
+import JobPage from './features/jobs/JobPage';
 
 
 
@@ -21,7 +23,7 @@ function App() {
           <h1>Base Project</h1>
           <nav>
 
-            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>
+            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>|<Link to="/jobs">jobs</Link>
 
           </nav>
         </header>
@@ -34,8 +36,11 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/ForumPage" element={<ForumPage/>}/>
             <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/jobs" element={<JobPage />} />
+
           </Routes>
         </main>
+        <footer>footer</footer>
       </div>
     </BrowserRouter>
   );
