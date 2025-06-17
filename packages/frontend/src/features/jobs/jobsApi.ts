@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Job } from "./jobsTypes";
+import { Job } from "../../types/jobsTypes";
 
 const jobApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
