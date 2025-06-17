@@ -4,6 +4,7 @@ import { forumService } from '../services/ForumService';
 
 export const getAllForumsSortedByActivity = async (req: Request, res: Response) => {
   try {
+    console.log('GET /api/forums hit');
     const forums = await forumService.getAllForumsSortedByActivity();
     res.json(forums);
   } catch (error) {
@@ -46,11 +47,13 @@ export const getForumByExactTitle = async (req: Request, res: Response) => {
 
 export const updateForumPermissions = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const permissions = req.body.permissions;
+  const updates = req.body; // מצפה לקבל את כל השדות לעדכון
+
   try {
-    const updatedForum = await forumService.updateForumPermissions(id, permissions);
+    const updatedForum = await forumService.updateForumPermissions(id, updates);
     res.json(updatedForum);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to update forum permissions' });
+    res.status(500).json({ error: 'Failed to update forum' });
   }
+
 };

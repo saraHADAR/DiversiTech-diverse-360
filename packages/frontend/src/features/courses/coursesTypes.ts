@@ -8,3 +8,6 @@ isActive: boolean
 subject: string,
 lecturer: string
 }
+export interface OPTIONS {
+  status: "ALL" | "SEARCH";
+}

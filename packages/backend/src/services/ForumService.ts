@@ -1,16 +1,20 @@
 import { Forum, ForumPermissions } from '../models/ForumModel';
 import { supabase } from '../config/supabaseConfig';
+import { log } from 'console';
 
 export class ForumService {
-  private readonly tableName = 'forums';
+  private readonly tableName = 'forum';
 
   async getAllForumsSortedByActivity(): Promise<Forum[]> {
     const { data, error } = await supabase
       .from(this.tableName)
       .select('*')
-      .order('createdAt', { ascending: false });
+      .order('updated_at', { ascending: false });
+    console.log(data);
+    console.log(error)
     if (error) throw error;
     return data || [];
+
   }
 
   async addForum(forum: Omit<Forum, 'id'>): Promise<Forum> {
@@ -44,10 +48,10 @@ export class ForumService {
   }
 
 
-  async updateForumPermissions(id: string, permissions: ForumPermissions): Promise<Forum> {
+  async updateForumPermissions(id: string, updates: Partial<Forum>): Promise<Forum> {
     const { data, error } = await supabase
       .from(this.tableName)
-      .update({ permissions })
+      .update(updates)
       .eq('id', id)
       .select()
       .single();
@@ -55,6 +59,7 @@ export class ForumService {
     if (error) throw error;
     return data;
   }
+
 }
 
 export const forumService = new ForumService();

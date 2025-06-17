@@ -11,6 +11,7 @@ import { Box } from "@mui/material";
 import "../../globalComponents/ui/global.css";
 import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
 
+
 const HomePage: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
 

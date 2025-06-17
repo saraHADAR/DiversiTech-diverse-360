@@ -1,9 +1,9 @@
 
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SignUpFormValues } from '../authTypes';
+import GoogleLoginButton from './GoogleLoginButton';  // ייבוא הרכיב
 
 const signUpSchema = z.object({
   firstName: z.string().min(2, 'שם פרטי חובה'),
@@ -14,7 +14,6 @@ const signUpSchema = z.object({
   role: z.enum(['student', 'manager']),
   group: z.string().optional(),
 });
-
 
 interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
@@ -31,35 +30,34 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn }: Sig
     <div style={{ maxWidth: 400, margin: '0 auto' }}>
       <h2>הצטרפות</h2>
 
-      <button onClick={onGoogleSignIn}>התחברות עם Google</button>
-      <button onClick={onGithubSignIn}>התחברות עם GitHub</button>
+      {/* כפתורי התחברות חברתית */}
+      <GoogleLoginButton onGoogleLogIn={onGoogleSignIn} onGithubLogIn={onGithubSignIn} />
 
       <hr />
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-      
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
           <label>שם פרטי</label>
           <input {...register('firstName')} />
-          {errors.firstName && <p>{errors.firstName.message}</p>}
+          {errors.firstName && <p style={{ color: 'red' }}>{errors.firstName.message}</p>}
         </div>
 
         <div>
           <label>שם משפחה</label>
           <input {...register('lastName')} />
-          {errors.lastName && <p>{errors.lastName.message}</p>}
+          {errors.lastName && <p style={{ color: 'red' }}>{errors.lastName.message}</p>}
         </div>
 
         <div>
           <label>אימייל</label>
           <input type="email" {...register('email')} />
-          {errors.email && <p>{errors.email.message}</p>}
+          {errors.email && <p style={{ color: 'red' }}>{errors.email.message}</p>}
         </div>
 
         <div>
           <label>סיסמה</label>
           <input type="password" {...register('password')} />
-          {errors.password && <p>{errors.password.message}</p>}
+          {errors.password && <p style={{ color: 'red' }}>{errors.password.message}</p>}
         </div>
 
         <div>
@@ -73,7 +71,7 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn }: Sig
             <option value="student">Student</option>
             <option value="manager">Manager</option>
           </select>
-          {errors.role && <p>{errors.role.message}</p>}
+          {errors.role && <p style={{ color: 'red' }}>{errors.role.message}</p>}
         </div>
 
         <div>
@@ -81,7 +79,7 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn }: Sig
           <input {...register('group')} />
         </div>
 
-        <button type="submit">הירשם</button>
+        <button type="submit" style={{ marginTop: 12, padding: '8px 16px' }}>הירשם</button>
       </form>
     </div>
   );
