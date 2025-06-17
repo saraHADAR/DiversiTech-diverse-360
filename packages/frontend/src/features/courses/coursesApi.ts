@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Course } from "./coursesTypes";
+import { Course, NewCourse } from "./coursesTypes";
 const courseApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllCourses: builder.query<Course[], void>({
@@ -18,8 +18,7 @@ const courseApiSlice = apiSlice.injectEndpoints({
             query: (lecturer) => `/courses/lecturer/${lecturer}`,
             providesTags: ["Course"]
         }),
-
-        createCourse: builder.mutation<string, Course>({
+        createCourse: builder.mutation<Course, NewCourse>({
             query: (newCourse) => ({
                 url: "/courses",
                 method: "POST",
@@ -27,7 +26,6 @@ const courseApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["Course"],
         }),
-
         updateCourse: builder.mutation<Course, Course>({
             query: (updateCourse) => ({
                 url: `/courses/${updateCourse.id}`,
