@@ -1,7 +1,7 @@
 import { useState } from "react";
 import AddForum from "./components/AddForum";
 import DisplayAllForums from "./components/DisplayAllForums";
-import MessageInput from "./components/messageInput"
+import MessageInput from "./components/messageInput";
 // export default function CreateForumPage() {
 //   const [showForm, setShowForm] = useState(false);
 
