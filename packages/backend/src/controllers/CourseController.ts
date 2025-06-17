@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
 import { Course } from "../models/CourseModel";

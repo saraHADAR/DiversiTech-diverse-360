@@ -1,4 +1,3 @@
-
 import { Router } from "express"
 import { CourseController } from "../controllers/CourseController"
 
@@ -15,4 +14,5 @@ router.put('/:id', courseController.updateCourseController);
 router.post('/', courseController.CreateCourse);
 router.delete('/:id', courseController.DeleteCourse)
 export default router
+
 
