@@ -31,8 +31,6 @@
     "@mui/material": "^7.1.1",
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.50.0",
-    "bcryptjs": "^3.0.2",
-    "lucide-react": "^0.516.0",
     "multer": "^2.0.1",
     "react-hook-form": "^7.57.0",
     "react-redux": "^9.2.0",
