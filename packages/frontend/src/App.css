@@ -15,9 +15,9 @@
   font-size: 2rem;
 }
 
-/* main {
+main {
   min-height: calc(100vh - 60px);
-}*/
+}
 
 body {
   margin: 0;
@@ -29,13 +29,12 @@ body {
 }
 
 footer {
-    /* background-color: #333;
+    background-color: #333;
   color: white;
   text-align: center;
   padding: 15px 10px;
   font-size: 0.9rem;
-  direction: rtl; */
-  position: fixed;
+  /* position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
@@ -45,7 +44,7 @@ footer {
   padding: 15px 10px;
   font-size: 0.9rem;
   direction: rtl;
-  z-index: 1000; /* כדי שיהיה מעל כל התוכן */
+  z-index: 1000; כדי שיהיה מעל כל התוכן */
 }
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
