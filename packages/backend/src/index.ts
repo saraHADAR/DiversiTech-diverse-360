@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
+import jobRouter from './routes/JobRoute';
 
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
@@ -23,6 +24,7 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
+app.use('/jobs', jobRouter);
 
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
