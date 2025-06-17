@@ -5,7 +5,7 @@ import { supabase } from '../config/supabaseConfig';
 export const jobService = {
     async getAllJobs(): Promise<Job[]> {
         const { data, error } = await supabase
-            .from("job")
+            .from("jobs")
             .select("*");
 
         if (error) {
@@ -14,22 +14,25 @@ export const jobService = {
         }
         return data as Job[];
     },
+
     async getJobsByTitle(title: string): Promise<Job | null> {
         const { data, error } = await supabase
-            .from('job').select('*').ilike('title', title)
+            .from('jobs')
+            .select('*')
+            .ilike('title', title);
 
         if (error) {
-            if (error.message.includes("No rows found")) return null
-            throw error
+            if (error.message.includes("No rows found")) return null;
+            throw error;
         }
 
-        if (!data || data.length === 0) return null
-        return data[0] as Job
+        if (!data || data.length === 0) return null;
+        return data[0] as Job;
     },
 
     async getJobsByLocation(location: string): Promise<Job[]> {
         const { data, error } = await supabase
-            .from('job')
+            .from('jobs')
             .select('*')
             .ilike('location', `%${location}%`);
 
@@ -40,9 +43,10 @@ export const jobService = {
 
         return data as Job[];
     },
+
     async getJobById(id: string): Promise<Job | null> {
         const { data, error } = await supabase
-            .from('job')
+            .from('jobs')
             .select('*')
             .eq('id', id)
             .single();
@@ -54,9 +58,10 @@ export const jobService = {
 
         return data as Job || null;
     },
+
     async updateJob(id: string, updatedData: Partial<Job>): Promise<Job[]> {
         const { data: existing, error: fetchError } = await supabase
-            .from('job')
+            .from('jobs')
             .select()
             .eq('id', id)
             .maybeSingle();
@@ -67,11 +72,11 @@ export const jobService = {
         }
 
         if (!existing) {
-            throw new Error(`משרה עם מזהה ${id} לא נמצא`);
+            throw new Error(`משרה עם מזהה ${id} לא נמצאה`);
         }
 
         const { data, error } = await supabase
-            .from('job')
+            .from('jobs')
             .update(updatedData)
             .eq('id', id)
             .select();
@@ -84,22 +89,21 @@ export const jobService = {
         console.log('✅ עדכון המשרה:', data);
         return data as Job[];
     },
+
     async createJob(JobData: Job) {
-        const { title, description, created_at ,requirements,location,is_active} = JobData;
+        const { title, description, created_at, requirements, location, is_active } = JobData;
         const id = uuidv4();
         const { data, error } = await supabase
-            .from('job')
-            .insert([
-                {
-                    id,
-                    title,
-                    description,
-                    created_at,
-                    requirements,
-                    location,
-                    is_active: false // Assuming isActive defaults to true
-                }
-            ]);
+            .from('jobs')
+            .insert([{
+                id,
+                title,
+                description,
+                created_at,
+                requirements,
+                location,
+                is_active: is_active ?? true, // ברירת מחדל ל־true אם לא סופק
+            }]);
 
         if (error) {
             throw new Error(error.message);
@@ -109,12 +113,16 @@ export const jobService = {
     },
 
     async deleteJob(id: string): Promise<boolean> {
-      const { error } = await supabase.from("job").delete().eq("id", id);
-       if (error) {
-        if (error.message.includes("No rows found")) return false;
-       throw error;
-      }
-      return true;
-    },
+        const { error } = await supabase
+            .from("jobs")
+            .delete()
+            .eq("id", id);
 
-  };
+        if (error) {
+            if (error.message.includes("No rows found")) return false;
+            throw error;
+        }
+
+        return true;
+    },
+};
