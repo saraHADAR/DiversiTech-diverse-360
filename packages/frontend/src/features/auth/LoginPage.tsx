@@ -9,9 +9,9 @@ import {
   // facebookProvider אם תשתמשי בו בהמשך
 } from "./components/firebase";
 import { signInWithPopup } from "firebase/auth";
-import { useLoginMutation } from './authApi';
+import { useLoginMutation, useRegisterMutation } from './authApi';
 import { setCredentials, logout } from './authSlice';
-import { LogInValues } from './authTypes';
+import { LogInValues, SignUpFormValues } from './authTypes';
 import { RootState } from '../../app/store';
 import { Button, Typography, Box } from '@mui/material';
 
@@ -20,6 +20,7 @@ export default function LogInPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login] = useLoginMutation();
+  const [register] = useRegisterMutation();
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
 
   const handleLogIn = async (data: LogInValues) => {
@@ -31,6 +32,22 @@ export default function LogInPage() {
       navigate('/');
     } catch (error: any) {
       alert(`שגיאה בהתחברות: ${error?.data?.message || 'שגיאה כללית'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (data: SignUpFormValues) => {
+    setLoading(true);
+    try {
+      const response = await register(data).unwrap();
+      alert('נרשמת בהצלחה!');
+      // התחברות אוטומטית אחרי הרשמה
+      const loginResponse = await login({ userName: data.email, password: data.password }).unwrap();
+      dispatch(setCredentials(loginResponse.data));
+      navigate('/');
+    } catch (error: any) {
+      alert(`שגיאה בהרשמה: ${error?.data?.message || 'שגיאה כללית'}`);
     } finally {
       setLoading(false);
     }
