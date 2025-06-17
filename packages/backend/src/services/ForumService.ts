@@ -26,6 +26,7 @@ async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<
   if (error) throw error;
   return data;
 }
+
   async deleteForum(id: string): Promise<void> {
     const { error } = await supabase
       .from(this.tableName)

@@ -58,7 +58,7 @@ export class UserController {
       if (existingUser) {
         return res
           .status(400)
-          .json({ success: false, message: "םםםםמשתמש כבר קיים" });
+          .json({ success: false, message: "משתמש כבר קיים" });
       }
 
       // הצפנת סיסמה

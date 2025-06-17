@@ -1,16 +1,37 @@
 import { useState } from "react";
 import AddForum from "./components/AddForum";
 import DisplayAllForums from "./components/DisplayAllForums";
+import MessageInput from "./components/messageInput";
+
 
 export default function CreateForumPage() {
   const [showForm, setShowForm] = useState(false);
 
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
-      <div style={{ flex: 2, padding: "1rem", backgroundColor: "#f9f9f9" }}>
-      {/* פה אמור להיות תוכן הצ'א הנוכחי */}
-      </div>
-      {/* אזור ימני – פורומים */}
+    <div style={{ display: "flex" }}>
+      {/* צד שמאל – אזור הצ'אט */}
+     <div
+  style={{
+    flex: 2,
+    backgroundColor: "#f9f9f9",
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  }}
+>
+        {/* כאן יופיעו ההודעות */}
+         <div style={{ flex: 1 }}>
+          <p>תוכן שיחות כאן...</p>
+        </div>
+               
+        {/* תיבת כתיבת הודעה בתחתית האזור */}
+        <MessageInput forumId={"id"} />
+        
+</div>
+      
+
+      {/* צד ימין – פורומים */}
       <div
         style={{
           flex: 1,
