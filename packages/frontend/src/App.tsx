@@ -1,6 +1,8 @@
 
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import EmailIcon from '@mui/icons-material/Email';
+
 import './App.css';
 
 import SignUpPage from '../src/features/auth/SignUpPage';
@@ -41,7 +43,9 @@ function App() {
 
           </Routes>
         </main>
-        <footer>footer</footer>
+        <footer> 
+           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+        </footer>
       </div>
     </BrowserRouter>
   );
