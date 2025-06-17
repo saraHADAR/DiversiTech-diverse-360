@@ -1,5 +1,4 @@
 import dotenv from 'dotenv';
-import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה השם הנכון
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
@@ -26,9 +25,20 @@ app.use(express.json());
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
-app.use('/api/forums', forumRoute);
-app.use('/api/users', userRouter);
-app.use('/courses', coursesRouter);
+app.use('/api/forums',forumRoute);
+app.use('/api/messages', forumMessageRouter);
+
+  console.log('GET /api/forums called');
+
+console.log("✅ forumRoute mounted at /api/forums");
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
+
+app.use('/api/users',userRouter);
+ 
+app.use('/courses',coursesRouter)
 
 // Start Server
 app.listen(PORT, () => {
