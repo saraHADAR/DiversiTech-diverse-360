@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import LogInForm from './components/LogInForm';
 import {
   auth,
@@ -6,7 +6,9 @@ import {
   githubProvider,
   // facebookProvider אם תשתמשי בו בהמשך
 } from "./components/firebase";
+
 import { signInWithPopup } from "firebase/auth";
+
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
@@ -54,5 +56,6 @@ export default function LogInPage() {
         onGithubLogIn={handleGithubLogIn}
       />
     </>
+
   );
 }

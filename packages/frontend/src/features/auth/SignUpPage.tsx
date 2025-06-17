@@ -1,19 +1,25 @@
-import React from 'react';
-import SignUp from './components/SignUpForm';
 
+import SignUp from './components/SignUpForm';
+import { useRegisterMutation } from './authApi'
 export default function SignUpPage() {
-  // פונקציה שתופעל כשנשלח הטופס
-  const handleSignUp = (data: any) => {
-    console.log('Form Data:', data);
-    alert('הטופס נשלח! תבדקי את הקונסולה');
+  const [register, { isLoading }] = useRegisterMutation();
+  const handleSignUp = async (data: any) => {
+    try {
+      const response = await register(data).unwrap();
+      console.log('📦 response.data:', response);
+alert(`המשתמש ${response.data.firstName} נוצר בהצלחה`);
+
+    } catch (error: any) {
+      alert(`שגיאה: ${error?.data?.message || 'שגיאה כללית'}`);
+    }
   };
 
   const handleGoogleSignIn = () => {
-    alert('Google Sign In - תוסיפי כאן את הלוגיקה שלך');
+    alert('עדיין לא עשינו חיבור עם גוגל');
   };
 
   const handleGithubSignIn = () => {
-    alert('GitHub Sign In - תוסיפי כאן את הלוגיקה שלך');
+    alert('עדיין לא עשינו חיבור עם גיטהאב');
   };
 
   return (
