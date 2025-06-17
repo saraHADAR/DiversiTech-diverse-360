@@ -7,7 +7,8 @@ import SignUpPage from '../src/features/auth/SignUpPage';
 import LoginPage from '../src/features/auth/LoginPage'
 import CoursesPage from './features/courses/CoursesPage';
 
-       main
+import ForumPage from './features/forum/forumPage';
+
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
 
