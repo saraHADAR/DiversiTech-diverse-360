@@ -1,4 +1,4 @@
-import React from 'react';
+
 import SignUp from './components/SignUpForm';
 import axios from 'axios';
 
