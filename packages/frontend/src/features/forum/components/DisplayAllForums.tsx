@@ -2,17 +2,18 @@ import React, { useState } from "react";
 import { useGetAllForumsQuery } from "../fourmApi";
 import ForumCard from "../components/ForumCard";
 import EditForum from "../components/EditForum";
-import Modal from "../components/Modal";
 import { Forum } from "../forumTypes";
+
 
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
 }
 
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) => {
+
   const { data: forums, isLoading, error } = useGetAllForumsQuery();
   const [editingForumId, setEditingForumId] = useState<string | null>(null);
-
+const [searchTerm, setSearchTerm] = useState("");
   if (isLoading) return <p>טוען פורומים...</p>;
   if (error) return <p>שגיאה בטעינת פורומים</p>;
 
@@ -25,46 +26,56 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
   };
 
 
-  const forumToEdit = forums?.find(forum => forum.id === editingForumId);
+const filteredForums = (forums ?? []).filter((forum) =>
+  forum.title.toLowerCase().includes(searchTerm.toLowerCase())
+);
+  
 
   return (
-    <div>
-      <h2>כל הפורומים:</h2>
-      <div
-        style={{
-          maxHeight: "500px",
-          overflowY: "auto",
-          border: "1px solid #ccc",
-          padding: "10px",
-          borderRadius: "8px",
-          backgroundColor: "#f0f0f0",
-        }}
-      >
-        {forums?.map((forum: Forum) => (
-          <div key={forum.id} style={{ marginBottom: "20px" }}>
-            <ForumCard
-              forum={forum}
-              onEditClick={() => handleEditClick(forum.id)}
-              onClick={() => onSelectForum(forum)}
-            />
-          </div>
-        ))}
-      </div>
+  <div>
+    <h2>כל הפורומים:</h2>
+    <div
+      style={{
+        maxHeight: "500px", // את יכולה לשנות לפי הצורך
+        overflowY: "auto",
+        border: "1px solid #ccc",
+        padding: "10px",
+        borderRadius: "8px",
+        backgroundColor: "#f0f0f0",
+      }}
+    >
+      <input
+  type="text"
+  placeholder="חפש פורום..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+  style={{
+    width: "100%",
+    padding: "0.5rem",
+    marginBottom: "1rem",
+    borderRadius: "8px",
+    border: "1px solid #ccc"
+  }}
+/>
 
+      {filteredForums.map((forum) => (     
+        <div key={forum.id} style={{ marginBottom: "20px" }}>
+        <ForumCard
+  forum={forum}
+  onEditClick={() => handleEditClick(forum.id)}
+  onClick={() => onSelectForum(forum)}
+/>
 
-      <Modal isOpen={!!editingForumId} onClose={handleEditCancel}>
-        {forumToEdit && (
-          <EditForum
-            forum={forumToEdit}
-            onCancel={handleEditCancel}
-            onSave={handleEditCancel}
-          />
-        )}
-      </Modal>
+          {editingForumId === forum.id && (
+            <EditForum forum={forum} onCancel={handleEditCancel} onSave={handleEditCancel} />
+          )}
+        </div>
+      ))}
     </div>
-
-  );
+  </div>
+);
 
 };
 
 export default DisplayAllForums;
+
