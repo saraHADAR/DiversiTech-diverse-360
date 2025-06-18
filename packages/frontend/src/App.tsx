@@ -15,7 +15,6 @@ import JobPage from './features/jobs/JobPage';
 import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
-import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 
 function App() {
   const { isLoggedIn } = useSelector((state: RootState) => state.auth);
@@ -60,8 +59,8 @@ function App() {
 
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-        <footer>
-          <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+        {/* <footer> */}
+          {/* <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית */}
         </footer>
       </div>
     </Router>
