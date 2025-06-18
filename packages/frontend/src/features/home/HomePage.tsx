@@ -10,6 +10,8 @@ import { Box } from "@mui/material";
 // ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
 import "../../globalComponents/ui/global.css";
 import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
+import { useNavigate } from "react-router-dom";
+import { logout } from "@/features/auth/authSlice";
 
 
 const HomePage: React.FC = () => {
