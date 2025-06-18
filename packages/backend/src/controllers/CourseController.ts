@@ -97,6 +97,7 @@ async CreateCourse(req: Request, res: Response): Promise<void> {
       res.status(500).json({ error: error.message });
     }
   }
+
   async  DeleteCourse(req: Request, res: Response) {
   const { id } = req.params;
   try {
@@ -117,6 +118,5 @@ async CreateCourse(req: Request, res: Response): Promise<void> {
     });
   }
 }
-
 }
 

@@ -15,12 +15,12 @@ import { useNavigate } from "react-router-dom";
 const infoItems: InfoItem[] = [
   {
     title: "טיפ חשוב לראיונות עבודה",
-    image: "/images/tip1.jpg",
+    image: "/images/1.jpg",
     link: "/tips"
   },
   {
     title: "חדשות טכנולוגיות",
-    image: "/images/news.jpg",
+    image: "/images/2.jpg",
     link: "/news"
   }
 ];

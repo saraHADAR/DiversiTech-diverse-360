@@ -4,11 +4,9 @@ import { Job } from "../../types/jobsTypes";
 export interface JobState {
   jobs: Job[];
 }
-
 const initialState: JobState = {
   jobs: [],
 };
-
 const jobsSlice = createSlice({
   name: "jobSlice",
   initialState,

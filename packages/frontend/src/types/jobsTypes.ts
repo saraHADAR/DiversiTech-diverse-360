@@ -7,3 +7,4 @@ export interface Job {
     createdAt: Date
     isActive: boolean
 }
+
