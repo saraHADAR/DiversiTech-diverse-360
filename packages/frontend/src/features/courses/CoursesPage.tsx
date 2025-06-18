@@ -1,118 +1,225 @@
 import { useState } from "react";
 import CourseCard from "./components/CourseCard";
-import { useGetAllCoursesQuery } from "./coursesApi"
+import { useGetAllCoursesQuery } from "./coursesApi";
 import { Course, OPTIONS } from "./coursesTypes";
-import { Button, CircularProgress, TextField } from "@mui/material";
-import SearchIcon from '@mui/icons-material/Search';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
-const CoursesPage = () => {
+import {
+  Button,
+  CircularProgress,
+  TextField,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-  const { data: AllCourses, isLoading } = useGetAllCoursesQuery()
+const CoursesPage = () => {
+  const { data: AllCourses, isLoading } = useGetAllCoursesQuery();
   const [query, setQuery] = useState<string>("");
   const [results, setResults] = useState<Array<Course>>([]);
-  const [status, setStatus] = useState<OPTIONS>({ status: "ALL" })
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [status, setStatus] = useState<OPTIONS>({ status: "ALL" });
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
+
   const handleChange = (forSearch: string): void => {
-    setQuery(forSearch)
-  }
+    setQuery(forSearch);
+  };
+
   const handleSearch = () => {
     const searchWords = query.trim().toLowerCase().split(" ");
-    const filtered = AllCourses?.filter(item =>
-      searchWords.some(word =>
-        item.title.toLowerCase().includes(word) ||
-        item.description.toLowerCase().includes(word) ||
-        item.subject.toLowerCase().includes(word)
+    const filtered = AllCourses?.filter((item) =>
+      searchWords.some(
+        (word) =>
+          item.title.toLowerCase().includes(word) ||
+          item.description?.toLowerCase().includes(word) ||
+          item.subject.toLowerCase().includes(word)
       )
     );
     setResults(filtered ?? []);
-    setStatus({ status: "SEARCH" })
-  }
+    setStatus({ status: "SEARCH" });
+  };
+
   const handleReset = () => {
-    setStatus({ status: "ALL" })
-    setSelectedCategory(null);
+    setStatus({ status: "ALL" });
+    setSelectedCategories([]);
+    setSelectedLecturers([]);
     setSortByDate("");
-  }
+    setQuery("");
+  };
+
+  const applyFilters = (
+    categories: string[],
+    lecturers: string[],
+    date: string
+  ) => {
+    let filtered = AllCourses ?? [];
+    if (query) {
+      filtered = filtered.filter((course) =>
+        course.title.toLowerCase().includes(query.toLowerCase())
+      );
+    }
+    if (categories.length > 0) {
+      filtered = filtered.filter((course) =>
+        categories.includes(course.subject)
+      );
+    }
+    if (lecturers.length > 0) {
+      filtered = filtered.filter((course) =>
+        lecturers.includes(course.lecturer)
+      );
+    }
+    if (date) {
+      filtered = filtered.filter(
+        (course) => new Date(course.uploadedAt) >= new Date(date)
+      );
+    }
+
+    setResults(filtered);
+    setStatus({ status: "SEARCH" });
+  };
+
   if (isLoading) {
-    return <CircularProgress color="success" />
+    return <CircularProgress color="success" />;
   }
+
   return (
-    <>
-      <div>
-        <div style={{ width: "100%", direction: "rtl" }}>
-          <div style={{ display: "flex", width: "60%", justifyContent: "space-between" }}>
-            <Button onClick={handleSearch} variant="outlined" color="success"> {< SearchIcon sx={{ marginLeft: "1vw" }} />}    חיפוש    </Button>
-            <TextField type="text" sx={{ width: "60%" }} placeholder="חפש קורס לפי מילת מפתח..." onChange={(e) => handleChange(e.target.value)}></TextField>
-            <Button onClick={handleReset} variant="outlined" color="success" > {<RestartAltIcon sx={{ marginLeft: "1vw" }} />}   אפס</Button>
-
-          </div>
-          {/* סינון לפי קטגוריה */}
-          <div style={{ marginTop: "20px", direction: "rtl" }}>
-            <p style={{ fontWeight: "bold" }}>סינון לפי קטגוריה:</p>
-            {Array.from(new Set(AllCourses?.map(c => c.subject))).map(category => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "contained" : "outlined"}
-                color="success"
-                onClick={() => {
-                  setSelectedCategory(category);
-                  const filtered = AllCourses?.filter(course => course.subject === category);
-                  setResults(filtered ?? []);
-                  setStatus({ status: "SEARCH" });
-                }}
-                sx={{ margin: "5px" }}
-              >
-                {category}
-              </Button>
-            ))}
-          </div>
-          {/* סינון לפי תאריך מסוים */}
-          <div style={{ marginTop: "10px", direction: "rtl" }}>
-            <TextField
-              label="הצג קורסים מתאריך זה"
-              type="date"
-              InputLabelProps={{ shrink: true }}
-              value={sortByDate ? sortByDate : ""}
-              onChange={(e) => {
-                const selectedDate = e.target.value;
-                setSortByDate(selectedDate);
-
-                const baseList = selectedCategory
-                  ? AllCourses?.filter(c => c.subject === selectedCategory)
-                  : AllCourses;
-
-                const filtered = baseList?.filter(course =>
-                  new Date(course.uploadedAt) >= new Date(selectedDate)
-                );
-
-                setResults(filtered ?? []);
-                setStatus({ status: "SEARCH" });
-              }}
-            />
-          </div>
-        </div>
-        {
-          status.status === "ALL" ? (
-            AllCourses?.map(course => (
-              <div key={course.id}>
-                <CourseCard course={course} />
-              </div>
-            ))
-          ) : results.length > 0 ? (
-            results.map(course => (
-              <div key={course.id}>
-                <CourseCard course={course} />
-              </div>
-            ))
-          ) : (
-            <p style={{ textAlign: "center", marginTop: "20px" }}>
-              לא נמצאו קורסים התואמים לחיפוש.
-            </p>
-          )
-        }
+    <div style={{ direction: "rtl" }}>
+      {/* שורת חיפוש בראש העמוד */}
+      <div style={{ display: "flex", gap: "0.5rem", padding: "1rem", alignItems: "center", justifyContent: "center", }}>
+        <Button onClick={handleSearch} variant="outlined" color="success">
+          <SearchIcon sx={{ marginLeft: "0.5vw" }} /> חיפוש</Button>
+        <TextField type="text" value={query} placeholder="חפש קורס לפי מילת מפתח..."
+          onChange={(e) => handleChange(e.target.value)} sx={{ width: "50%" }} />
+        <Button onClick={handleReset} variant="outlined" color="success">
+          <RestartAltIcon sx={{ marginLeft: "0.5vw" }} /> אפס</Button>
       </div>
-    </>
-  )
-}
 
-export default CoursesPage
+      {/* תוכן עמוד: סינון בצד שמאל, קורסים בצד ימין */}
+      <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
+        {/* צד שמאל - פאנל סינון */}
+        <div style={{ width: "20%", padding: "1rem", boxSizing: "border-box" }}>
+          {/* סינון לפי נושא */}
+          <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי נושא</p>
+            </AccordionSummary>
+            <AccordionDetails
+              style={{ display: "flex", flexDirection: "column", gap: "0.5rem", }}
+            >
+              {Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
+                (category) => (
+                  <label key={category} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(category)}
+                      onChange={() => {
+                        const newSelection = selectedCategories.includes(category)
+                          ? selectedCategories.filter((c) => c !== category)
+                          : [...selectedCategories, category];
+                        setSelectedCategories(newSelection);
+                        applyFilters(newSelection, selectedLecturers, sortByDate);
+                      }}
+                    />
+                    {category}
+                  </label>
+                )
+              )}
+            </AccordionDetails>
+          </Accordion>
+
+          {/* סינון לפי מרצה */}
+          <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי מרצה</p>
+            </AccordionSummary>
+            <AccordionDetails
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+              }}
+            >
+              {Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
+                (lecturer) => (
+                  <label key={lecturer} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedLecturers.includes(lecturer)}
+                      onChange={() => {
+                        const newSelection = selectedLecturers.includes(lecturer)
+                          ? selectedLecturers.filter((l) => l !== lecturer)
+                          : [...selectedLecturers, lecturer];
+                        setSelectedLecturers(newSelection);
+                        applyFilters(selectedCategories, newSelection, sortByDate);
+                      }}
+                    />
+                    {lecturer}
+                  </label>
+                )
+              )}
+            </AccordionDetails>
+          </Accordion>
+
+          {/* סינון לפי תאריך */}
+          <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי תאריך</p>
+            </AccordionSummary>
+            <AccordionDetails
+              style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
+            >
+              <TextField
+                label="הצג קורסים מתאריך זה"
+                type="date"
+                InputLabelProps={{ shrink: true }}
+                fullWidth
+                value={sortByDate}
+                onChange={(e) => {
+                  const selectedDate = e.target.value;
+                  setSortByDate(selectedDate);
+                  applyFilters(selectedCategories, selectedLecturers, selectedDate);
+                }}
+              />
+            </AccordionDetails>
+          </Accordion>
+
+          <Button variant="text" color="error"
+            onClick={() => {
+              setSelectedLecturers([]);
+              setSelectedCategories([]);
+              setSortByDate("");
+              applyFilters([], [], "");
+            }}
+          >
+            איפוס
+          </Button>
+        </div>
+
+        {/* צד ימין - קורסים */}
+        <div style={{ width: "85%", padding: "1rem", boxSizing: "border-box", display: "block", textAlign: "center" }} >
+          {status.status === "ALL"
+            ? AllCourses?.map((course) => (
+              <div key={course.id} style={{ marginBottom: "1rem" }}>
+                <CourseCard course={course} />
+              </div>
+            ))
+            : results.length > 0
+              ? results.map((course) => (
+                <div key={course.id} style={{ marginBottom: "1rem" }}>
+                  <CourseCard course={course} />
+                </div>
+              ))
+              : (
+                <p style={{ textAlign: "center", marginTop: "20px" }}>
+                  לא נמצאו קורסים התואמים לחיפוש.
+                </p>
+              )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CoursesPage;
