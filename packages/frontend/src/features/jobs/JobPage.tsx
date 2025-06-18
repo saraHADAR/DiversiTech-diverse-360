@@ -15,7 +15,7 @@ const JobPage: React.FC = () => {
 
   return (
     <div style={{ padding: "1rem" }}>
-      <h2 style={{ direction: "rtl" }}>משרות</h2>
+      <h1 style={{ direction: "rtl" ,color: "var(--color-primary)"}}>לוח משרות לבוגרות DiversTech</h1>
 
       <JobFilters jobs={allJobs} onSearchResults={setFilteredJobs} />
 

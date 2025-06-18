@@ -2,18 +2,19 @@
 import React, { useEffect, useState } from "react"
 import { Job } from "../../../types/jobsTypes"
 
+
 interface SearchBarProps {
-  jobs: Job[];
+  jobs: Job[]
   onSearchResults: (results: Job[]) => void
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
   const [notFound, setNotFound] = useState(false)
   const [userSearch, setUserSearch] = useState("")
-  const [field, setField] = useState("");
+  const [field, setField] = useState("")
   const [jobType, setJobType] = useState("")
-  const [location, setLocation] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
+  const [location, setLocation] = useState("")
+  const [dateFrom, setDateFrom] = useState("")
 
   useEffect(() => {
     const normalizedTerm = userSearch.trim().toLowerCase()
@@ -23,7 +24,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
     if (normalizedTerm) {
       filtered = filtered.filter((job) =>
         job.title.toLowerCase().includes(normalizedTerm)
-      );
+      )
     }
 
     if (field) {
@@ -41,67 +42,93 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
     if (dateFrom) {
       filtered = filtered.filter(
         (job) => new Date(job.createdAt) >= new Date(dateFrom)
-      );
+      )
     }
 
     onSearchResults(filtered)
     setNotFound(filtered.length === 0)
-  })
+  }, [userSearch, field, jobType, location, dateFrom, jobs, onSearchResults])
+
+  const resetFilters = () => {
+    setUserSearch("")
+    setField("")
+    setJobType("")
+    setLocation("")
+    setDateFrom("")
+  }
+
+  const containerStyle: React.CSSProperties = {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "12px",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: "12px",
+    color: "var(--color-primary)",
+  }
+
+  const inputStyle: React.CSSProperties = {
+    padding: "8px 12px",
+    borderRadius: "6px",
+    border: "1px solid #ccc",
+    fontSize: "14px",
+    minWidth: "150px",
+    flexGrow: 1,
+  }
+
+  const selectStyle: React.CSSProperties = {
+    padding: "8px 12px",
+    borderRadius: "6px",
+    border: "1px solid #ccc",
+    fontSize: "14px",
+    minWidth: "140px",
+  }
+
+  const buttonStyle: React.CSSProperties = {
+    padding: "8px 16px",
+    backgroundColor: "var(--color-primary)",
+    color: "white",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
+    fontWeight: "bold",
+    fontSize: "14px",
+  
+  }
+
+  const notFoundStyle: React.CSSProperties = {
+    color: "red",
+    marginTop: "8px",
+  }
 
   return (
-    <div style={{  marginBottom: "1.5rem" }}>
-      {/* שורת החיפוש */}
-      <input
-        type="text"
-        placeholder="חיפוש לפי שם משרה"
-        value={userSearch}
-        onChange={(e) => setUserSearch(e.target.value)}
-        style={{
-          padding: "10px",
-          width: "40%",
-          borderRadius: "8px",
-          border: "1px solid #ccc",
-          fontSize: "16px",
-        }}
-      />
-      {notFound && (
-        <p style={{ color: "red", marginTop: "8px" }}>
-          לא נמצאו משרות התואמות לחיפוש.
-        </p>
-      )}
+    <div>
+      <style>
+      </style>
+      <div style={containerStyle}>
+        <input
+          type="text"
+          placeholder="חיפוש לפי שם משרה..."
+          value={userSearch}
+          onChange={(e) => setUserSearch(e.target.value)}
+          style={inputStyle}
+        />
 
-      {/* אופציות לסינון */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "1rem" }}>
-        {/* תחום */}
-        <select
-          value={field}
-          onChange={(e) => setField(e.target.value)}
-          style={{ padding: "8px", borderRadius: "6px", minWidth: "150px" }}
-        >
+        <select value={field} onChange={(e) => setField(e.target.value)} style={selectStyle}>
           <option value="">בחר תחום</option>
           <option value="פיתוח">פיתוח</option>
           <option value="עיצוב">עיצוב</option>
           <option value="שיווק">שיווק</option>
         </select>
 
-        {/* סוג משרה */}
-        <select
-          value={jobType}
-          onChange={(e) => setJobType(e.target.value)}
-          style={{ padding: "8px", borderRadius: "6px", minWidth: "150px" }}
-        >
+        <select value={jobType} onChange={(e) => setJobType(e.target.value)} style={selectStyle}>
           <option value="">בחר סוג משרה</option>
           <option value="מלאה">משרה מלאה</option>
           <option value="חלקית">משרה חלקית</option>
           <option value="פרילנס">פרילנס</option>
         </select>
 
-        {/* מיקום */}
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          style={{ padding: "8px", borderRadius: "6px", minWidth: "150px" }}
-        >
+        <select value={location} onChange={(e) => setLocation(e.target.value)} style={selectStyle}>
           <option value="">בחר מיקום</option>
           {Array.from(new Set(jobs.map((job) => job.location))).map((loc) => (
             <option key={loc} value={loc}>
@@ -110,16 +137,28 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
           ))}
         </select>
 
-        {/* תאריך */}
         <input
           type="date"
           value={dateFrom}
           onChange={(e) => setDateFrom(e.target.value)}
-          style={{ padding: "8px", borderRadius: "6px", minWidth: "170px" }}
+          style={inputStyle}
         />
-      </div>
-    </div>
-  );
-};
 
-export default SearchBar;
+        <button onClick={resetFilters} style={buttonStyle}>
+          איפוס
+        </button>
+      </div>
+
+      {notFound && <p style={notFoundStyle}>לא נמצאו משרות מתאימות לפי הנתונים שהוזנו.</p>}
+    </div>
+  )
+}
+
+export default SearchBar
+
+
+
+
+
+
+
