@@ -1,7 +1,9 @@
 
 import { Course } from "../models/CourseModel"
 import { supabase } from '../config/supabaseConfig';
+
 export const courseService = {
+
     async getAllCourses(): Promise<Course[]> {
         const { data, error } = await supabase
             .from("course")
