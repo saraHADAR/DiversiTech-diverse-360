@@ -13,6 +13,7 @@ import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
 import CreateForumPage from './features/forum/forumPage';
 import AdminPage from './features/admin/AdminPage';
+import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 
 function App() {
   const { isLoggedIn } = useSelector((state: RootState) => state.auth);
@@ -23,7 +24,10 @@ function App() {
         <header className="App-header">
           {/* <h1>Base Project</h1> */}
           <nav>
-            <Link to="/">Home</Link> | <Link to="/login">Log In</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link>
+
+            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>| <Link to="/jobs">jobs</Link>| <Link to="/course">course</Link> |  
+            <Link to="/admin/jobs">Admin Jobs</Link> |
+
           </nav>
         </header>
 
@@ -35,12 +39,14 @@ function App() {
             <Route path="/ForumPage" element={<CreateForumPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/jobs" element={<JobPage />} />
-            <Route path="/course" element={<AdminPage />} />
+            <Route path='/course' element={<AdminPage />} />
+            <Route path="/admin/jobs" element={<JobsAdminPage />} />
+
           </Routes>
         </main>
 
-        <footer> 
-           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+        <footer>
+          <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
       </div>
     </Router>
