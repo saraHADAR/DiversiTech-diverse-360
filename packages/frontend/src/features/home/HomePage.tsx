@@ -4,7 +4,7 @@ import { Stack } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/app/store";
+import { RootState } from "../../app/store";
 import { Box } from "@mui/material";
 
 // ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
