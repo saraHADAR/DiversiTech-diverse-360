@@ -24,9 +24,34 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
     setEditingForumId(null);
   };
 
+  // return (
+  //   <div>
+  //     <h2>כל הפורומים:</h2>
+  //     {forums?.map((forum: Forum) => (
+  //       <div key={forum.id} style={{ marginBottom: "20px" }}>
+  //         <ForumCard forum={forum} onEditClick={() => handleEditClick(forum.id)} />
+  //         {editingForumId === forum.id && (
+  //           <EditForum forum={forum} onCancel={handleEditCancel} onSave={handleEditCancel} />
+  //         )}
+  //       </div>
+  //     ))}
+  //   </div>
+
+
+  // );
   return (
-    <div>
-      <h2>כל הפורומים:</h2>
+  <div>
+    <h2>כל הפורומים:</h2>
+    <div
+      style={{
+        maxHeight: "500px", // את יכולה לשנות לפי הצורך
+        overflowY: "auto",
+        border: "1px solid #ccc",
+        padding: "10px",
+        borderRadius: "8px",
+        backgroundColor: "#f0f0f0",
+      }}
+    >
       {forums?.map((forum: Forum) => (
         <div key={forum.id} style={{ marginBottom: "20px" }}>
         <ForumCard
@@ -41,9 +66,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
         </div>
       ))}
     </div>
+  </div>
+);
 
-
-  );
 };
 
 export default DisplayAllForums;

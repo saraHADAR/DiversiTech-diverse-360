@@ -3,7 +3,7 @@ import React from "react";
 import { Stack } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/store";
 import { Box } from "@mui/material";
 
@@ -14,6 +14,17 @@ import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
 
 const HomePage: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/login');
+  };
+
+  const handleLogin = () => {
+    navigate('/login');
+  };
 
   return (
     <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
