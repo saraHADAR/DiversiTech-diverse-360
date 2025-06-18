@@ -2,14 +2,21 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SignUpFormValues } from '../authTypes';
-import GoogleLoginButton from './GoogleLoginButton';
-import { Button, FormControl, InputLabel, OutlinedInput, FormHelperText, Typography, Box, CircularProgress, Select, MenuItem } from '@mui/material';
+import {
+  Button, FormControl, InputLabel, OutlinedInput, FormHelperText,
+  Typography, Box, CircularProgress, Select, MenuItem
+} from '@mui/material';
 
 const signUpSchema = z.object({
   firstName: z.string().min(2, 'שם פרטי חובה'),
   lastName: z.string().min(2, 'שם משפחה חובה'),
   email: z.string().email('כתובת אימייל לא תקינה'),
-  password: z.string().min(6, 'הסיסמה חייבת להיות לפחות 6 תווים'),
+password: z.string()
+  .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
+  .regex(/[A-Z]/, 'הסיסמה חייבת לכלול לפחות אות גדולה אחת')
+  .regex(/[a-z]/, 'הסיסמה חייבת לכלול לפחות אות קטנה אחת')
+  .regex(/[0-9]/, 'הסיסמה חייבת לכלול לפחות ספרה אחת')
+  .regex(/[\W_]/, 'הסיסמה חייבת לכלול לפחות תו מיוחד אחד'),
   phone: z.string().optional(),
   role: z.enum(['student', 'manager']),
   group: z.string().optional(),
@@ -17,21 +24,23 @@ const signUpSchema = z.object({
 
 interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
-  onGoogleSignIn: () => void;
-  onGithubSignIn: () => void;
   isLoading?: boolean;
 }
 
-export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn, isLoading = false }: SignUpProps) {
-  const { register, handleSubmit, formState: { errors } } = useForm<SignUpFormValues>({
+export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
   });
 
   return (
-    <Box sx={{ 
-      display: 'flex', 
-      flexDirection: 'column', 
-      alignItems: 'center', 
+    <Box sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
       gap: 2,
       padding: 3,
       maxWidth: '400px',
@@ -40,12 +49,6 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn, isLoa
       <Typography variant="h4" component="h1" gutterBottom>
         הצטרפות
       </Typography>
-
-      <GoogleLoginButton 
-        onGoogleLogIn={onGoogleSignIn} 
-        onGithubLogIn={onGithubSignIn}
-        disabled={isLoading}
-      />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ width: '100%' }}>
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.firstName}>
@@ -132,13 +135,13 @@ export default function SignUp({ onSubmit, onGoogleSignIn, onGithubSignIn, isLoa
           />
         </FormControl>
 
-        <Button 
-          type="submit" 
-          variant="contained" 
+        <Button
+          type="submit"
+          variant="contained"
           color="primary"
           fullWidth
           disabled={isLoading}
-          sx={{ 
+          sx={{
             mt: 2,
             mb: 2,
             height: '48px',
