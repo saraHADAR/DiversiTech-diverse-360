@@ -4,8 +4,10 @@ dotenv.config();
 import app from './app';
 import { databaseService } from './services/databaseService';
 
+
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+
 
 // Start Server
 app.listen(PORT, () => {
