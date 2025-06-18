@@ -11,6 +11,8 @@ import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
+import infoCarouselRoute from './routes/InfoCarouselRoute' 
+import 'dotenv/config'
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -30,6 +32,8 @@ app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/users', userRouter);
 app.use('/courses', coursesRouter);
+app.use('/information-carousel', infoCarouselRoute);
+
 
 // Start Server
 app.listen(PORT, () => {
