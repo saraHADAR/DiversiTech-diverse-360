@@ -24,10 +24,13 @@ function App() {
         <header className="App-header">
           {/* <h1>Base Project</h1> */}
           <nav>
-
-            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>| <Link to="/jobs">jobs</Link>| <Link to="/course">course</Link> |  
-            <Link to="/admin/jobs">Admin Jobs</Link> |
-
+            {isLoggedIn ? (
+              <>
+                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link> | <Link to="/admin/jobs">Admin Jobs</Link>
+              </>
+            ) : (
+              <Link to="/login">Log In</Link>
+            )}
           </nav>
         </header>
 
