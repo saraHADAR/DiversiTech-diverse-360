@@ -1,14 +1,15 @@
 import { useState } from "react";
 import DisplayAllForums from "../components/DisplayAllForums";
-
 import { Forum } from "../forumTypes";
 import MessageInput from "../components/messageInput";
 import AddForum from "../components/AddForum";
 
-
 export default function ForumPage() {
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
+
+  // כאן תחליפי לדרך אמיתית להשגת מזהה מחזור הלימודים של המשתמש
+  const userAcademicCycleId = "12345";
 
   return (
     <div
@@ -30,9 +31,11 @@ export default function ForumPage() {
           overflowY: "auto",
         }}
       >
-        <DisplayAllForums onSelectForum={setSelectedForum} />
+        <DisplayAllForums
+          onSelectForum={setSelectedForum}
+          userAcademicCycleId={userAcademicCycleId}
+        />
 
-        {/* כפתור צף תמידי */}
         <button
           onClick={() => setShowForm(true)}
           style={{
@@ -67,7 +70,6 @@ export default function ForumPage() {
       >
         {selectedForum ? (
           <>
-            {/* הודעות */}
             <div style={{ flexGrow: 1, overflowY: "auto" }}>
               <h2>{selectedForum.title}</h2>
               <p style={{ color: "#666" }}>{selectedForum.description}</p>
@@ -96,7 +98,6 @@ export default function ForumPage() {
               </div>
             </div>
 
-            {/* שורת כתיבה */}
             <div style={{ paddingTop: "1rem", borderTop: "1px solid #ccc" }}>
               <MessageInput forumId={selectedForum.id} />
             </div>
