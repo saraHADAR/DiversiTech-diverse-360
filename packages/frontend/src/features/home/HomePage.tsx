@@ -11,7 +11,7 @@ import { Box } from "@mui/material";
 import "../../globalComponents/ui/global.css";
 import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
 import { useNavigate } from "react-router-dom";
-import { logout } from "@/features/auth/authSlice";
+import { logout } from "../auth/authSlice";
 
 
 const HomePage: React.FC = () => {
