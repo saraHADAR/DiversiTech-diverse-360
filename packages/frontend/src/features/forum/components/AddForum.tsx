@@ -1,30 +1,26 @@
-import { useForm, Controller } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateForumMutation } from "../fourmApi";
 import { Forum } from "../forumTypes";
-import { useState } from "react";
+import ForumPermissionsSelector from "./ForumPermissionsSelector";
 
-// סכימת ולידציה עם Zod
+// סכימה
 const forumSchema = z.object({
   title: z.string().min(1, "יש להזין שם פורום"),
   description: z.string().optional(),
   isPublic: z.boolean(),
   allowedUserIds: z.array(z.string()),
-  academicCycleId: z.string().min(1, "יש לבחור מחזור לימודים"),
+  academicCycleId: z.string().optional(),
+  accessType: z.enum(["public", "specificUsers", "academicCycle"]),
 });
 
 type ForumFormValues = z.infer<typeof forumSchema>;
 
 export default function CreateForumForm() {
   const [createForum] = useCreateForumMutation();
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ForumFormValues>({
+
+  const methods = useForm<ForumFormValues>({
     resolver: zodResolver(forumSchema),
     defaultValues: {
       title: "",
@@ -32,69 +28,107 @@ export default function CreateForumForm() {
       isPublic: true,
       allowedUserIds: [],
       academicCycleId: "",
+      accessType: "public",
     },
   });
 
+  const { handleSubmit, reset } = methods;
+
   const onSubmit = async (data: ForumFormValues) => {
     const newForum: Forum = {
-      id: "", // ייווצר בשרת
+      id: "",
       title: data.title,
       description: data.description ?? "",
-      created_by_user_id: "", // תוסיפי לפי מערכת ההרשאות שלך
+      created_by_user_id: "", // תשלימי לפי ההתחברות
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       Forum_Permissions: {
         isPublic: data.isPublic,
         allowedUserIds: data.allowedUserIds,
-        academicCycleId: data.academicCycleId,
+        academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
       },
     };
 
     try {
       await createForum(newForum).unwrap();
       reset();
-      alert("הפורום נוצר בהצלחה!");
+      alert("פורום נוצר בהצלחה!");
     } catch (e) {
       console.error(e);
-      alert("אירעה שגיאה ביצירת הפורום.");
+      alert("שגיאה ביצירת הפורום.");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <label>
-        שם הצ'אט:
-        <input {...register("title")} />
-        {errors.title && <span>{errors.title.message}</span>}
-      </label>
-
-      <label>
-        תיאור:
-        <input {...register("description")} />
-      </label>
-
-      <label>
-        ציבורי?
-        <input type="checkbox" {...register("isPublic")} />
-      </label>
-
-      <label>
-        משתמשים מורשים (IDs מופרדים בפסיקים):
+  <FormProvider {...methods}>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "1.5rem",
+        direction: "rtl",
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
+        שם הפורום:
         <input
-          {...register("allowedUserIds", {
-            setValueAs: (value) =>
-              typeof value === "string" ? value.split(",").map((s) => s.trim()) : [],
-          })}
+          {...methods.register("title")}
+          placeholder="הקלידי שם פורום..."
+          style={{
+            width: "100%",
+            padding: "0.8rem",
+            fontSize: "1rem",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+            marginTop: "0.4rem",
+            boxSizing: "border-box",
+          }}
         />
       </label>
 
-      <label>
-        מחזור לימודים:
-        <input {...register("academicCycleId")} placeholder="הזיני מזהה מחזור" />
-        {errors.academicCycleId && <span>{errors.academicCycleId.message}</span>}
+      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
+        תיאור:
+        <textarea
+          {...methods.register("description")}
+          placeholder="תיאור הפורום"
+          rows={4}
+          style={{
+            width: "100%",
+            padding: "0.8rem",
+            fontSize: "1rem",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+            marginTop: "0.4rem",
+            resize: "vertical",
+            boxSizing: "border-box",
+            fontFamily: "Arial, sans-serif",
+          }}
+        />
       </label>
 
-      <button type="submit">צור פורום</button>
+      <ForumPermissionsSelector />
+
+      <button
+        type="submit"
+        style={{
+          padding: "0.9rem",
+          fontSize: "1.1rem",
+          backgroundColor: "#007bff",
+          color: "white",
+          border: "none",
+          borderRadius: "8px",
+          cursor: "pointer",
+          transition: "background-color 0.3s ease",
+        }}
+        onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#0056b3")}
+        onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#007bff")}
+      >
+        צור פורום
+      </button>
     </form>
-  );
+  </FormProvider>
+);
+
 }
