@@ -85,37 +85,28 @@ export class UserController {
   }
 
   async createUser(req: Request, res: Response) {
-    console.log("📥 Received POST request:", req.body);
-    try {
-      const {
-        firstName,
-        lastName,
-        email,
-        password,
-        phone,
-        role,
-        group
-      } = req.body;
+  console.log("📥 Received POST request:", req.body);
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      phone,
+      role,
+      group,
+      createdAt= new Date().toISOString(),
+    } = req.body;
 
-      const existingUser = await userService.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(400).json({ success: false, message: "משתמש כבר קיים" });
-      }
+    const existingUser = await userService.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: "משתמש כבר קיים" });
+    }
 
-      const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-      const userToCreate = {
-        first_name: firstName,
-        last_name: lastName,
-        email,
-        password: hashedPassword,
-        phone,
-        role,
-        group,
-        created_at: new Date().toISOString(),
-      };
-
-await userService.createUser({
+    // שליחת שדות בפורמט snake_case
+    await userService.createUser({
   firstName,
   lastName,
   email,
@@ -123,19 +114,21 @@ await userService.createUser({
   phone,
   role,
   group,
-  createdAt: new Date()});
+  createdAt: new Date()
+});
 
-      res.status(201).json({
-        success: true,
-        message: `המשתמש ${firstName} נוצר בהצלחה`,
-        data: userToCreate
-      });
 
-    } catch (error) {
-      console.error("Error in createUser:", error);
-      res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
-    }
+    res.status(201).json({
+      success: true,
+      message: `המשתמש ${firstName} נוצר בהצלחה`,
+    });
+
+  } catch (error) {
+    console.error("Error in createUser:", error);
+    res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
   }
+}
+
 
   async updateUser(req: Request, res: Response) {
     try {
