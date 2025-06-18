@@ -60,22 +60,75 @@ export default function CreateForumForm() {
   };
 
   return (
-    <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <label>
-          שם הפורום:
-          <input {...methods.register("title")} />
-        </label>
+  <FormProvider {...methods}>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "1.5rem",
+        direction: "rtl",
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
+        שם הפורום:
+        <input
+          {...methods.register("title")}
+          placeholder="הקלידי שם פורום..."
+          style={{
+            width: "100%",
+            padding: "0.8rem",
+            fontSize: "1rem",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+            marginTop: "0.4rem",
+            boxSizing: "border-box",
+          }}
+        />
+      </label>
 
-        <label>
-          תיאור:
-          <input {...methods.register("description")} />
-        </label>
+      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
+        תיאור:
+        <textarea
+          {...methods.register("description")}
+          placeholder="תיאור הפורום"
+          rows={4}
+          style={{
+            width: "100%",
+            padding: "0.8rem",
+            fontSize: "1rem",
+            borderRadius: "8px",
+            border: "1px solid #ccc",
+            marginTop: "0.4rem",
+            resize: "vertical",
+            boxSizing: "border-box",
+            fontFamily: "Arial, sans-serif",
+          }}
+        />
+      </label>
 
-        <ForumPermissionsSelector />
+      <ForumPermissionsSelector />
 
-        <button type="submit">צור פורום</button>
-      </form>
-    </FormProvider>
-  );
+      <button
+        type="submit"
+        style={{
+          padding: "0.9rem",
+          fontSize: "1.1rem",
+          backgroundColor: "#007bff",
+          color: "white",
+          border: "none",
+          borderRadius: "8px",
+          cursor: "pointer",
+          transition: "background-color 0.3s ease",
+        }}
+        onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#0056b3")}
+        onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#007bff")}
+      >
+        צור פורום
+      </button>
+    </form>
+  </FormProvider>
+);
+
 }
