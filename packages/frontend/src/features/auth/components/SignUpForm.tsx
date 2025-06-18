@@ -11,7 +11,12 @@ const signUpSchema = z.object({
   firstName: z.string().min(2, 'שם פרטי חובה'),
   lastName: z.string().min(2, 'שם משפחה חובה'),
   email: z.string().email('כתובת אימייל לא תקינה'),
-  password: z.string().min(6, 'הסיסמה חייבת להיות לפחות 6 תווים'),
+password: z.string()
+  .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
+  .regex(/[A-Z]/, 'הסיסמה חייבת לכלול לפחות אות גדולה אחת')
+  .regex(/[a-z]/, 'הסיסמה חייבת לכלול לפחות אות קטנה אחת')
+  .regex(/[0-9]/, 'הסיסמה חייבת לכלול לפחות ספרה אחת')
+  .regex(/[\W_]/, 'הסיסמה חייבת לכלול לפחות תו מיוחד אחד'),
   phone: z.string().optional(),
   role: z.enum(['student', 'manager']),
   group: z.string().optional(),
