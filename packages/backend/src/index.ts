@@ -2,10 +2,9 @@ import dotenv from 'dotenv';
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
-import jobRoutes from './routes/JobRoute';
+
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
-import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
 import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
@@ -23,7 +22,7 @@ app.use(cors({
 app.use(express.json());
 
 // Routes
-app.use('/jobs', jobRoutes);
+
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
