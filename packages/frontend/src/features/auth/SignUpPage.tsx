@@ -17,21 +17,18 @@ export default function SignUpPage() {
     try {
       setIsLoading(true);
       const registerResult = await register(data).unwrap();
-      alert('ההרשמה בוצעה בהצלחה!');
+      alert(`ההרשמה בוצעה בהצלחה! ${registerResult.message}`);
 
-      // התחברות אוטומטית אחרי ההרשמה
       const loginResult = await login({
         userName: data.email,
         password: data.password
       }).unwrap();
 
-      // שמירת פרטי המשתמש והטוקן
       dispatch(setCredentials({
         user: loginResult.data.user,
         token: loginResult.data.token
       }));
 
-      // ניווט לדף הבית
       navigate('/');
     } catch (error) {
       console.error('Registration failed:', error);
@@ -41,37 +38,9 @@ export default function SignUpPage() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      setIsLoading(true);
-      // כאן יבוא הקוד להתחברות עם גוגל
-      alert('התחברות עם גוגל תתבצע בקרוב');
-    } catch (error) {
-      console.error('Google sign in failed:', error);
-      alert('ההתחברות עם גוגל נכשלה');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGithubSignIn = async () => {
-    try {
-      setIsLoading(true);
-      // כאן יבוא הקוד להתחברות עם גיטהאב
-      alert('התחברות עם גיטהאב תתבצע בקרוב');
-    } catch (error) {
-      console.error('Github sign in failed:', error);
-      alert('ההתחברות עם גיטהאב נכשלה');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <SignUpForm
       onSubmit={handleRegister}
-      onGoogleSignIn={handleGoogleSignIn}
-      onGithubSignIn={handleGithubSignIn}
       isLoading={isLoading}
     />
   );
