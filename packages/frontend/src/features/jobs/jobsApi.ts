@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Job } from "../../types/jobsTypes";
+import { Job } from "../../types/jobsTypes"; 
 
 const jobApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
@@ -13,14 +13,18 @@ const jobApiSlice = apiSlice.injectEndpoints({
             providesTags: ["Job"],
         }),
 
-        createJob: builder.mutation<string, Job>({
-            query: (newJob) => ({
-                url: "/jobs",
-                method: "POST",
-                body: newJob,
-            }),
-            invalidatesTags: ["Job"],
+        createJob: builder.mutation<
+        any, // או string, אם את מחזירה רק id מהשרת
+        Pick<Job, "title" | "description" | "location" | "requirements">
+      >({
+        query: (newJob) => ({
+          url: "/jobs",
+          method: "POST",
+          body: newJob,
         }),
+        invalidatesTags: ["Job"]
+    }),
+                
 
         updateJob: builder.mutation<Job, Job>({
             query: (updateJob) => ({

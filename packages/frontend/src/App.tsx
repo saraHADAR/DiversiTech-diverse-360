@@ -13,7 +13,7 @@ import ForumPage from './features/forum/forumPage';
 
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
-
+import AdminPage from './features/admin/AdminPage';
 
 
 
@@ -26,7 +26,7 @@ function App() {
           <h1>Base Project</h1>
           <nav>
 
-            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>|<Link to="/jobs">jobs</Link>
+            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>|<Link to="/jobs">jobs</Link>|<Link to="/AdminJob">Admin</Link>
 
           </nav>
         </header>
@@ -35,11 +35,11 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
-
             <Route path="/login" element={<LoginPage />} />
             <Route path="/ForumPage" element={<ForumPage/>}/>
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/jobs" element={<JobPage />} />
+            <Route path="/AdminJob" element={<AdminPage />} />
 
           </Routes>
         </main>

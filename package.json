@@ -34,9 +34,9 @@
     "@supabase/supabase-js": "^2.50.0",
     "lucide-react": "^0.516.0",
     "multer": "^2.0.1",
-    "react-hook-form": "^7.57.0",
+    "react-hook-form": "^7.58.1",
     "react-redux": "^9.2.0",
     "uuid": "^11.1.0",
-    "zod": "^3.25.64"
+    "zod": "^3.25.67"
   }
 }
