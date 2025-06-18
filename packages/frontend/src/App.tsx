@@ -21,7 +21,7 @@ function App() {
     <Router>
       <div className="App">
         <header className="App-header">
-          <h1>Base Project</h1>
+          {/* <h1>Base Project</h1> */}
           <nav>
             <Link to="/">Home</Link> | <Link to="/login">Log In</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link>
           </nav>
