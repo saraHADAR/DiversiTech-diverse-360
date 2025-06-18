@@ -5,6 +5,8 @@ import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
 import coursesSlice from "../features/courses/coursesSlice";
 import courseApiSlice from "../features/courses/coursesApi";
+import projectsSlice from "../features/admin/ProjectsAdmin/projectsSlice";
+
 const store = configureStore({
     reducer: {
         [jobsSlice.name]: jobsSlice.reducer,
@@ -12,7 +14,7 @@ const store = configureStore({
         [coursesSlice.name]: coursesSlice.reducer,
         auth: authReducer,
         [authApi.reducerPath]: authApi.reducer,
-       
+        projects: projectsSlice,
     },
     middleware: (getDefaultMiddleware) => {
         return getDefaultMiddleware().concat(apiSlice.middleware).concat(authApi.middleware);
