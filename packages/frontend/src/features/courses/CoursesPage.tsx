@@ -101,7 +101,7 @@ const CoursesPage = () => {
       {/* תוכן עמוד: סינון בצד שמאל, קורסים בצד ימין */}
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
         {/* צד שמאל - פאנל סינון */}
-        <div style={{ width: "20%", padding: "1rem", boxSizing: "border-box" }}>
+        <div style={{ width: "20%", padding: "1rem", boxSizing: "border-box", marginTop: "2vh" }}>
           {/* סינון לפי נושא */}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -187,7 +187,7 @@ const CoursesPage = () => {
             </AccordionDetails>
           </Accordion>
 
-          <Button variant="text" color="error"
+          <Button variant="text" fullWidth
             onClick={() => {
               setSelectedLecturers([]);
               setSelectedCategories([]);
