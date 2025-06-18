@@ -1,10 +1,12 @@
-import React from "react";
+// EditForum.tsx – טופס עריכת פורום עם בחירת אימוג'י בשם הפורום כמו בגוגל צ׳אט
+import React, { useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Forum } from "../forumTypes";
 import { useUpdateForumMutation } from "../fourmApi";
 import ForumPermissionsSelector from "./ForumPermissionsSelector";
+import EmojiPicker from 'emoji-picker-react';
 
 const forumEditSchema = z.object({
   title: z.string().min(1),
@@ -21,10 +23,12 @@ interface EditForumProps {
   forum: Forum;
   onCancel: () => void;
   onSave: () => void;
+  userAcademicCycleId: string; // מוסיפים פה
 }
-
-const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave }) => {
+const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave, userAcademicCycleId }) => {
   const [updateForum, { isLoading, error }] = useUpdateForumMutation();
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [emoji, setEmoji] = useState<string>("");
 
   const accessType = forum.Forum_Permissions.isPublic
     ? "public"
@@ -48,7 +52,7 @@ const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave }) => {
     try {
       await updateForum({
         id: forum.id,
-        title: data.title,
+        title: emoji + " " + data.title,
         description: data.description ?? "",
         created_by_user_id: forum.created_by_user_id,
         created_at: forum.created_at,
@@ -56,8 +60,9 @@ const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave }) => {
         Forum_Permissions: {
           isPublic: data.isPublic,
           allowedUserIds: data.allowedUserIds,
-          academicCycleId: data.accessType === "academicCycle" ? data.academicCycleId ?? "" : ""
+          academicCycleId: data.accessType === "academicCycle" ? userAcademicCycleId : "",
         },
+
       }).unwrap();
 
       onSave();
@@ -68,15 +73,73 @@ const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave }) => {
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={methods.handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <label>
-          שם פורום:
-          <input {...methods.register("title")} />
+      <form onSubmit={methods.handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem", position: "relative" }}>
+        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
+          <span style={{ fontWeight: 500 }}>שם הפורום</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", position: "relative" }}>
+            <div style={{
+              width: "40px",
+              height: "40px",
+              borderRadius: "50%",
+              backgroundColor: "#f1f3f4",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "22px",
+              cursor: "pointer",
+              border: "1px solid #ccc"
+            }}
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            >
+              {emoji || "➕"}
+            </div>
+
+            <input
+              {...methods.register("title")}
+              placeholder="שם הפורום שלך..."
+              style={{
+                flex: 1,
+                padding: "0.75rem 1rem",
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                fontSize: "16px"
+              }}
+            />
+          </div>
+
+          {showEmojiPicker && (
+            <div style={{
+              position: "absolute",
+              top: "calc(100% + 10px)",
+              zIndex: 999,
+              direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
+            }}>
+              <EmojiPicker
+                onEmojiClick={(emojiData) => {
+                  setEmoji(emojiData.emoji);
+                  setShowEmojiPicker(false);
+                }}
+              />
+
+            </div>
+          )}
         </label>
 
-        <label>
-          תיאור:
-          <textarea {...methods.register("description")} rows={3} />
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+          <span style={{ fontWeight: 500 }}>תיאור</span>
+          <textarea
+            {...methods.register("description")}
+            rows={3}
+            placeholder="כמה מילים על מה הפורום עוסק..."
+            style={{
+              padding: "0.75rem 1rem",
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              fontSize: "16px",
+              resize: "vertical"
+            }}
+          />
         </label>
 
         <ForumPermissionsSelector />

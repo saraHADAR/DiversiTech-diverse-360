@@ -1,4 +1,3 @@
-// components/Modal.tsx
 import React from "react";
 
 interface ModalProps {
@@ -14,25 +13,30 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
     <div
       style={{
         position: "fixed",
-        top: 0, left: 0, right: 0, bottom: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         backgroundColor: "rgba(0,0,0,0.5)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
         zIndex: 1000,
       }}
-      onClick={onClose} // סגירה בלחיצה על רקע שחור
+      onClick={onClose}
     >
       <div
+        onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: "#fff",
-          padding: "20px",
-          borderRadius: "10px",
-          minWidth: "400px",
+          padding: "24px",
+          borderRadius: "12px",
+          width: "100%",
+          maxWidth: "640px",
           maxHeight: "90vh",
           overflowY: "auto",
+          boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
         }}
-        onClick={e => e.stopPropagation()} // מונע סגירה כשנלחץ על המודאל עצמו
       >
         {children}
       </div>
