@@ -1,34 +1,47 @@
-import React from 'react';
-import SignUp from './components/SignUpForm';
-import axios from 'axios';
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import SignUpForm from './components/SignUpForm';
+import { SignUpFormValues } from './authTypes';
+import { useRegisterMutation, useLoginMutation } from './authApi';
+import { setCredentials } from './authSlice';
 
 export default function SignUpPage() {
-  const handleSignUp = async (data: any) => {
-    try {
-      const response = await axios.post('http://localhost:3001/api/users', data);
-      console.log('📦 response.data:', response.data);
+  const [isLoading, setIsLoading] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [register] = useRegisterMutation();
+  const [login] = useLoginMutation();
 
-alert(`המשתמש ${response.data.data.firstName} נוצר בהצלחה`);
-    } catch (error: any) {
-      if (error.response) {
-        alert(`שגיאה: ${error.response.data.message}`);
-      }
+  const handleRegister = async (data: SignUpFormValues) => {
+    try {
+      setIsLoading(true);
+      const registerResult = await register(data).unwrap();
+      alert(`ההרשמה בוצעה בהצלחה! ${registerResult.message}`);
+
+      const loginResult = await login({
+        userName: data.email,
+        password: data.password
+      }).unwrap();
+
+      dispatch(setCredentials({
+        user: loginResult.data.user,
+        token: loginResult.data.token
+      }));
+
+      navigate('/');
+    } catch (error) {
+      console.error('Registration failed:', error);
+      alert('ההרשמה נכשלה. אנא נסה שוב.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleGoogleSignIn = () => {
-    alert('עדיין לא עשינו חיבור עם גוגל');
-  };
-
-  const handleGithubSignIn = () => {
-    alert('עדיין לא עשינו חיבור עם גיטהאב');
-  };
-
   return (
-    <SignUp
-      onSubmit={handleSignUp}
-      onGoogleSignIn={handleGoogleSignIn}
-      onGithubSignIn={handleGithubSignIn}
+    <SignUpForm
+      onSubmit={handleRegister}
+      isLoading={isLoading}
     />
   );
 }

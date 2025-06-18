@@ -14,12 +14,12 @@ import { useNavigate } from "react-router-dom";
 const projectItems: ProjectItem[] = [
   {
     title: "מערכת ניהול תלמידות",
-    image: "/images/project1.jpg",
+    image: "/images/3.jpg",
     link: "/projects/1"
   },
   {
     title: "אפליקציית משימות",
-    image: "/images/project2.jpg",
+    image: "/images/4.jpg",
     link: "/projects/2"
   }
 ];
