@@ -21,9 +21,8 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.1",
     "path": "^0.12.7",
-    "zod": "^3.25.67"
+    "zod": "^3.25.67",
     "uuid": "^11.1.0"
-
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
