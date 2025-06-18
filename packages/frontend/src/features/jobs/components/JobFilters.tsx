@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react"
-import { Job } from "../jobsTypes"
+import { Job } from "../../../types/jobsTypes"
 
 interface SearchBarProps {
   jobs: Job[]

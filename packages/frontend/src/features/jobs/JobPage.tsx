@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/jobCard";
 import JobFilters from "./components/JobFilters";
-import { Job } from "./jobsTypes";
+import { Job } from "../../types/jobsTypes";
 
 const JobPage: React.FC = () => {
   const { data: allJobs = [] } = useGetAllJobsQuery();

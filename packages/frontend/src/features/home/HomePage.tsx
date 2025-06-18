@@ -3,6 +3,23 @@ import { Stack, Box } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
 
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "../../app/store";
+
+
+
+
+// ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
+import "../../globalComponents/ui/global.css";
+import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
+import { useNavigate } from "react-router-dom";
+
+import { logout } from "../auth/authSlice";
+
+
+
+
+
 const HomePage: React.FC = () => {
   return (
     <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>

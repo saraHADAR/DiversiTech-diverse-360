@@ -24,6 +24,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
     setEditingForumId(null);
   };
 
+
   const forumToEdit = forums?.find(forum => forum.id === editingForumId);
 
   return (
@@ -50,6 +51,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
         ))}
       </div>
 
+
       <Modal isOpen={!!editingForumId} onClose={handleEditCancel}>
         {forumToEdit && (
           <EditForum
@@ -60,7 +62,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum }) =>
         )}
       </Modal>
     </div>
+
   );
+
 };
 
 export default DisplayAllForums;
