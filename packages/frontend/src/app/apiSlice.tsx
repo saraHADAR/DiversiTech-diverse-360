@@ -5,7 +5,7 @@ const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: "http://localhost:3001/",
   }),
-  tagTypes: ["Job", "Course","Forum","User"],
+  tagTypes: ["Job", "Course", "Forum", "User", 'AdminJob'],
   endpoints: (builder) => ({}),
 });
 

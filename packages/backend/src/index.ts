@@ -1,5 +1,18 @@
+// import dotenv from 'dotenv';
+// dotenv.config();
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+
+// טעינה בטוחה של .env ממיקום קבוע
+const envPath = path.resolve(__dirname, '../.env');
+const result = dotenv.config({ path: envPath });
+
+if (result.error) {
+  console.warn(`⚠️ לא נטען קובץ .env מהנתיב ${envPath}`);
+} else {
+  console.log(`✅ .env loaded from ${envPath}`);
+}
+
 import express from 'express';
 import cors from 'cors';
 import jobRouter from './routes/JobRoute';
@@ -28,20 +41,20 @@ app.use('/jobs', jobRouter);
 
 app.use('/api/courses', courseRoutes);
 app.use('/files', ResumeRoute);
-app.use('/api/forums',forumRoute);
+app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
 
-  console.log('GET /api/forums called');
+console.log('GET /api/forums called');
 
 console.log("✅ forumRoute mounted at /api/forums");
 
-app.use('/api/users',userRouter);
- 
-app.use('/courses',coursesRouter)
+app.use('/api/users', userRouter);
 
-app.use('/api/users',userRouter);
- 
-app.use('/courses',coursesRouter)
+app.use('/courses', coursesRouter)
+
+app.use('/api/users', userRouter);
+
+app.use('/courses', coursesRouter)
 
 // Start Server
 app.listen(PORT, () => {
@@ -60,4 +73,5 @@ app.listen(PORT, () => {
   } else {
     console.log('📝 Using mock data - Supabase not configured');
   }
+
 });
