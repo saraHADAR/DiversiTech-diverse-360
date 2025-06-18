@@ -12,18 +12,15 @@ export const jobService = {
         }
         return data as Job[];
     },
-
     async getJobsByTitle(title: string): Promise<Job | null> {
         const { data, error } = await supabase
             .from('jobs')
             .select('*')
             .ilike('title', title);
-
         if (error) {
             if (error.message.includes("No rows found")) return null;
             throw error;
         }
-
         if (!data || data.length === 0) return null;
         return data[0] as Job;
     },
@@ -38,7 +35,6 @@ export const jobService = {
         }
         return data as Job[];
     },
-
     async getJobById(id: string): Promise<Job | null> {
         const { data, error } = await supabase
             .from('jobs')
@@ -51,7 +47,6 @@ export const jobService = {
         }
         return data as Job || null;
     },
-
     async updateJob(id: string, updatedData: Partial<Job>): Promise<Job[]> {
         const { data: existing, error: fetchError } = await supabase
             .from('jobs')
@@ -77,7 +72,6 @@ export const jobService = {
         console.log(':white_check_mark: עדכון המשרה:', data);
         return data as Job[];
     },
-
     async createJob(JobData: Job) {
         const { title, description, created_at, requirements, location, is_active } = JobData;
         const id = uuidv4();
@@ -92,7 +86,6 @@ export const jobService = {
                 location,
                 is_active: is_active ?? true, // ברירת מחדל ל־true אם לא סופק
             }]);
-
         if (error) {
             throw new Error(error.message);
         }
@@ -103,12 +96,10 @@ export const jobService = {
             .from("jobs")
             .delete()
             .eq("id", id);
-
         if (error) {
             if (error.message.includes("No rows found")) return false;
             throw error;
         }
-
         return true;
     },
 };

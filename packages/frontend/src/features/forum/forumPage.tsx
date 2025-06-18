@@ -1,72 +1,32 @@
 // CreateForumPage.tsx
 import { useState } from "react";
 import DisplayAllForums from "./components/DisplayAllForums";
+
 import { Forum } from "./forumTypes";
 import MessageInput from "./components/messageInput";
 import AddForum from "./components/AddForum";
 
-export default function ForumPage() {
+
+export default function CreateForumPage() {
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
-  const [showForm, setShowForm] = useState(false);
+   const [showForm, setShowForm] = useState(false);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        overflow: "hidden",
-        direction: "rtl",
-      }}
-    >
-      {/* ימין - 1/3 רשימת פורומים */}
-      <div
-        style={{
-          flex: 1,
-          padding: "1rem",
-          borderLeft: "1px solid #ccc",
-          backgroundColor: "#fff",
-          position: "relative",
-          overflowY: "auto",
-        }}
-      >
-        <DisplayAllForums onSelectForum={setSelectedForum} />
-
-        {/* כפתור צף תמידי */}
-        <button
-          onClick={() => setShowForm(true)}
-          style={{
-            position: "fixed",
-            bottom: "5rem",
-            right: "1.5rem",
-            zIndex: 1001,
-            padding: "0.75rem 1.25rem",
-            backgroundColor: "#007bff",
-            color: "#fff",
-            border: "none",
-            borderRadius: "999px",
-            fontSize: "1rem",
-            cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-          }}
-        >
-          צור פורום חדש
-        </button>
-      </div>
-
-      {/* שמאל - 2/3 תוכן פורום */}
+    <div style={{ display: "flex", height: "100vh" }}>
+      {/* שמאל - 2/3 הודעות של פורום שנבחר */}
       <div
         style={{
           flex: 2,
           display: "flex",
           flexDirection: "column",
+          height: "100%",
           padding: "1rem",
           backgroundColor: "#f9f9f9",
-          overflow: "hidden",
         }}
       >
         {selectedForum ? (
           <>
-            {/* הודעות */}
+            {/* אזור ההודעות עם גלילה */}
             <div style={{ flexGrow: 1, overflowY: "auto" }}>
               <h2>{selectedForum.title}</h2>
               <p style={{ color: "#666" }}>{selectedForum.description}</p>
@@ -75,7 +35,7 @@ export default function ForumPage() {
                 {selectedForum.messages?.length === 0 ? (
                   <p>אין הודעות עדיין בפורום זה</p>
                 ) : (
-                  selectedForum.messages?.map((msg) => (
+                selectedForum.messages?.map((msg) => (
                     <div
                       key={msg.id}
                       style={{
@@ -95,7 +55,7 @@ export default function ForumPage() {
               </div>
             </div>
 
-            {/* שורת כתיבה */}
+            {/* אזור כתיבת הודעה בתחתית */}
             <div style={{ paddingTop: "1rem", borderTop: "1px solid #ccc" }}>
               <MessageInput forumId={selectedForum.id} />
             </div>
@@ -105,57 +65,45 @@ export default function ForumPage() {
         )}
       </div>
 
-      {/* חלון יצירת פורום - פופאפ */}
-      {showForm && (
-        <div
+      {/* ימין - 1/3 רשימת פורומים */}
+      <div
+        style={{
+          flex: 1,
+          padding: "1rem",
+          borderRight: "1px solid #ccc",
+          backgroundColor: "#fff",
+        }}
+      >
+        <h2>רשימת פורומים</h2>
+        <DisplayAllForums onSelectForum={setSelectedForum} />
+
+        <button
+          onClick={() => setShowForm((prev) => !prev)}
           style={{
-            position: "fixed",
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
+            padding: "0.5rem",
+            backgroundColor: "#007bff",
+            color: "#fff",
+            border: "none",
+            borderRadius: "4px",
+            cursor: "pointer",
           }}
-          onClick={() => setShowForm(false)}
         >
+          {showForm ? "סגור טופס יצירה" : "צור פורום חדש"}
+        </button>
+
+        {showForm && (
           <div
-            onClick={(e) => e.stopPropagation()}
             style={{
-              position: "relative",
-              backgroundColor: "#ffffff",
-              padding: "2rem",
-              borderRadius: "12px",
-              width: "90%",
-              maxWidth: "500px",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
-              animation: "fadeIn 0.3s ease",
+              padding: "1rem",
+              border: "1px solid #ccc",
+              borderRadius: "6px",
+              backgroundColor: "#f2f2f2",
             }}
           >
-            <button
-              onClick={() => setShowForm(false)}
-              style={{
-                position: "absolute",
-                top: "1rem",
-                left: "1rem",
-                background: "transparent",
-                border: "none",
-                fontSize: "1.2rem",
-                cursor: "pointer",
-                color: "#666",
-              }}
-              aria-label="סגור"
-            >
-              ✕
-            </button>
-
             <AddForum />
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

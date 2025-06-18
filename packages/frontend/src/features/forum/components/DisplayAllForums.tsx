@@ -29,21 +29,7 @@ const [searchTerm, setSearchTerm] = useState("");
 const filteredForums = (forums ?? []).filter((forum) =>
   forum.title.toLowerCase().includes(searchTerm.toLowerCase())
 );
-  // return (
-  //   <div>
-  //     <h2>כל הפורומים:</h2>
-  //     {forums?.map((forum: Forum) => (
-  //       <div key={forum.id} style={{ marginBottom: "20px" }}>
-  //         <ForumCard forum={forum} onEditClick={() => handleEditClick(forum.id)} />
-  //         {editingForumId === forum.id && (
-  //           <EditForum forum={forum} onCancel={handleEditCancel} onSave={handleEditCancel} />
-  //         )}
-  //       </div>
-  //     ))}
-  //   </div>
-
-
-  // );
+  
 
   return (
   <div>
