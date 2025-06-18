@@ -34,7 +34,7 @@ const CoursesPage = () => {
     setSortByDate("");
   }
   if (isLoading) {
-    return <CircularProgress color="success" />
+    return <CircularProgress sx={{color: "pink"}}/>
   }
   return (
     <>
