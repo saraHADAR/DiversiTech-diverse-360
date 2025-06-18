@@ -20,7 +20,7 @@ export class UserController {
         return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
 
       const token = jwt.sign(
-        { role: user.role, email: user.email },
+        {  role: user.role, email: user.email },
         process.env.JWT_SECRET as string,
         { expiresIn: "1d" }
       );
@@ -114,16 +114,15 @@ export class UserController {
         created_at: new Date().toISOString(),
       };
 
-      await userService.createUser({
-        firstName,
-        lastName,
-        email,
-        password: hashedPassword,
-        phone,
-        role,
-        group,
-        createdAt: new Date()
-      });
+await userService.createUser({
+  firstName,
+  lastName,
+  email,
+  password: hashedPassword,
+  phone,
+  role,
+  group,
+  createdAt: new Date()});
 
       res.status(201).json({
         success: true,
