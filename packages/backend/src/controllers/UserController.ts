@@ -1,8 +1,53 @@
 import { Request, Response } from "express";
 import { userService } from "../services/UserService";
 import bcrypt from "bcryptjs";
-
+import jwt from 'jsonwebtoken';
 export class UserController {
+  async login(req: Request, res: Response) {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password)
+      return res.status(400).json({ success: false, message: "חובה להזין אימייל וסיסמה" });
+
+    const user = await userService.getUserByEmail(email);
+    if (!user)
+      return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid)
+      return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
+
+    const token = jwt.sign(
+      { id: user.id, role: user.role, email: user.email },
+      process.env.JWT_SECRET as string,
+      { expiresIn: "1d" }
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // רק בפרודקשן
+      sameSite: "lax", // או "strict" לפי הצורך
+      maxAge: 24 * 60 * 60 * 1000 // 1 יום
+    });
+
+    res.json({
+      success: true,
+      message: "התחברות הצליחה",
+      data: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      }
+    });
+
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({ success: false, message: "שגיאה בשרת" });
+  }
+}
   async getAllUsers(req: Request, res: Response) {
     try {
       const users = await userService.getAllUsers();

@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { Job } from '../../../../src/types/jobsTypes';
+import { Job } from '../../../types/jobsTypes';
 
 export const adminJobsApi = createApi({
     reducerPath: 'adminJobsApi',
@@ -19,14 +19,15 @@ export const adminJobsApi = createApi({
             invalidatesTags: ['AdminJob'],
         }),
 
-        updateJob: builder.mutation<Job, { id: string; updatedData: Partial<Job> }>({
-            query: ({ id, updatedData }) => ({
-                url: `/jobs/${id}`,
-                method: 'PATCH',
-                body: updatedData,
-            }),
-            invalidatesTags: ['AdminJob'],
-        }),
+       updateJob: builder.mutation<Job, { id: string; updatedData: Partial<Job> }>({
+    query: ({ id, updatedData }) => ({
+        url: `/jobs/${id}`,
+        method: 'PUT', 
+        body: updatedData,
+    }),
+    invalidatesTags: ['AdminJob'],
+}),
+
     }),
 });
 

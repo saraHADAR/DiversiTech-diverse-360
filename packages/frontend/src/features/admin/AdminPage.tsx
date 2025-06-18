@@ -1,11 +1,33 @@
-import React from 'react'
+import React from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 
 const AdminPage = () => {
   return (
     <div>
-      
-    </div>
-  )
-}
+      <nav style={{ marginBottom: 20 }}>
+        <NavLink
+          to="jobs"
+          style={({ isActive }) => ({
+            fontWeight: isActive ? 'bold' : 'normal',
+            marginRight: 10,
+          })}
+        >
+          משרות
+        </NavLink>
+        <NavLink
+          to="courses"
+          style={({ isActive }) => ({
+            fontWeight: isActive ? 'bold' : 'normal',
+            
+          })}
+        >
+          קורסים
+        </NavLink>
+      </nav>
 
-export default AdminPage
+      <Outlet /> {/* כאן יוצגו הרכיבים של jobs/courses */}
+    </div>
+  );
+};
+
+export default AdminPage;

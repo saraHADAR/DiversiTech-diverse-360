@@ -4,7 +4,8 @@ import jobsSlice from "../features/jobs/jobsSlice";
 import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
 import coursesSlice from "../features/courses/coursesSlice";
-import courseApiSlice from "../features/courses/coursesApi";
+import { adminJobsApi } from "../features/admin/jobsAdmin/adminJobsApi";
+
 const store = configureStore({
     reducer: {
         [jobsSlice.name]: jobsSlice.reducer,
@@ -12,10 +13,12 @@ const store = configureStore({
         [coursesSlice.name]: coursesSlice.reducer,
         auth: authReducer,
         [authApi.reducerPath]: authApi.reducer,
-       
+         [adminJobsApi.reducerPath]: adminJobsApi.reducer,
+
+
     },
     middleware: (getDefaultMiddleware) => {
-        return getDefaultMiddleware().concat(apiSlice.middleware).concat(authApi.middleware);
+        return getDefaultMiddleware().concat(apiSlice.middleware).concat(authApi.middleware).concat(adminJobsApi.middleware);
     },
 });
 

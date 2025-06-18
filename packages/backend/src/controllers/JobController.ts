@@ -29,7 +29,10 @@ export class JobController {
             res.status(400).json({ message: 'Invalid job id' });
             return;
         }
-
+ if ('isActive' in updatedData) {
+    updatedData.is_active = updatedData.isActive;
+    delete updatedData.isActive;
+  }
         const updatedJob: Job[] = await jobService.updateJob(id, updatedData);
         res.status(200).json(updatedJob);
     } catch (error: any) {
