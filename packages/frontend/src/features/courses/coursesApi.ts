@@ -1,36 +1,34 @@
 import apiSlice from "../../app/apiSlice";
-import { Course } from "./coursesTypes";
+import { Course, NewCourse } from "./coursesTypes";
 const courseApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllCourses: builder.query<Course[], void>({
-            query: () => "/courses",
+            query: () => "/api/courses",
             providesTags: ["Course"],
         }),
         getCourseByTitle: builder.query<Course, string>({
-            query: (title) => `/courses/${title}`,
+            query: (title) => `/api/courses/${title}`,
             providesTags: ["Course"],
         }),
         getCoursesBySubject: builder.query<Course[], string>({
-            query: (subject) => `/courses/subject/${subject}`,
+            query: (subject) => `/api/courses/subject/${subject}`,
             providesTags: ["Course"]
         }),
         getCoursesByLecturer: builder.query<Course[], string>({
-            query: (lecturer) => `/courses/lecturer/${lecturer}`,
+            query: (lecturer) => `/api/courses/lecturer/${lecturer}`,
             providesTags: ["Course"]
         }),
-
-        createCourse: builder.mutation<string, Course>({
+        createCourse: builder.mutation<Course, NewCourse>({
             query: (newCourse) => ({
-                url: "/courses",
+                url: "/api/courses",
                 method: "POST",
                 body: newCourse,
             }),
             invalidatesTags: ["Course"],
         }),
-
         updateCourse: builder.mutation<Course, Course>({
             query: (updateCourse) => ({
-                url: `/courses/${updateCourse.id}`,
+                url: `/api/courses/${updateCourse.id}`,
                 method: "PUT",
                 body: updateCourse,
             }),
@@ -39,7 +37,7 @@ const courseApiSlice = apiSlice.injectEndpoints({
 
         deleteCourse: builder.mutation<void, string>({
             query: (id) => ({
-                url: `/courses/${id}`,
+                url: `/api/courses/${id}`,
                 method: "DELETE",
             }),
             invalidatesTags: ["Course"],
