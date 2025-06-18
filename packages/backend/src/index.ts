@@ -1,14 +1,20 @@
 import dotenv from 'dotenv';
 import CourseRoute from '../src/routes/CourseRoute'; 
 dotenv.config();
-
-import app from './app';
+import express from 'express';
+import cors from 'cors';
+import jobRoutes from './routes/JobRoute';
+import forumRoute from './routes/ForumRoute';
+import userRouter from './routes/UserRoute';
+import coursesRouter from './routes/CourseRoute';
+import ResumeRoute from './routes/ResumeRoute';
 import { databaseService } from './services/databaseService';
+import forumMessageRouter from './routes/ForumMessageRoute';
 
+const app = express();
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
-<<<<<<< HEAD
 // Middleware
 app.use(cors({
   origin: CORS_ORIGIN,
@@ -23,20 +29,14 @@ app.use('/files', ResumeRoute);
 app.use('/api/forums',forumRoute);
 app.use('/api/messages', forumMessageRouter);
 
-  console.log('GET /api/forums called');
-
+console.log('GET /api/forums called');
 console.log("✅ forumRoute mounted at /api/forums");
 
 app.use('/api/users',userRouter);
- 
 app.use('/courses',coursesRouter)
-
 app.use('/api/users',userRouter);
- 
 app.use('/courses',coursesRouter)
 
-=======
->>>>>>> origin/main
 // Start Server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
