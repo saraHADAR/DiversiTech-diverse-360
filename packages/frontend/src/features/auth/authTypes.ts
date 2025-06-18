@@ -24,5 +24,4 @@ export interface User {
   role: 'student' | 'manager';
   group?: string;
   createdAt: string;
-  isActive: boolean;
 }
