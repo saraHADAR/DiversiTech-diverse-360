@@ -9,8 +9,8 @@ interface AuthState {
 
 const initialState: AuthState = {
   user: null,
-  token: null,
-  isLoggedIn: false,
+  token: localStorage.getItem('token'),
+  isLoggedIn: !!localStorage.getItem('token'),
 };
 
 const authSlice = createSlice({
@@ -21,11 +21,13 @@ const authSlice = createSlice({
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.isLoggedIn = true;
+      localStorage.setItem('token', action.payload.token);
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.isLoggedIn = false;
+      localStorage.removeItem('token');
     },
   },
 });

@@ -1,6 +1,6 @@
 
 import React from 'react'
-import { Job } from '../jobsTypes' // ודאי שהנתיב נכון לפי הפרויקט שלך
+import { Job } from '../../../types/jobsTypes' // ודאי שהנתיב נכון לפי הפרויקט שלך
 
 interface JobCardProps {
   job: Job

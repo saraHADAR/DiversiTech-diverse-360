@@ -1,6 +1,7 @@
 // CreateForumPage.tsx
 import { useState } from "react";
 import DisplayAllForums from "./components/DisplayAllForums";
+
 import { Forum } from "./forumTypes";
 import MessageInput from "./components/messageInput";
 import AddForum from "./components/AddForum";

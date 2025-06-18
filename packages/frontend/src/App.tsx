@@ -1,33 +1,29 @@
-
 import React from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { RootState } from './app/store';
 import EmailIcon from '@mui/icons-material/Email';
 
 import './App.css';
-
-import SignUpPage from '../src/features/auth/SignUpPage';
-import LoginPage from '../src/features/auth/LoginPage'
+import SignUpPage from './features/auth/SignUpPage';
+import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
-
 import ForumPage from './features/forum/forumPage';
-
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
-
-
-
-
+import CreateForumPage from './features/forum/forumPage';
+import AdminPage from './features/admin/AdminPage';
 
 function App() {
+  const { isLoggedIn } = useSelector((state: RootState) => state.auth);
+
   return (
-    <BrowserRouter>
+    <Router>
       <div className="App">
         <header className="App-header">
-          <h1>Base Project</h1>
+          {/* <h1>Base Project</h1> */}
           <nav>
-
-            <Link to="/">Home</Link> | <Link to="/signup">Sign Up</Link> | <Link to="/login">Log In</Link>| <Link to="/ForumPage">Forums</Link>|<Link to="/courses">courses</Link>|<Link to="/jobs">jobs</Link>
-
+            <Link to="/">Home</Link> | <Link to="/login">Log In</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link>
           </nav>
         </header>
 
@@ -35,19 +31,19 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
-
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/ForumPage" element={<ForumPage/>}/>
+            <Route path="/login" element={<LogInPage />} />
+            <Route path="/ForumPage" element={<CreateForumPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/jobs" element={<JobPage />} />
-
+            <Route path="/course" element={<AdminPage />} />
           </Routes>
         </main>
+
         <footer> 
            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
       </div>
-    </BrowserRouter>
+    </Router>
   );
 }
 
