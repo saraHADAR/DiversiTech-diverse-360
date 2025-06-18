@@ -1,21 +1,14 @@
 import dotenv from 'dotenv';
 import CourseRoute from '../src/routes/CourseRoute'; 
 dotenv.config();
-import express from 'express';
-import cors from 'cors';
-import jobRoutes from './routes/JobRoute';
-import forumRoute from './routes/ForumRoute';
-import userRouter from './routes/UserRoute';
-import coursesRouter from './routes/CourseRoute';
-import ResumeRoute from './routes/ResumeRoute';
-import { databaseService } from './services/databaseService';
-import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
-import forumMessageRouter from './routes/ForumMessageRoute';
 
-const app = express();
+import app from './app';
+import { databaseService } from './services/databaseService';
+
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
+<<<<<<< HEAD
 // Middleware
 app.use(cors({
   origin: CORS_ORIGIN,
@@ -42,6 +35,8 @@ app.use('/api/users',userRouter);
  
 app.use('/courses',coursesRouter)
 
+=======
+>>>>>>> origin/main
 // Start Server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);

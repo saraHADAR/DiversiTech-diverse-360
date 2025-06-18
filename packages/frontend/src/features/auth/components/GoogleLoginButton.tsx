@@ -1,23 +1,23 @@
-
-import  { useState } from 'react';
-import { Button } from '@mui/material';
+import { useState } from 'react';
+import { Button, Box, Typography } from '@mui/material';
 import { signInWithGoogle, signInWithGitHub } from './firebase'; // או מאיפה שמממשים את הלוגיקה
+
 type Props = {
   onGoogleLogIn: () => void;
   onGithubLogIn: () => void;
+  disabled?: boolean;
 };
-const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn }) => {
+
+const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn, disabled = false }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleGoogleLogin = async () => {
     setError(null);
-    if (loading) return;
+    if (loading || disabled) return;
     setLoading(true);
     try {
-      const user = await signInWithGoogle();
-      console.log('Google User:', user);
-      // המשך תהליך - למשל שמירת משתמש ב-state גלובלי או ניווט
+      await onGoogleLogIn();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -27,12 +27,10 @@ const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn }) =>
 
   const handleGitHubLogin = async () => {
     setError(null);
-    if (loading) return;
+    if (loading || disabled) return;
     setLoading(true);
     try {
-      const user = await signInWithGitHub();
-      console.log('GitHub User:', user);
-      // המשך תהליך
+      await onGithubLogIn();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -41,15 +39,42 @@ const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn }) =>
   };
 
   return (
-    <div>
-      <Button onClick={handleGoogleLogin} disabled={loading} variant="contained" style={{ marginRight: 10 }}>
+    <Box sx={{ width: '100%', mt: 2 }}>
+      <Button 
+        onClick={handleGoogleLogin} 
+        disabled={loading || disabled} 
+        variant="contained" 
+        fullWidth
+        sx={{ 
+          mb: 2,
+          backgroundColor: '#4285F4',
+          '&:hover': {
+            backgroundColor: '#357ABD',
+          }
+        }}
+      >
         התחבר עם Google
       </Button>
-      <Button onClick={handleGitHubLogin} disabled={loading} variant="contained">
+      <Button 
+        onClick={handleGitHubLogin} 
+        disabled={loading || disabled} 
+        variant="contained"
+        fullWidth
+        sx={{ 
+          backgroundColor: '#24292e',
+          '&:hover': {
+            backgroundColor: '#1b1f23',
+          }
+        }}
+      >
         התחבר עם GitHub
       </Button>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-    </div>
+      {error && (
+        <Typography color="error" sx={{ mt: 2, textAlign: 'center' }}>
+          {error}
+        </Typography>
+      )}
+    </Box>
   );
 };
 
