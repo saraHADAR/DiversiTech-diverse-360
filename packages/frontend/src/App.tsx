@@ -9,10 +9,10 @@ import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
-import ForumPage from './features/forum/forumPage';
+import ForumPage from './features/forum/components/forumPage';
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
-import CreateForumPage from './features/forum/forumPage';
+import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 
