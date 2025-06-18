@@ -3,10 +3,36 @@ dotenv.config();
 
 import app from './app';
 import { databaseService } from './services/databaseService';
+<<<<<<< carousel
+import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
+import infoCarouselRoute from './routes/InfoCarouselRoute' 
+import 'dotenv/config'
+=======
+>>>>>>> main
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
+<<<<<<< carousel
+// Middleware
+app.use(cors({
+  origin: CORS_ORIGIN,
+  credentials: true
+}));
+app.use(express.json());
+
+// Routes
+app.use('/jobs', jobRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/files', ResumeRoute);
+app.use('/api/forums', forumRoute);
+app.use('/api/users', userRouter);
+app.use('/courses', coursesRouter);
+app.use('/information-carousel', infoCarouselRoute);
+
+
+=======
+>>>>>>> main
 // Start Server
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
