@@ -19,10 +19,9 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
       setNotFound(false)
       return
     }
-
+    
     const filtered = jobs.filter((job) =>
-      job.title.toLowerCase().includes(normalizedTerm) ||
-      (job.description?.toLowerCase().includes(normalizedTerm))
+      job.title.toLowerCase().includes(normalizedTerm) 
     )
 
     onSearchResults(filtered)
@@ -33,7 +32,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
     <div style={{ direction: "rtl", marginBottom: "1.5rem" }}>
       <input
         type="text"
-        placeholder="חיפוש לפי שם משרה או תיאור..."
+        placeholder="חיפוש לפי שם משרה ..."
         value={userSearch}
         onChange={(e) => setUserSearch(e.target.value)}
         style={{
