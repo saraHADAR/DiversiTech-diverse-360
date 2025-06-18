@@ -2,10 +2,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SignUpFormValues } from '../authTypes';
+
 import {
   Button, FormControl, InputLabel, OutlinedInput, FormHelperText,
   Typography, Box, CircularProgress, Select, MenuItem
 } from '@mui/material';
+
 
 const signUpSchema = z.object({
   firstName: z.string().min(2, 'שם פרטי חובה'),
@@ -24,6 +26,7 @@ password: z.string()
 
 interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
+
   isLoading?: boolean;
 }
 
@@ -33,14 +36,18 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
     handleSubmit,
     formState: { errors }
   } = useForm<SignUpFormValues>({
+
     resolver: zodResolver(signUpSchema),
   });
 
   return (
+
     <Box sx={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
+
+ 
       gap: 2,
       padding: 3,
       maxWidth: '400px',
@@ -49,6 +56,7 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
       <Typography variant="h4" component="h1" gutterBottom>
         הצטרפות
       </Typography>
+
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ width: '100%' }}>
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.firstName}>
@@ -142,6 +150,7 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
           fullWidth
           disabled={isLoading}
           sx={{
+
             mt: 2,
             mb: 2,
             height: '48px',

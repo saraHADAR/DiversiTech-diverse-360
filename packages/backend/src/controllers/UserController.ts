@@ -3,6 +3,7 @@ import { userService } from "../services/UserService";
 import bcrypt from "bcryptjs";
 import jwt from 'jsonwebtoken';
 
+
 export class UserController {
   async login(req: Request, res: Response) {
     try {

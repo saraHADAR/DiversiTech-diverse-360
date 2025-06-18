@@ -1,3 +1,5 @@
+
+
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import JobsAdminTable from './JobsAdminTable';
@@ -7,6 +9,7 @@ const AdminPage: React.FC = () => {
 
   return (
     <div>
+
       <h1>🔧 ניהול משרות</h1>
       <ul>
 
@@ -16,10 +19,13 @@ const AdminPage: React.FC = () => {
         כפתורים נוספים: ניהול קורסים, פורומים וכו' */}
       </ul>
       <JobsAdminTable />
+
     </div>
   );
 };
 
+
 export default AdminPage;
+
 
 

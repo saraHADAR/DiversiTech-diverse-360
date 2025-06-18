@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+
 import { Job } from '../../../../src/types/jobsTypes';
 
 export const adminJobsApi = createApi({
@@ -6,13 +7,11 @@ export const adminJobsApi = createApi({
     baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3001' }), // שימי לב לכתובת
     tagTypes: ['AdminJob'],
     endpoints: (builder) => ({
-        // קריאה לקבלת רשימת משרות
+
         getJobs: builder.query<Job[], void>({
             query: () => '/jobs',
             providesTags: ['AdminJob'],
         }),
-
-        // מחיקת משרה
         deleteJob: builder.mutation<{ success: boolean }, string>({
             query: (id) => ({
                 url: `/jobs/${id}`,
@@ -20,10 +19,22 @@ export const adminJobsApi = createApi({
             }),
             invalidatesTags: ['AdminJob'],
         }),
+
+       updateJob: builder.mutation<Job, { id: string; updatedData: Partial<Job> }>({
+    query: ({ id, updatedData }) => ({
+        url: `/jobs/${id}`,
+        method: 'PUT', 
+        body: updatedData,
+    }),
+    invalidatesTags: ['AdminJob'],
+}),
+
     }),
 });
 
 export const {
     useGetJobsQuery,
-    useDeleteJobMutation
+    useDeleteJobMutation,
+    useUpdateJobMutation, // ← אל תשכחי לייצא!
+
 } = adminJobsApi;
