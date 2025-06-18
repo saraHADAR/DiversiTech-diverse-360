@@ -50,7 +50,6 @@ export const userService = {
       role: newUser.role,
       group: newUser.group,
       created_at: new Date().toISOString(),
-      is_active: true,
     };
 
     const { error } = await supabase.from("users").insert([userToInsert]);

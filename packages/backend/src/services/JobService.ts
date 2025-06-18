@@ -1,13 +1,11 @@
 import { v4 as uuidv4 } from 'uuid';
 import { Job } from "../models/JobModel";
 import { supabase } from '../config/supabaseConfig';
-
 export const jobService = {
     async getAllJobs(): Promise<Job[]> {
         const { data, error } = await supabase
             .from("jobs")
             .select("*");
-
         if (error) {
             console.error("Error fetching all jobs:", error);
             throw error;
@@ -29,18 +27,15 @@ export const jobService = {
         if (!data || data.length === 0) return null;
         return data[0] as Job;
     },
-
     async getJobsByLocation(location: string): Promise<Job[]> {
         const { data, error } = await supabase
             .from('jobs')
             .select('*')
             .ilike('location', `%${location}%`);
-
         if (error) {
             console.error('Error fetching jobs by location:', error);
             throw error;
         }
-
         return data as Job[];
     },
 
@@ -50,12 +45,10 @@ export const jobService = {
             .select('*')
             .eq('id', id)
             .single();
-
         if (error) {
             console.error('Error fetching job by ID:', error);
             throw error;
         }
-
         return data as Job || null;
     },
 
@@ -65,28 +58,23 @@ export const jobService = {
             .select()
             .eq('id', id)
             .maybeSingle();
-
         if (fetchError) {
-            console.error('error ❌', fetchError);
+            console.error('error :x:', fetchError);
             throw fetchError;
         }
-
         if (!existing) {
             throw new Error(`משרה עם מזהה ${id} לא נמצאה`);
         }
-
         const { data, error } = await supabase
             .from('jobs')
             .update(updatedData)
             .eq('id', id)
             .select();
-
         if (error) {
-            console.error('❌ שגיאה בעדכון המשרה:', error);
+            console.error(':x: שגיאה בעדכון המשרה:', error);
             throw error;
         }
-
-        console.log('✅ עדכון המשרה:', data);
+        console.log(':white_check_mark: עדכון המשרה:', data);
         return data as Job[];
     },
 
@@ -108,10 +96,8 @@ export const jobService = {
         if (error) {
             throw new Error(error.message);
         }
-
         return data;
     },
-
     async deleteJob(id: string): Promise<boolean> {
         const { error } = await supabase
             .from("jobs")

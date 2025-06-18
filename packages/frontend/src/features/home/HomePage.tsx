@@ -1,11 +1,18 @@
+
 import React from "react";
-import { Typography, Stack, Button } from "@mui/material";
+import { Stack } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/store";
-import { logout } from "../auth/authSlice";
+import { Box } from "@mui/material";
+
+// ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
+import "../../globalComponents/ui/global.css";
+import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
 import { useNavigate } from "react-router-dom";
+import { logout } from "../auth/authSlice";
+
 
 const HomePage: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
@@ -22,39 +29,54 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <Stack spacing={4} padding={4}>
+    <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
+        <Box display="flex" justifyContent="center">
+    <img
+      src="/logo.png" 
+      alt="לוגו Diverse360"
+      style={{ maxHeight: "120px", objectFit: "contain" }}
+    />
+  </Box>
+
       {/* תיאור קצר על החברה */}
-      <Typography variant="h4" fontWeight="bold">
+      <h1 style={{ color: "var(--color-primary)" }}>
         ברוכה הבאה לפלטפורמה של בוגרות סמינר!
-      </Typography>
-      <Typography variant="body1">
+      </h1>
+      <p style={{ fontSize: "1.1rem" }}>
         כאן תמצאי ידע, קהילה, כלים וטכנולוגיה שיעזרו לך להצליח בעולם הפיתוח.
-      </Typography>
+      </p>
 
-      {/* קרוסלת טיפים/חדשות */}
-      <HomeCarousel />
+     {/* קרוסלות בשורה אחת */} 
+<Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
+  <Box flex={1} minWidth={300}>
+    <HomeCarousel />
+  </Box>
 
-      {/* קרוסלת פרויקטים */}
-      <ProjectList />
+  <Box flex={1} minWidth={300}>
+    <ProjectList />
+  </Box>
+</Box>
+
 
       {/* כפתורי פעולה לפי התחברות */}
       {!user ? (
-        <Button 
-          variant="contained" 
-          color="primary" 
-          onClick={handleLogin}
-          sx={{ width: 'fit-content' }}
-        >
+        <PrimaryButton onClick={() => (window.location.href = "/login")}>
           התחברות
-        </Button>
+        </PrimaryButton>
       ) : (
         <Stack direction="row" spacing={2}>
-          <Button variant="outlined" onClick={() => navigate('/courses')}>קורסים</Button>
-          <Button variant="outlined" onClick={() => navigate('/jobs')}>לוח משרות</Button>
-          <Button variant="outlined" onClick={() => navigate('/forums')}>פורומים</Button>
-          <Button variant="contained" color="secondary" onClick={handleLogout}>
+          <PrimaryButton onClick={() => (window.location.href = "/courses")}>
+            קורסים
+          </PrimaryButton>
+          <PrimaryButton onClick={() => (window.location.href = "/jobs")}>
+            לוח משרות
+          </PrimaryButton>
+          <PrimaryButton onClick={() => (window.location.href = "/forums")}>
+            פורומים
+          </PrimaryButton>
+          <PrimaryButton onClick={() => (window.location.href = "/logout")}>
             התנתקות
-          </Button>
+          </PrimaryButton>
         </Stack>
       )}
     </Stack>
