@@ -1,22 +1,28 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from './app/store';
+import { logout } from './features/auth/authSlice';
 import EmailIcon from '@mui/icons-material/Email';
 
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
-import ForumPage from './features/forum/forumPage';
+import ForumPage from './features/forum/components/forumPage';
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
-import CreateForumPage from './features/forum/forumPage';
+import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 
 function App() {
   const { isLoggedIn } = useSelector((state: RootState) => state.auth);
+  const dispatch = useDispatch();
+
+  const handleLogout = () => {
+    dispatch(logout());
+  };
 
   return (
     <Router>
@@ -26,7 +32,7 @@ function App() {
           <nav>
             {isLoggedIn ? (
               <>
-                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link> | <Link to="/admin/jobs">Admin Jobs</Link>
+                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link> | <Link to="/admin/jobs">Admin Jobs</Link> | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
               </>
             ) : (
               <Link to="/login">Log In</Link>
