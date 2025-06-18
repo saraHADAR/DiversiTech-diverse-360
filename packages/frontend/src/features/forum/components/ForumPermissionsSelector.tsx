@@ -1,70 +1,58 @@
-import { useEffect } from "react";
-import { useFormContext, Controller } from "react-hook-form";
+import React from "react";
+import { useFormContext } from "react-hook-form";
+import UserMultiSelectList from "./UserMultiSelectList";
 
-type AccessOption = "public" | "specificUsers" | "academicCycle";
+const ForumPermissionsSelector: React.FC = () => {
+  const { watch, setValue } = useFormContext();
 
-export default function ForumPermissionsSelector() {
-  const { watch, setValue, control } = useFormContext();
-  const accessType = watch("accessType") as AccessOption;
+  const accessType = watch("accessType");
+  const allowedUserIds = watch("allowedUserIds");
 
-  useEffect(() => {
-    if (accessType === "public") {
-      setValue("isPublic", true);
-      setValue("allowedUserIds", []);
-      setValue("academicCycleId", "");
-    } else if (accessType === "specificUsers") {
-      setValue("isPublic", false);
-      setValue("academicCycleId", "");
-    } else if (accessType === "academicCycle") {
-      setValue("isPublic", false);
-      setValue("allowedUserIds", []);
-    }
-  }, [accessType, setValue]);
+  const handleUsersChange = (newUsers: string[]) => {
+    setValue("allowedUserIds", newUsers, { shouldValidate: true, shouldDirty: true });
+  };
 
   return (
-    <>
+    <div style={{ border: "1px solid #ddd", padding: "12px", borderRadius: "8px" }}>
+      <p>בחר סוג גישה:</p>
+
       <label>
-        סוג הרשאה:
-        <Controller
-          name="accessType"
-          control={control}
-          defaultValue="public"
-          render={({ field }) => (
-            <select {...field}>
-              <option value="public">ציבורי</option>
-              <option value="specificUsers">משתמשים ספציפיים</option>
-              <option value="academicCycle">מחזור לימודים</option>
-            </select>
-          )}
+        <input
+          type="radio"
+          value="public"
+          {...useFormContext().register("accessType")}
+          checked={accessType === "public"}
         />
+        ציבורי
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          value="specificUsers"
+          {...useFormContext().register("accessType")}
+          checked={accessType === "specificUsers"}
+        />
+        משתמשים ספציפיים
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          value="academicCycle"
+          {...useFormContext().register("accessType")}
+          checked={accessType === "academicCycle"}
+        />
+        מחזור לימודים
       </label>
 
       {accessType === "specificUsers" && (
-        <label>
-          מזהי משתמשים מורשים (מופרדים בפסיקים):
-          <Controller
-            name="allowedUserIds"
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                onChange={(e) =>
-                  field.onChange(
-                    e.target.value
-                      .split(",")
-                      .map((id: string) => id.trim())
-                      .filter(Boolean)
-                  )
-                }
-              />
-            )}
-          />
-        </label>
+        <div style={{ marginTop: "10px" }}>
+          <UserMultiSelectList selectedUsers={allowedUserIds} onChange={handleUsersChange} />
+        </div>
       )}
-
-      {accessType === "academicCycle" && (
-        <p>🛈 ההרשאה תינתן אוטומטית למחזור של המשתמש שפתח את הצ'אט</p>
-      )}
-    </>
+    </div>
   );
-}
+};
+
+export default ForumPermissionsSelector;

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { User } from "../models/UserModel";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 const supabaseUrl = process.env.SUPABASE_URL as string;
@@ -50,7 +50,6 @@ export const userService = {
       role: newUser.role,
       group: newUser.group,
       created_at: new Date().toISOString(),
-      is_active: true,
     };
 
     const { error } = await supabase.from("users").insert([userToInsert]);
