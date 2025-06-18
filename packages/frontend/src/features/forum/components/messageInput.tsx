@@ -15,10 +15,9 @@ export default function MessageInput({ forumId }: { forumId: string }) {
     <form
       onSubmit={handleSubmit}
       style={{
-        position: "absolute",
+        
         bottom: "1rem",
-        left: "1rem",
-        right: "1rem",
+     
         display: "flex",
         alignItems: "center",
         padding: "0.75rem 1rem",
