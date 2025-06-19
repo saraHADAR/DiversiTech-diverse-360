@@ -107,8 +107,11 @@ app.use('/api/users',userRouter);
 app.use('/courses',coursesRouter)
 
 
+app.get('/', (req, res) => {
+  res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
+});
 
-
+vf..
 
 
 // Start Server
