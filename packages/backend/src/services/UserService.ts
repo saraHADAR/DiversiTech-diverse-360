@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { User } from "../models/UserModel";
+
 import bcrypt from "bcryptjs";
+
 import jwt from "jsonwebtoken";
 
 const supabaseUrl = process.env.SUPABASE_URL as string;
@@ -41,25 +43,26 @@ export const userService = {
   },
 
   async createUser(newUser: Omit<User, "id">): Promise<void> {
-    const userToInsert = {
-      first_name: newUser.firstName,
-      last_name: newUser.lastName,
-      email: newUser.email,
-      password: newUser.password,
-      phone: newUser.phone,
-      role: newUser.role,
-      group: newUser.group,
-      created_at: new Date().toISOString(),
-    };
+  const userToInsert = {
+    first_name: newUser.firstName,
+    last_name: newUser.lastName,
+    email: newUser.email,
+    password: newUser.password,
+    phone: newUser.phone,
+    role: newUser.role,
+    group: newUser.group,
+    created_at: newUser.createdAt.toISOString(),
+  };
 
-    const { error } = await supabase.from("users").insert([userToInsert]);
-    if (error) {
-      console.error("❌ Error in createUser:", error);
-      throw error;
-    }
+  const { error } = await supabase.from("users").insert([userToInsert]);
+  if (error) {
+    console.error("❌ Error in createUser:", error);
+    throw error;
+  }
 
-    console.log("✅ User inserted successfully");
-  },
+  console.log("✅ User inserted successfully");
+}
+,
 
   async updateUser(
     id: number,
@@ -124,4 +127,6 @@ export const userService = {
       token,
     };
   },
+
 };
+

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 // import JobsAdminTable from './JobsAdminTable';
 import CreateJobModal from './CreateJobModal';
+import JobsAdminTable from './JobsAdminTable';
 
 const AdminPage: React.FC = () => {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ const AdminPage: React.FC = () => {
         </li>
         כפתורים נוספים: ניהול קורסים, פורומים וכו' */}
       </ul>
-      {/* <JobsAdminTable /> */}
+      <JobsAdminTable />
       <button onClick={handleOpenModal}>הוספת משרה </button>
       {isModalOpen && <CreateJobModal onClose={handleCloseModal} />}
     </div>

@@ -3,10 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel';
 import { jobService } from "../services/JobService";
-<<<<<<< Updated upstream
-=======
-import { string } from 'zod';
->>>>>>> Stashed changes
 import { z } from "zod";
 
 
@@ -40,7 +36,10 @@ export class JobController {
             res.status(400).json({ message: 'Invalid job id' });
             return;
         }
-
+ if ('isActive' in updatedData) {
+    updatedData.is_active = updatedData.isActive;
+    delete updatedData.isActive;
+  }
         const updatedJob: Job[] = await jobService.updateJob(id, updatedData);
         res.status(200).json(updatedJob);
     } catch (error: any) {

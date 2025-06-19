@@ -23,10 +23,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-
 # Editor
 .vscode/
 .idea/
 
 # Runtime
 *.tsbuildinfo
+
+# Ignore lock file
+package-lock.json
