@@ -1,40 +1,39 @@
 import React, { useState, useEffect } from "react";
 import {
-  Box,
   Card,
   CardContent,
   CardMedia,
   Typography,
   Button,
   Stack,
-  Fade
+  Fade,
 } from "@mui/material";
 import { InfoItem } from "../homeTypes";
 import { useNavigate } from "react-router-dom";
+import { useGetAllInfoCarouselQuery } from "../infoCarouselApi";
 
-const infoItems: InfoItem[] = [
-  {
-    title: "טיפ חשוב לראיונות עבודה",
-    image: "/images/1.jpg",
-    link: "/tips"
-  },
-  {
-    title: "חדשות טכנולוגיות",
-    image: "/images/2.jpg",
-    link: "/news"
-  }
-];
+interface DisplayAllInfoCarousel {
+  onSelectinfoCarousel: (infoItem: InfoItem) => void;
+  userAcademicCycleId: string;
+}
 
-const HomeCarousel: React.FC = () => {
-  const [index, setIndex] = useState(0);
+const HomeCarousel: React.FC<DisplayAllInfoCarousel> = ({
+  onSelectinfoCarousel,
+  userAcademicCycleId,
+}) => {
   const navigate = useNavigate();
+  const { data: infoItems = [], isLoading, error } = useGetAllInfoCarouselQuery();
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % infoItems.length);
-    }, 4000); // כל 4 שניות מחליף
+    }, 4000);
     return () => clearInterval(interval);
-  }, []);
+  }, [infoItems]);
+
+  if (isLoading) return <p>טוען קרוסלת מידע...</p>;
+  if (error || infoItems.length === 0) return <p>שגיאה בטעינת קרוסלה</p>;
 
   const currentItem = infoItems[index];
 

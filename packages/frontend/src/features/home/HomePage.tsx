@@ -5,7 +5,7 @@ import ProjectList from "../home/components/ProjectList";
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../app/store";
-
+import {useState,useEffect} from 'react'
 
 
 
@@ -15,12 +15,20 @@ import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
 import { useNavigate } from "react-router-dom";
 
 import { logout } from "../auth/authSlice";
+import { InfoItem, ProjectItem } from "./homeTypes";
 
 
 
 
 
 const HomePage: React.FC = () => {
+
+  const [selectedInfo, setSelectedInfo] = useState<InfoItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+
+  const userAcademicCycleId = "12345";
+
+
   return (
     <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
       <Box display="flex" justifyContent="center">
@@ -40,11 +48,15 @@ const HomePage: React.FC = () => {
 
       <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
         <Box flex={1} minWidth={300}>
-          <HomeCarousel />
+          <HomeCarousel 
+           onSelectinfoCarousel={setSelectedInfo}
+          userAcademicCycleId={userAcademicCycleId}/>
         </Box>
 
         <Box flex={1} minWidth={300}>
-          <ProjectList />
+          <ProjectList 
+          onSelectProjectCarousel={setSelectedProject}
+          userAcademicCycleId={userAcademicCycleId}/>
         </Box>
       </Box>
     </Stack>
