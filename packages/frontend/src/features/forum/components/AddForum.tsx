@@ -64,6 +64,7 @@ if (token) {
   const { handleSubmit, reset } = methods;
 
   const onSubmit = async (data: ForumFormValues) => {
+    window.dispatchEvent(new Event("forumCreated"));
     const newForum: Forum = {
       id: "",
       title: data.title,
@@ -82,6 +83,7 @@ if (token) {
       await createForum(newForum).unwrap();
       reset();
       alert("פורום נוצר בהצלחה!");
+      
     } catch (e) {
       console.error(e);
       alert("שגיאה ביצירת הפורום.");

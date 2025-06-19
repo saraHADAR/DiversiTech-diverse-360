@@ -3,10 +3,21 @@ import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import MessageInput from "../components/messageInput";
 import AddForum from "../components/AddForum";
+import { useEffect } from "react";
 
 export default function ForumPage() {
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
+
+  useEffect(() => {
+  const handleCloseForm = () => setShowForm(false);
+  window.addEventListener("forumCreated", handleCloseForm);
+
+  return () => {
+    window.removeEventListener("forumCreated", handleCloseForm);
+  };
+}, []);
+
 
   // כאן תחליפי לדרך אמיתית להשגת מזהה מחזור הלימודים של המשתמש
   const userAcademicCycleId = "12345";

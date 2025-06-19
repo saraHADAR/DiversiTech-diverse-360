@@ -35,29 +35,34 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum, user
 
   return (
     <div>
-      <div
-        style={{
-          maxHeight: "600px",
-          overflowY: "auto",
-          border: "1px solid #ccc",
-          padding: "10px",
-          borderRadius: "1px",
-          backgroundColor: "#f0f0f0",
-        }}
-      >
-        <input
+      <input
           type="text"
           placeholder="חפש פורום..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{
-            width: "90%",
-            padding: "0.5rem",
-            marginBottom: "1rem",
+            width:"95%",
+           border: "1px solid #ccc",
             borderRadius: "8px",
-            border: "1px solid #ccc",
+            backgroundColor: "#f0f0f0",
+            padding: "10px",
+            marginBottom: "10px",
           }}
         />
+
+
+      <div
+        style={{
+          height: "600px",
+          overflowY: "auto",
+          border: "1px solid #ccc",
+          padding: "10px",
+          borderRadius: "8px",
+          backgroundColor: "#f0f0f0",
+        }}
+      >
+
+
 
         {filteredForums.map((forum) => (
           <div key={forum.id} style={{ marginBottom: "20px" }}>
