@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { Project } from './ProjectTypes';
+import { Project } from './projectTypes';
 
 // הגדרת כתובת הבסיס
 const BASE_URL = '/api/projects';

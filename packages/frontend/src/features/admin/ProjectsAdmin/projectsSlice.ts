@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Project } from './ProjectTypes';
-import * as api from './ProjectApi';
+import { Project } from './projectTypes';
+import * as api from './projectApi';
 
 interface ProjectsState {
   projects: Project[];
