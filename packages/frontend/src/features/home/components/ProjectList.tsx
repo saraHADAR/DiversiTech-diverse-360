@@ -49,7 +49,7 @@ const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
   return (
     <Fade in timeout={500}>
       <Card sx={{ maxWidth: 600, margin: "auto" }}>
-        <CardMedia component="img" height="200" image={currentProject.image} />
+        <CardMedia component="img" height="200" image={currentProject.imageURL} />
         <CardContent>
           <Typography variant="h6">{currentProject.projectName}</Typography>
         </CardContent>
@@ -58,7 +58,7 @@ const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
             size="small"
             onClick={() => {
               onSelectProjectCarousel(currentProject);
-              navigate(currentProject.link);
+              navigate(currentProject.referenceLinkURL);
             }}
           >
             לצפייה בפרויקט

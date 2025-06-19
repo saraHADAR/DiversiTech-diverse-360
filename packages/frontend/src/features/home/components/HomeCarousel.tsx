@@ -36,16 +36,18 @@ const HomeCarousel: React.FC<DisplayAllInfoCarousel> = ({
   if (error || infoItems.length === 0) return <p>שגיאה בטעינת קרוסלה</p>;
 
   const currentItem = infoItems[index];
+  const imagePath = `/images/${currentItem.imageURL}`;
+console.log(imagePath)
 
   return (
     <Fade in timeout={500}>
       <Card sx={{ maxWidth: 600, margin: "auto" }}>
-        <CardMedia component="img" height="200" image={currentItem.image} />
+        <CardMedia component="img" height="200" image={currentItem.imageURL} />
         <CardContent>
           <Typography variant="h6">{currentItem.title}</Typography>
         </CardContent>
         <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
-          <Button size="small" onClick={() => navigate(currentItem.link)}>
+          <Button size="small" onClick={() => navigate(imagePath)}>
             קראי עוד
           </Button>
         </Stack>
