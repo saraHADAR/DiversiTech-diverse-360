@@ -5,9 +5,10 @@ interface ForumCardProps {
   forum: Forum;
   onEditClick: () => void;
   onClick?: () => void;
+  onDeleteClick: () => void;
 }
 
-const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick ,onClick}) => {
+const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onClick, onDeleteClick }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const styles = {
@@ -88,7 +89,13 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick ,onClick}) => 
               >
                 ✏️ עדכן
               </button>
-              <button style={styles.dropdownItem}>🗑️ מחק</button>
+              <button style={styles.dropdownItem}
+                onClick={() => {
+                  setIsDropdownOpen(false);
+                  onDeleteClick();
+                  debugger
+                }}
+              >🗑️ מחק</button>
             </div>
           )}
         </div>

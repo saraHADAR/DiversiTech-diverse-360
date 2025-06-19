@@ -1,7 +1,7 @@
 export type ForumPermissions = {
   isPublic: boolean;
-  allowedUserIds: string[]; // מזהי משתמשים מורשים
-  academicCycleId: string;  // מחזור לימודים
+  allowedUserIds: string[];
+  academicCycleId: string;  
 };
 export interface Message {
   id: string;
@@ -17,7 +17,7 @@ export interface Forum{
   title: string;
   description: string;
   created_by_user_id: string;
-  created_at: string; // Supabase מחזיר תאריכים כמחרוזות ISO
+  created_at: string; 
   updated_at: string;
   Forum_Permissions: ForumPermissions;
   messages?: Message[]; 
