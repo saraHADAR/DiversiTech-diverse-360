@@ -14,10 +14,13 @@
     "declarationMap": true,
     "sourceMap": true,
     "paths": {
-      "@base-project/shared": ["../../shared/src"]
+      "@base-project/shared": ["../../shared/dist"]
     }
   },
-  "include": ["src/**/*", "../../shared/src/**/*"],
+  "include": [
+    "src/**/*",
+    "../../shared/dist/**/*"
+  ],
   "exclude": ["node_modules", "dist"],
   "ts-node": {
     "esm": false
