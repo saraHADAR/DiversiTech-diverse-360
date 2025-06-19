@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { Course } from "../coursesTypes";
+import { Course } from "../../../types/coursesTypes";
 
 const VideoReveal = () => {
   const location = useLocation();

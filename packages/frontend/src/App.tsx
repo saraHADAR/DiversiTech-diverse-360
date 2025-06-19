@@ -41,7 +41,7 @@ function App() {
             {isLoggedIn ? (
               <>
 
-                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/course">course</Link> |  <Link to="/admin">Admin </Link>  | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
+                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>  |  <Link to="/admin">Admin </Link>  | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
 
               </>
             ) : (
@@ -60,8 +60,6 @@ function App() {
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal  />} />
             <Route path="/jobs" element={<JobPage />} />
-            <Route path='/course' element={<AdminPage />} />
-
            <Route path="/admin" element={<AdminPage />}>
 <Route index element={<div></div>} />
   <Route path="jobs" element={<JobsAdminPage />} />
