@@ -32,7 +32,7 @@ a:hover {
 button {
   all: unset; /* מאפס הכל כולל צבע ברירת מחדל */
   background-color: #DE1380;
-  color: white;
+  /* color: white; */
   padding: 10px 20px;
   border: none;
   border-radius: var(--border-radius);

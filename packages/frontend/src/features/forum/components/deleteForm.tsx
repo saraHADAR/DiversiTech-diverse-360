@@ -4,8 +4,8 @@ import { Forum } from '../forumTypes';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Button } from '@mui/material';
 
 interface DeleteFormProps {
-  forum: Forum;
-  currentUserId: string;
+  forum: Forum | null;
+  currentUserId: string | null;
   isAdmin: boolean;
 }
 
@@ -20,6 +20,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin }
   }, []);
 
   const handleDelete = async () => {
+    if(forum){
     if (forum.created_by_user_id === currentUserId || isAdmin) {
       try {
         await deleteForum(forum.id).unwrap();
@@ -30,7 +31,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin }
       }
     } else {
       setErrorMessage('אין לך הרשאות למחוק טופס זה');
-    }
+    }}
   };
 
   useEffect(() => {
