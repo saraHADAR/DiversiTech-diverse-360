@@ -68,7 +68,7 @@
 //   }
 // });
 import dotenv from 'dotenv';
-import CourseRoute from '../src/routes/CourseRoute'; 
+import CourseRoute from './routes/CourseRoute';
 dotenv.config();
 import express from 'express';
 import cors from 'cors';
