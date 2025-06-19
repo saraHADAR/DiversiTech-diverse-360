@@ -10,6 +10,8 @@ interface ForumCardProps {
 
 const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onClick, onDeleteClick }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+        const [isHovered1, setIsHovered1] = useState(false);
 
   const styles = {
     card: {
@@ -21,6 +23,7 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onClick, onDe
       direction: "rtl" as const,
       fontFamily: "sans-serif",
       position: "relative" as const,
+      cursor: "pointer"
     },
     header: {
       display: "flex",
@@ -58,12 +61,26 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onClick, onDe
     dropdownItem: {
       padding: "8px 12px",
       display: "block",
-      width: "100%",
+      width: "68%",
       background: "none",
       border: "none",
       textAlign: "right" as const,
       cursor: "pointer",
       whiteSpace: "nowrap" as const,
+      backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
+      transition: "background-color 0.2s ease",
+    },
+        dropdownItem1: {
+      padding: "8px 12px",
+      display: "block",
+      width: "68%",
+      background: "none",
+      border: "none",
+      textAlign: "right" as const,
+      cursor: "pointer",
+      whiteSpace: "nowrap" as const,
+      backgroundColor: isHovered1 ? "#f0f0f0" : "#ffffff",
+      transition: "background-color 0.2s ease",
     },
   };
 
@@ -81,11 +98,13 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onClick, onDe
           {isDropdownOpen && (
             <div style={styles.dropdown}>
               <button
-                style={styles.dropdownItem}
+                style={styles.dropdownItem1}
                 onClick={() => {
                   setIsDropdownOpen(false);
                   onEditClick();
                 }}
+                               onMouseEnter={() => setIsHovered1(true)}
+      onMouseLeave={() => setIsHovered1(false)}
               >
                 ✏️ עדכן
               </button>

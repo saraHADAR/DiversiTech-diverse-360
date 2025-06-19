@@ -5,6 +5,7 @@ import {
   Table, TableHead, TableRow, TableCell, TableBody, IconButton, Menu, MenuItem,
   Paper, TableContainer
 } from '@mui/material';
+
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 import { useGetJobsQuery, useDeleteJobMutation } from './adminJobsApi';
@@ -12,8 +13,15 @@ import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
 
 const JobsAdminTable: React.FC = () => {
-  const { data: jobs = [], isLoading, error } = useGetJobsQuery();
-  const [deleteJob] = useDeleteJobMutation();
+  const {
+    data: jobs = [],
+    isLoading,
+    error
+  } = useGetJobsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnReconnect: true,
+    pollingInterval: 3000 // ← מושך כל 3 שניות מהשרת
+  });  const [deleteJob] = useDeleteJobMutation();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);

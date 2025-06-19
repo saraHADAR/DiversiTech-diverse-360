@@ -74,7 +74,22 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum, user
 
   return (
     <div>
-      <h2>כל הפורומים:</h2>
+      <input
+          type="text"
+          placeholder="חפש פורום..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{
+            width:"95%",
+           border: "1px solid #ccc",
+            borderRadius: "8px",
+            backgroundColor: "#f0f0f0",
+            padding: "10px",
+            marginBottom: "10px",
+          }}
+        />
+
+
       <div
         style={{
           maxHeight: "500px", // את יכולה לשנות לפי הצורך

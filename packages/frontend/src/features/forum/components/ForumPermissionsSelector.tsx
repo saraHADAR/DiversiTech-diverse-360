@@ -34,7 +34,7 @@ const ForumPermissionsSelector: React.FC = () => {
               padding: "0.5rem 1rem",
               borderRadius: "6px",
               border: "1px solid #ccc",
-              backgroundColor: "#f2f2f2",
+               backgroundColor: "#DE1380",
               cursor: "pointer"
             }}
           >
@@ -50,7 +50,7 @@ const ForumPermissionsSelector: React.FC = () => {
             <div style={{ marginTop: "1rem", textAlign: "left" }}>
               <button
                 onClick={() => setShowUserSelect(false)}
-                style={{ padding: "0.5rem 1rem", borderRadius: "6px", backgroundColor: "#007bff", color: "white", border: "none" }}
+                style={{ padding: "0.5rem 1rem", borderRadius: "6px",   backgroundColor: "#DE1380", color: "white", border: "none" }}
               >
                 סיום
               </button>
