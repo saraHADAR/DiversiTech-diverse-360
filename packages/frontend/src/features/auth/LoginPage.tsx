@@ -6,7 +6,6 @@ import {
   auth,
   googleProvider,
   githubProvider,
-  // facebookProvider אם תשתמשי בו בהמשך
 } from "./components/firebase";
 import { signInWithPopup } from "firebase/auth";
 import { useLoginMutation, useRegisterMutation } from './authApi';
@@ -28,10 +27,9 @@ export default function LogInPage() {
     try {
       const response = await login(data).unwrap();
       dispatch(setCredentials(response.data));
-      alert('התחברת בהצלחה!');
       navigate('/');
     } catch (error: any) {
-      alert(`שגיאה בהתחברות: ${error?.data?.message || 'שגיאה כללית'}`);
+      console.error('Login failed:', error);
     } finally {
       setLoading(false);
     }
@@ -41,13 +39,11 @@ export default function LogInPage() {
     setLoading(true);
     try {
       const response = await register(data).unwrap();
-      alert('נרשמת בהצלחה!');
-      // התחברות אוטומטית אחרי הרשמה
       const loginResponse = await login({ userName: data.email, password: data.password }).unwrap();
       dispatch(setCredentials(loginResponse.data));
       navigate('/');
     } catch (error: any) {
-      alert(`שגיאה בהרשמה: ${error?.data?.message || 'שגיאה כללית'}`);
+      console.error('Registration failed:', error);
     } finally {
       setLoading(false);
     }
@@ -59,11 +55,9 @@ export default function LogInPage() {
       const result = await signInWithPopup(auth, googleProvider);
       const loggedInUser = result.user;
       console.log('התחברות עם Google הצליחה:', loggedInUser);
-      alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
       navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם Google:', error);
-      alert('שגיאה בהתחברות עם Google – ראו קונסולה');
     } finally {
       setLoading(false);
     }
@@ -75,11 +69,9 @@ export default function LogInPage() {
       const result = await signInWithPopup(auth, githubProvider);
       const loggedInUser = result.user;
       console.log('התחברות עם GitHub הצליחה:', loggedInUser);
-      alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
       navigate('/');
     } catch (error) {
       console.error('שגיאה בהתחברות עם GitHub:', error);
-      alert('שגיאה בהתחברות עם GitHub – ראו קונסולה');
     } finally {
       setLoading(false);
     }
@@ -87,7 +79,6 @@ export default function LogInPage() {
 
   const handleLogout = () => {
     dispatch(logout());
-    alert('התנתקת בהצלחה!');
     navigate('/login');
   };
 
