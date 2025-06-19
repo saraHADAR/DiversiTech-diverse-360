@@ -17,6 +17,7 @@
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "axios": "^1.4.0",
+    "emoji-picker-react": "^4.12.2",
     "firebase": "^11.9.1",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.516.0",
