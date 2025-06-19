@@ -1,11 +1,32 @@
 export interface InfoItem {
-  title: string;
+  id:string;
+  created_at?: string; // שדה תאריך אוטומטי
+  updated_at?:string;  title: string;
   image: string;
   link: string;
 }
 
 export interface ProjectItem {
-  title: string;
+  id:string;
+  created_at?: string; // שדה תאריך אוטומטי
+  updated_at?:string;
+  projectName: string;
   image: string;
   link: string;
 }
+
+
+// export interface InfoItem {
+//   title: string;
+//   image: string;
+//   link: string;
+// }
+
+
+// export interface ProjectItem {
+//   title: string;
+//   image: string;
+//   link: string;
+// }
+
+
