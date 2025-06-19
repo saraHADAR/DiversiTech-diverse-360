@@ -13,8 +13,8 @@ import ForumPage from './features/forum/forumPage';
 
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
-
 import ProjectsAdmin from './features/admin/ProjectsAdmin/ProjectsAdmin';
+
 import ProjectsCreateForm from './features/admin/ProjectsAdmin/ProjectsCreateForm';
 
 
@@ -35,6 +35,7 @@ function App() {
           <Link to="/jobs">jobs</Link> |
           <Link to="/projects">ניהול פרויקטים</Link>
 
+       
 
           </nav>
         </header>
@@ -43,11 +44,11 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
-
             <Route path="/login" element={<LoginPage />} />
             <Route path="/ForumPage" element={<ForumPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/jobs" element={<JobPage />} />
+            <Route path="/projectsAdmin" element={<ProjectsAdmin />} />
 
             <Route path="/projects" element={<ProjectsAdmin />} />
             <Route path="/projects/create" element={<ProjectsCreateForm />} />

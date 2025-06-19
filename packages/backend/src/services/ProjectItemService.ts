@@ -10,7 +10,7 @@ export const ProjectService ={
       const { data, error } = await supabase
         .from(tableName)
         .select('*')
-        .order('created_at', { ascending: true });
+        .order('createdAt', { ascending: true });
 
       if (error) {
         console.error('Database error fetching projects:', error);
@@ -43,7 +43,7 @@ export const ProjectService ={
 
   async updateProject(id: string, updatedData: Partial<Project>): Promise<Project[]> {
     const { data: existing, error: fetchError } = await supabase
-      .from('tableName')
+      .from(tableName)
       .select()
       .eq('id', id)
       .maybeSingle();
@@ -58,7 +58,7 @@ export const ProjectService ={
     }
 
     const { data, error } = await supabase
-      .from('projectitems')
+      .from(tableName)
       .update(updatedData)
       .eq('id', id)
       .select();
@@ -83,7 +83,7 @@ export const ProjectService ={
     };
 
     const { data, error } = await supabase
-      .from('projectitems')
+      .from(tableName)
       .insert([projectToInsert]);
     console.log('projectitems:', projectToInsert);
     if (error) {
