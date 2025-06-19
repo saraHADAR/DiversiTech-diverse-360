@@ -18,6 +18,7 @@ import JobPage from './features/jobs/JobPage';
 import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
+import VideoReveal from './features/courses/components/fileActions';
 
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
 
@@ -57,6 +58,7 @@ function App() {
             <Route path="/login" element={<LogInPage />} />
             <Route path="/ForumPage" element={<CreateForumPage />} />
             <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/courses/:title" element={<VideoReveal  />} />
             <Route path="/jobs" element={<JobPage />} />
             <Route path='/course' element={<AdminPage />} />
 
