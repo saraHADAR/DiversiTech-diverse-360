@@ -1,44 +1,46 @@
 import dotenv from 'dotenv';
-import CourseRoute from './routes/CourseRoute';
 dotenv.config();
+
+// 📚 ייבוא ספריות חיצוניות
 import express from 'express';
 import cors from 'cors';
+
+// 🛣️ ייבוא ראוטים פנימיים
 import jobRoutes from './routes/JobRoute';
 import forumRoute from './routes/ForumRoute';
 import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
-import { databaseService } from './services/databaseService';
 import forumMessageRouter from './routes/ForumMessageRoute';
 
 import app from './app';
+import { databaseService } from './services/databaseService';
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
-// Middleware
+// 🔐 Middleware
 app.use(cors({
   origin: CORS_ORIGIN,
   credentials: true
 }));
 app.use(express.json());
 
-// Routes
+// 🛣️ הגדרת ראוטים
 app.use('/jobs', jobRoutes);
-app.use('/api/courses', CourseRoute);
+app.use('/api/courses', coursesRouter);
+app.use('/courses', coursesRouter); // אם את משתמשת בזה – אחרת אפשר למחוק
 app.use('/files', ResumeRoute);
-app.use('/api/forums',forumRoute);
+app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
+app.use('/api/users', userRouter);
 
-console.log('GET /api/forums called');
-console.log("✅ forumRoute mounted at /api/forums");
+// 👋 ראוט ברירת מחדל – כדי לבדוק שהשרת עובד
+app.get('/', (req, res) => {
+  res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
+});
 
-app.use('/api/users',userRouter);
-app.use('/courses',coursesRouter)
-app.use('/api/users',userRouter);
-app.use('/courses',coursesRouter)
-
-// Start Server
+// 🚀 הפעלת השרת
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
