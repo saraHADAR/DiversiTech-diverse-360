@@ -56,13 +56,55 @@ export default function LogInPage() {
 
   const handleGoogleLogIn = async () => {
     setLoading(true);
+    setLoginError(null);
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const loggedInUser = result.user;
-      console.log('התחברות עם Google הצליחה:', loggedInUser);
-      navigate('/');
+      const idToken = await loggedInUser.getIdToken();
+
+      // Send both idToken and user data to your backend
+      const response = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          idToken,
+          user: {
+            uid: loggedInUser.uid,
+            email: loggedInUser.email,
+            displayName: loggedInUser.displayName,
+            photoURL: loggedInUser.photoURL
+          }
+        }),
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        if (data.isNewUser) {
+          // User needs to complete registration
+          console.log('🆕 New user needs registration');
+          // Navigate to registration page with user data
+          navigate('/signup', { 
+            state: { 
+              googleUser: data.data.user,
+              fromGoogle: true 
+            } 
+          });
+        } else {
+          // Existing user - login normally
+          console.log('👤 Existing user logging in');
+          dispatch(setCredentials({
+            user: data.data.user,
+            token: data.data.token,
+          }));
+          localStorage.setItem('token', data.data.token);
+          navigate('/');
+        }
+      } else {
+        setLoginError(data.message || 'שגיאה בהתחברות עם Google');
+      }
     } catch (error) {
-      console.error('שגיאה בהתחברות עם Google:', error);
+      setLoginError('שגיאה בהתחברות עם Google');
+      console.error(error);
     } finally {
       setLoading(false);
     }
