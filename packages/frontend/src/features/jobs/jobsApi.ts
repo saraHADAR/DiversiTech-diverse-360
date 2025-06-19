@@ -24,7 +24,6 @@ const jobApiSlice = apiSlice.injectEndpoints({
         }),
         invalidatesTags: ["Job"]
     }),
-                
 
         updateJob: builder.mutation<Job, Job>({
             query: (updateJob) => ({

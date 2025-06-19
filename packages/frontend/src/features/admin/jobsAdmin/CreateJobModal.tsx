@@ -1,3 +1,4 @@
+// CreateJobModal.tsx
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,7 +14,11 @@ const jobSchema = z.object({
 
 type JobFormData = z.infer<typeof jobSchema>;
 
-const CreateJobModal = () => {
+interface CreateJobModalProps {
+  onClose?: () => void;
+}
+
+const CreateJobModal: React.FC<CreateJobModalProps> = ({ onClose }) => {
   const {
     register,
     handleSubmit,
@@ -29,7 +34,8 @@ const CreateJobModal = () => {
     try {
       await createJob(data).unwrap();
       alert("המשרה נוספה בהצלחה!");
-      reset(); // איפוס הטופס
+      reset();
+      onClose?.(); // סוגר את המודאל אם onClose קיים
     } catch (error) {
       console.error("שגיאה בהוספת משרה:", error);
       alert("אירעה שגיאה בעת שליחת הטופס");
@@ -39,6 +45,7 @@ const CreateJobModal = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} style={{ direction: "rtl", padding: "20px" }}>
       <h2>הוספת משרה חדשה</h2>
+
       <label>שם משרה:</label>
       <input {...register("title")} />
       <p>{errors.title?.message}</p>

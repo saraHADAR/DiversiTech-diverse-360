@@ -3,6 +3,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel';
 import { jobService } from "../services/JobService";
+<<<<<<< Updated upstream
+=======
+import { string } from 'zod';
+>>>>>>> Stashed changes
 import { z } from "zod";
 
 
