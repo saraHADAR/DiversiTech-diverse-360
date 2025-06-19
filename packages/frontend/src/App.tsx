@@ -14,7 +14,6 @@ import ForumPage from './features/forum/forumPage';
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
 import ProjectsAdmin from './features/admin/ProjectsAdmin/ProjectsAdmin';
-
 import ProjectsCreateForm from './features/admin/ProjectsAdmin/ProjectsCreateForm';
 
 
@@ -27,6 +26,7 @@ function App() {
           <h1>Base Project</h1>
           <nav>
 
+         
           <Link to="/">Home</Link> |
           <Link to="/signup">Sign Up</Link> |
           <Link to="/login">Log In</Link>| 
