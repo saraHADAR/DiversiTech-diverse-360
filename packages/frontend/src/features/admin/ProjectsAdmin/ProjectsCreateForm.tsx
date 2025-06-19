@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-type Project = {
-  id: string;
-  imageUrl: string;
-  title: string;
-  description: string;
-  linkUrl: string;
-  createdAt: Date;
-  isActive: boolean;
-};
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../../app/store'; // עדכני לפי המיקום בפועל
+import { addProject } from './projectsSlice';
 
 const ProjectsCreateForm: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState('');
@@ -20,25 +14,23 @@ const ProjectsCreateForm: React.FC = () => {
   const [linkUrl, setLinkUrl] = useState('');
   const [isActive, setIsActive] = useState(true);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // יצירת אובייקט פרויקט חדש (id ו-createdAt בדוגמא - אפשר להחליף בהמשך)
-    const newProject: Project = {
-      id: Date.now().toString(),
+    const newProjectData = {
       title,
       description,
       imageUrl,
       linkUrl,
-      createdAt: new Date(),
       isActive,
     };
 
-    console.log('פרויקט חדש:', newProject);
-    // פה תוכל להוסיף קריאה ל-API או Redux, כרגע רק הדפסה לקונסול
-
-    // לאחר הוספה נווט חזרה למסך ניהול הפרויקטים
-    navigate('/projects');
+    try {
+      await dispatch(addProject(newProjectData)).unwrap(); // שולח לשרת דרך Redux thunk
+      navigate('/projects'); // מעבר לדף ניהול פרויקטים לאחר שמירה
+    } catch (err) {
+      console.error('שגיאה בשמירת פרויקט:', err);
+    }
   };
 
   return (
@@ -67,7 +59,7 @@ const ProjectsCreateForm: React.FC = () => {
         <label>
           כתובת תמונה מייצגת:
           <input
-            type="url"
+            type="text"
             value={imageUrl}
             onChange={e => setImageUrl(e.target.value)}
             required
@@ -77,7 +69,7 @@ const ProjectsCreateForm: React.FC = () => {
         <label>
           קישור לפרויקט:
           <input
-            type="url"
+            type="text"
             value={linkUrl}
             onChange={e => setLinkUrl(e.target.value)}
             required

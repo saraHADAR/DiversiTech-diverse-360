@@ -1,25 +1,25 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { AppDispatch, RootState } from '../../../app/store';
 import { fetchProjects } from './projectsSlice';
 import ProjectCard from './ProjectsCard';
-import { useNavigate } from 'react-router-dom';
+import { Project } from './projectTypes';
 
 const ProjectsAdmin: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { projects, loading, error } = useSelector((state: RootState) => state.projects);
   const navigate = useNavigate();
 
-  const handleAddProjectClick = () => {
-    navigate('/projects/create');
-  };
+  const { projects, loading, error } = useSelector((state: RootState) => state.projects);
 
   useEffect(() => {
     dispatch(fetchProjects());
   }, [dispatch]);
 
-  if (loading) return <p>טוען פרויקטים...</p>;
-  if (error) return <p>שגיאה: {error}</p>;
+  const handleAddProjectClick = () => {
+    navigate('/projects/create');
+  };
+  
 
   const gridStyle: React.CSSProperties = {
     display: 'flex',
@@ -44,12 +44,23 @@ const ProjectsAdmin: React.FC = () => {
     marginTop: '16px',
   };
 
+  if (loading) return <p>טוען פרויקטים...</p>;
+  if (error) return <p>שגיאה: {error}</p>;
+
+  const validProjects = projects.filter(
+    (project): project is Project => !!project && !!project.id
+  );
+
   return (
     <div>
       <div style={gridStyle}>
-        {projects.map(project => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+        {validProjects.length > 0 ? (
+          validProjects.map(project => (
+            <ProjectCard key={project.id} project={project} />
+          ))
+        ) : (
+          <p>אין פרויקטים להצגה.</p>
+        )}
       </div>
 
       <div style={headerStyle}>

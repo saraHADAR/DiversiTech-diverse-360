@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Project } from './projectTypes';
+import DeleteProjectButton from './DeleteProjectButton';
 
 interface ProjectCardProps {
   project: Project;
@@ -59,6 +60,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   return (
     <div style={cardStyle} onClick={() => setShowDetails(!showDetails)}>
       <div style={imageContainerStyle}>
+         <DeleteProjectButton id={project.id} />
         <img src={project.imageUrl} alt={project.title} style={imageStyle} />
         <div style={overlayStyle}>
           <h3 style={{ margin: 0 }}>{project.title}</h3>

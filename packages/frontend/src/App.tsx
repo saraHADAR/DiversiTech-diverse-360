@@ -35,6 +35,7 @@ function App() {
           <Link to="/jobs">jobs</Link> |
           <Link to="/projects">ניהול פרויקטים</Link>
 
+       
 
           </nav>
         </header>
