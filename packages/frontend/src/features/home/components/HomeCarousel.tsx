@@ -22,7 +22,7 @@ const HomeCarousel: React.FC<DisplayAllInfoCarousel> = ({
   userAcademicCycleId,
 }) => {
   const navigate = useNavigate();
-  const { data: infoItems = [], isLoading, error } = useGetAllInfoCarouselQuery();
+  const { data: infoItems = [], isLoading, error } = useGetAllInfoCarouselQuery();//קבלת נתונים מהמסד
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -55,3 +55,5 @@ const HomeCarousel: React.FC<DisplayAllInfoCarousel> = ({
 };
 
 export default HomeCarousel;
+
+

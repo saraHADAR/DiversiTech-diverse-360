@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { projectCarouselService } from '../services/projectCarouselService';
+import { projectCarouselService } from '../services/ProjectCarouselService';
 
 
 export const getAllProjectCarousel = async (req: Request, res: Response) => {
