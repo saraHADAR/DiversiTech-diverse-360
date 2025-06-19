@@ -279,32 +279,32 @@ const JobsAdminTable: React.FC = () => {
   return (
     <>
       <TableContainer component={Paper} sx={{ mt: 4 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell align="center">פעולות</TableCell>
-              <TableCell>דרישות</TableCell>
-              <TableCell>תיאור</TableCell>
-              <TableCell>מיקום</TableCell>
-              <TableCell>שם משרה</TableCell>
+       <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell align="center" sx={{ fontWeight: 'bold' }}>פעולות</TableCell>
+            <TableCell align="center" sx={{ fontWeight: 'bold' }}>דרישות</TableCell>
+            <TableCell align="center" sx={{ fontWeight: 'bold' }}>תיאור</TableCell>
+            <TableCell align="center" sx={{ fontWeight: 'bold' }}>מיקום</TableCell>
+            <TableCell align="center" sx={{ fontWeight: 'bold' }}>שם משרה</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {jobs.map((job: Job) => (
+            <TableRow key={job.id}>
+              <TableCell align="center">
+                <IconButton onClick={(e) => handleMenuOpen(e, job.id)}>
+                  <MoreVertIcon />
+                </IconButton>
+              </TableCell>
+              <TableCell align="center">{job.requirements?.slice(0, 50)}...</TableCell>
+              <TableCell align="center">{job.description?.slice(0, 50)}...</TableCell>
+              <TableCell align="center">{job.location}</TableCell>
+              <TableCell align="center">{job.title}</TableCell>
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {jobs.map((job: Job) => (
-              <TableRow key={job.id}>
-                <TableCell align="center">
-                  <IconButton onClick={(e) => handleMenuOpen(e, job.id)}>
-                    <MoreVertIcon />
-                  </IconButton>
-                </TableCell>
-                <TableCell>{job.requirements?.slice(0, 50)}...</TableCell>
-                <TableCell>{job.description?.slice(0, 50)}...</TableCell>
-                <TableCell>{job.location}</TableCell>
-                <TableCell>{job.title}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+          ))}
+        </TableBody>
+      </Table>
 
         {/* תפריט פעולות למשרה */}
         <Menu
