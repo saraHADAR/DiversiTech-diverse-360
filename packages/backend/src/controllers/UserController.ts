@@ -2,62 +2,61 @@ import { Request, Response } from "express";
 import { userService } from "../services/UserService";
 import bcrypt from "bcryptjs";
 import jwt from 'jsonwebtoken';
+
+
 export class UserController {
   async login(req: Request, res: Response) {
-  try {
-    const { email, password } = req.body;
+    try {
+      const { email, password } = req.body;
 
-    if (!email || !password)
-      return res.status(400).json({ success: false, message: "חובה להזין אימייל וסיסמה" });
+      if (!email || !password)
+        return res.status(400).json({ success: false, message: "חובה להזין אימייל וסיסמה" });
 
-    const user = await userService.getUserByEmail(email);
-    if (!user)
-      return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
+      const user = await userService.getUserByEmail(email);
+      if (!user)
+        return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid)
-      return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid)
+        return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
 
-    const token = jwt.sign(
-      { id: user.id, role: user.role, email: user.email },
-      process.env.JWT_SECRET as string,
-      { expiresIn: "1d" }
-    );
+      const token = jwt.sign(
+        {  role: user.role, email: user.email },
+        process.env.JWT_SECRET as string,
+        { expiresIn: "1d" }
+      );
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production", // רק בפרודקשן
-      sameSite: "lax", // או "strict" לפי הצורך
-      maxAge: 24 * 60 * 60 * 1000 // 1 יום
-    });
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000
+      });
 
-    res.json({
-      success: true,
-      message: "התחברות הצליחה",
-      data: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        role: user.role,
-      }
-    });
+      res.json({
+        success: true,
+        message: "התחברות הצליחה",
+        data: {
+          // id: user.id,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          role: user.role,
+        }
+      });
 
-  } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ success: false, message: "שגיאה בשרת" });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ success: false, message: "שגיאה בשרת" });
+    }
   }
-}
+
   async getAllUsers(req: Request, res: Response) {
     try {
       const users = await userService.getAllUsers();
       res.json({ success: true, data: users });
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        res.status(500).json({ success: false, message: error.message });
-      } else {
-        res.status(500).json({ success: false, message: "Unknown error" });
-      }
+      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 
@@ -69,11 +68,7 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, data: user });
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        res.status(500).json({ success: false, message: error.message });
-      } else {
-        res.status(500).json({ success: false, message: "Unknown error" });
-      }
+      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 
@@ -85,43 +80,55 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, data: user });
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        res.status(500).json({ success: false, message: error.message });
-      } else {
-        res.status(500).json({ success: false, message: "Unknown error" });
-      }
+      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 
   async createUser(req: Request, res: Response) {
-    console.log("📥 Received POST request:", req.body);
-    try {
-      const { password, email, ...rest } = req.body;
+  console.log("📥 Received POST request:", req.body);
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      phone,
+      role,
+      group,
+      createdAt= new Date().toISOString(),
+    } = req.body;
 
-      // בדיקת משתמש קיים לפי אימייל
-      const existingUser = await userService.getUserByEmail(email);
-      if (existingUser) {
-        return res
-          .status(400)
-          .json({ success: false, message: "משתמש כבר קיים" });
-      }
-
-      // הצפנת סיסמה
-      const hashedPassword = await bcrypt.hash(password, 10);
-      // יצירת אובייקט משתמש חדש
-      const userToCreate = { ...rest, email, password: hashedPassword };
-
-      await userService.createUser(userToCreate);
-
-      res.status(201).json({ success: true, message: `המשתמש ${userToCreate.firstName} נוצר בהצלחה`, data: userToCreate });
-
-    } catch (error) {
-      console.error("Error in createUser:", error);
-      res
-        .status(500)
-        .json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
+    const existingUser = await userService.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: "משתמש כבר קיים" });
     }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // שליחת שדות בפורמט snake_case
+    await userService.createUser({
+  firstName,
+  lastName,
+  email,
+  password: hashedPassword,
+  phone,
+  role,
+  group,
+  createdAt: new Date()
+});
+
+
+    res.status(201).json({
+      success: true,
+      message: `המשתמש ${firstName} נוצר בהצלחה`,
+    });
+
+  } catch (error) {
+    console.error("Error in createUser:", error);
+    res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
   }
+}
+
 
   async updateUser(req: Request, res: Response) {
     try {
@@ -131,11 +138,7 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, data: updatedUser });
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        res.status(500).json({ success: false, message: error.message });
-      } else {
-        res.status(500).json({ success: false, message: "Unknown error" });
-      }
+      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 
@@ -147,11 +150,7 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, message: "User deleted" });
     } catch (error: unknown) {
-      if (error instanceof Error) {
-        res.status(500).json({ success: false, message: error.message });
-      } else {
-        res.status(500).json({ success: false, message: "Unknown error" });
-      }
+      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 }

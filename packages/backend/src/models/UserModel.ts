@@ -1,5 +1,5 @@
 export interface User {
-  id: string
+   id: string
   firstName: string
   lastName: string
   email: string
@@ -8,7 +8,6 @@ export interface User {
   role: 'student' | 'manager'
   group?: string
   createdAt: Date
-  isActive: boolean
 }
 
 export let users: User[] = [

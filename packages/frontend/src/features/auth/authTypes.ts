@@ -15,6 +15,7 @@ export interface LogInValues{
 }
 
 export interface User {
+  
   id: string;
   firstName: string;
   lastName: string;
@@ -24,5 +25,11 @@ export interface User {
   role: 'student' | 'manager';
   group?: string;
   createdAt: string;
-  isActive: boolean;
+}
+// authTypes.ts
+
+export interface AuthUser {
+  uid: string;
+  email: string;
+  displayName: string;
 }
