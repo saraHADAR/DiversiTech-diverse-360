@@ -1,0 +1,9 @@
+
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@base-project/shared": ["packages/shared/src"]
+    }
+  }
+}

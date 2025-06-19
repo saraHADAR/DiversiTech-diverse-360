@@ -17,26 +17,17 @@ export default function SignUpPage() {
     try {
       setIsLoading(true);
       const registerResult = await register(data).unwrap();
-
-      alert(`ההרשמה בוצעה בהצלחה! ${registerResult.message}`);
-
-
       const loginResult = await login({
         userName: data.email,
         password: data.password
       }).unwrap();
-
-
       dispatch(setCredentials({
         user: loginResult.data.user,
         token: loginResult.data.token
       }));
-
-
       navigate('/');
     } catch (error) {
       console.error('Registration failed:', error);
-      alert('ההרשמה נכשלה. אנא נסה שוב.');
     } finally {
       setIsLoading(false);
     }
@@ -45,7 +36,6 @@ export default function SignUpPage() {
   return (
     <SignUpForm
       onSubmit={handleRegister}
-
       isLoading={isLoading}
     />
   );
