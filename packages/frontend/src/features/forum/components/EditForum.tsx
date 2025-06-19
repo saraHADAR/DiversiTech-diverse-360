@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Forum } from "../forumTypes";
 import { useUpdateForumMutation } from "../fourmApi";
 import ForumPermissionsSelector from "./ForumPermissionsSelector";
-import EmojiPicker from 'emoji-picker-react';
+import EmojiPicker from "emoji-picker-react";
 
 const forumEditSchema = z.object({
   title: z.string().min(1),
