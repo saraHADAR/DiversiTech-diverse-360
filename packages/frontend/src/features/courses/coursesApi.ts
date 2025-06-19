@@ -18,19 +18,22 @@ const courseApiSlice = apiSlice.injectEndpoints({
             query: (lecturer) => `/api/courses/lecturer/${lecturer}`,
             providesTags: ["Course"]
         }),
-        createCourse: builder.mutation<Course, NewCourse>({
-            query: (newCourse) => ({
-                url: "/api/courses",
-                method: "POST",
-                body: newCourse,
+
+
+        createCourse: builder.mutation({
+            query: (formData: FormData) => ({
+                url: '/api/courses',
+                method: 'POST',
+                body: formData,
             }),
             invalidatesTags: ["Course"],
         }),
-        updateCourse: builder.mutation<Course, Course>({
-            query: (updateCourse) => ({
-                url: `/api/courses/${updateCourse.id}`,
+
+        updateCourse: builder.mutation<Course, FormData>({
+            query: (formData) => ({
+                url: `/api/courses/${formData.get("id")}`, 
                 method: "PUT",
-                body: updateCourse,
+                body: formData,
             }),
             invalidatesTags: ["Course"],
         }),

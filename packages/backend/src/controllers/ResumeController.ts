@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
-import { uploadFile, deleteFile } from '../services/supabaseFileService';
+import { uploadFile, deleteFile, downloadFile } from '../services/supabaseUploadIntoStorageService';
+
+const BUCKET_NAME = 'user-files-uploads'; 
 
 export const handleFileUpload = async (
   req: Request & { file?: Express.Multer.File },
@@ -9,8 +11,15 @@ export const handleFileUpload = async (
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
-    const filePath = `public/${req.file.originalname}`;
-    const result = await uploadFile(filePath, req.file.buffer);
+
+    const filePath = `${req.file.originalname}`;
+    const result = await uploadFile(
+      BUCKET_NAME,
+      filePath,
+      req.file.buffer,
+      req.file.mimetype
+    );
+
     return res.json({ success: true, data: result });
   } catch (err: any) {
     console.error('Upload error:', err);
@@ -24,27 +33,32 @@ export const handleFileDelete = async (req: Request, res: Response) => {
     if (!path) {
       return res.status(400).json({ success: false, message: 'File path is required' });
     }
+
     const decodedPath = decodeURIComponent(path);
-    const filePath = `public/${decodedPath}.pdf`;
-    const result = await deleteFile(filePath);
+    const filePath = `${decodedPath}.pdf`;
+    const result = await deleteFile(BUCKET_NAME, filePath);
+
     return res.json({ success: true, data: result });
   } catch (err: any) {
     console.error('Delete error:', err);
     return res.status(500).json({ success: false, message: err.message || 'Delete failed' });
   }
 };
-// export const handleFileDownload = async (req: Request, res: Response) => {
-//   try {
-//     const { path } = req.params;
-//     const decodedPath = decodeURIComponent(path);
-//     const filePath = `public/${decodedPath}.pdf`;
 
-//     const fileBuffer = await downloadFile(filePath);
+export const handleFileDownload = async (req: Request, res: Response) => {
+  try {
+    const { path } = req.params;
+    const decodedPath = decodeURIComponent(path);
+    const filePath = `${decodedPath}.pdf`;
 
-//     res.setHeader('Content-Type', 'application/octet-stream');
-//     res.setHeader('Content-Disposition', `attachment; filename="${decodedPath}"`);
-//     res.send(fileBuffer);
-//   } catch (err: any) {
-//     res.status(500).json({ success: false, message: err.message });
-//   }
-// };
+    const fileResponse = await downloadFile(BUCKET_NAME, filePath);
+    const buffer = await fileResponse.arrayBuffer();
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${decodedPath}.pdf"`);
+    res.send(Buffer.from(buffer));
+  } catch (err: any) {
+    console.error('Download error:', err);
+    res.status(500).json({ success: false, message: err.message || 'Download failed' });
+  }
+};
