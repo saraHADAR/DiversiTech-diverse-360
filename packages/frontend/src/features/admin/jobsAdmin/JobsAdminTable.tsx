@@ -1,11 +1,15 @@
+
+
 import React, { useState } from 'react';
 import {
   Table, TableHead, TableRow, TableCell, TableBody, IconButton, Menu, MenuItem,
   Paper, TableContainer
 } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+
 import { useGetJobsQuery, useDeleteJobMutation } from './adminJobsApi';
-import { Job } from '../../../../src/types/jobsTypes';
+import { Job } from '../../../types/jobsTypes';
+import EditJobModal from './EditJobModal';
 
 const JobsAdminTable: React.FC = () => {
   const { data: jobs = [], isLoading, error } = useGetJobsQuery();
@@ -13,6 +17,7 @@ const JobsAdminTable: React.FC = () => {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   const open = Boolean(anchorEl);
 
@@ -43,8 +48,9 @@ const JobsAdminTable: React.FC = () => {
   if (error) return <p>שגיאה בטעינת המשרות</p>;
 
   return (
-    <TableContainer component={Paper} sx={{ mt: 4 }}>
-      <Table>
+    <>
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+       <Table>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ fontWeight: 'bold' }}>פעולות</TableCell>
@@ -71,23 +77,45 @@ const JobsAdminTable: React.FC = () => {
         </TableBody>
       </Table>
 
-      {/* תפריט הפעולות */}
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleMenuClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuItem onClick={() => { console.log('עריכה', selectedJobId); handleMenuClose(); }}>
-          ✏️ עריכה
-        </MenuItem>
-        <MenuItem onClick={handleDelete}>🗑 מחיקה</MenuItem>
-        <MenuItem onClick={() => { console.log('צפייה במועמדות', selectedJobId); handleMenuClose(); }}>
-          👁 צפייה במועמדות
-        </MenuItem>
-      </Menu>
-    </TableContainer>
+        <Menu
+          anchorEl={anchorEl}
+          open={open}
+          onClose={handleMenuClose}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+          <MenuItem
+            onClick={() => {
+              const jobToEdit = jobs.find(job => job.id === selectedJobId);
+              if (jobToEdit) {
+                setEditingJob(jobToEdit);
+              }
+              handleMenuClose();
+            }}
+          >
+            ✏️ עריכה
+          </MenuItem>
+          <MenuItem onClick={handleDelete}>🗑 מחיקה</MenuItem>
+          <MenuItem
+            onClick={() => {
+              console.log('צפייה במועמדות', selectedJobId);
+              handleMenuClose();
+            }}
+          >
+            👁 צפייה במועמדות
+          </MenuItem>
+        </Menu>
+      </TableContainer>
+
+      {editingJob && (
+        <EditJobModal
+          open={true}
+          job={editingJob}
+          onCancel={() => setEditingJob(null)}
+          onSave={() => setEditingJob(null)}
+        />
+      )}
+    </>
   );
 };
 

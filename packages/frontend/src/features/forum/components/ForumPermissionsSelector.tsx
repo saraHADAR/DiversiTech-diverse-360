@@ -1,55 +1,66 @@
-import React from "react";
+// ForumPermissionsSelector.tsx – כולל פתיחה של הרשאות ככפתור עם שלוש אפשרויות ופתיחה של רשימת משתמשים כמודאל
+import React, { useState } from "react";
 import { useFormContext } from "react-hook-form";
+import Modal from "./Modal";
 import UserMultiSelectList from "./UserMultiSelectList";
 
 const ForumPermissionsSelector: React.FC = () => {
-  const { watch, setValue } = useFormContext();
-
+  const { register, setValue, watch } = useFormContext();
   const accessType = watch("accessType");
-  const allowedUserIds = watch("allowedUserIds");
+  const allowedUserIds = watch("allowedUserIds") || [];
 
-  const handleUsersChange = (newUsers: string[]) => {
-    setValue("allowedUserIds", newUsers, { shouldValidate: true, shouldDirty: true });
-  };
+  const [showUserSelect, setShowUserSelect] = useState(false);
 
   return (
-    <div style={{ border: "1px solid #ddd", padding: "12px", borderRadius: "8px" }}>
-      <p>בחר סוג גישה:</p>
-
+    <div style={{ direction: "rtl" }}>
       <label>
-        <input
-          type="radio"
-          value="public"
-          {...useFormContext().register("accessType")}
-          checked={accessType === "public"}
-        />
-        ציבורי
-      </label>
-
-      <label>
-        <input
-          type="radio"
-          value="specificUsers"
-          {...useFormContext().register("accessType")}
-          checked={accessType === "specificUsers"}
-        />
-        משתמשים ספציפיים
-      </label>
-
-      <label>
-        <input
-          type="radio"
-          value="academicCycle"
-          {...useFormContext().register("accessType")}
-          checked={accessType === "academicCycle"}
-        />
-        מחזור לימודים
+        הרשאות גישה:
+        <select {...register("accessType")}
+          style={{ marginTop: "0.5rem", padding: "0.5rem", borderRadius: "8px" }}
+        >
+          <option value="public">פתוח לכולם</option>
+          <option value="specificUsers">משתמשים ספציפיים</option>
+          <option value="academicCycle">מחזור לימודים</option>
+        </select>
       </label>
 
       {accessType === "specificUsers" && (
-        <div style={{ marginTop: "10px" }}>
-          <UserMultiSelectList selectedUsers={allowedUserIds} onChange={handleUsersChange} />
-        </div>
+        <>
+          <button
+            type="button"
+            onClick={() => setShowUserSelect(true)}
+            style={{
+              marginTop: "0.75rem",
+              padding: "0.5rem 1rem",
+              borderRadius: "6px",
+              border: "1px solid #ccc",
+              backgroundColor: "#f2f2f2",
+              cursor: "pointer"
+            }}
+          >
+            בחר משתמשים
+          </button>
+
+          <Modal isOpen={showUserSelect} onClose={() => setShowUserSelect(false)}>
+            <h3 style={{ marginBottom: "1rem" }}>בחירת משתמשים</h3>
+            <UserMultiSelectList
+              selectedUsers={allowedUserIds}
+              onChange={(newIds) => setValue("allowedUserIds", newIds)}
+            />
+            <div style={{ marginTop: "1rem", textAlign: "left" }}>
+              <button
+                onClick={() => setShowUserSelect(false)}
+                style={{ padding: "0.5rem 1rem", borderRadius: "6px", backgroundColor: "#007bff", color: "white", border: "none" }}
+              >
+                סיום
+              </button>
+            </div>
+          </Modal>
+        </>
+      )}
+
+      {accessType === "academicCycle" && (
+        <p>מחזור הלימודים שלך ייקבע אוטומטית.</p>
       )}
     </div>
   );

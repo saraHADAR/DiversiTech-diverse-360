@@ -29,12 +29,14 @@ const CoursesPage = () => {
 
   const handleSearch = () => {
     const searchWords = query.trim().toLowerCase().split(" ");
+
     const filtered = AllCourses?.filter((item) =>
       searchWords.some(
         (word) =>
           item.title.toLowerCase().includes(word) ||
           item.description?.toLowerCase().includes(word) ||
           item.subject.toLowerCase().includes(word)
+
       )
     );
     setResults(filtered ?? []);
