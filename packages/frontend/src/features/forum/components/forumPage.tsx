@@ -11,15 +11,20 @@ export default function ForumPage() {
   // כאן תחליפי לדרך אמיתית להשגת מזהה מחזור הלימודים של המשתמש
   const userAcademicCycleId = "12345";
 
-  return (
+  return (<>
+  <h2 style={{color: "#DE1380",boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)"}}>מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+  
     <div
       style={{
+        width: "100%",
         display: "flex",
         minHeight: "100vh",
         overflow: "hidden",
         direction: "rtl",
+        boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)"
       }}
     >
+      
       {/* ימין - 1/3 רשימת פורומים */}
       <div
         style={{
@@ -27,34 +32,32 @@ export default function ForumPage() {
           padding: "1rem",
           borderLeft: "1px solid #ccc",
           backgroundColor: "#fff",
-          position: "relative",
-          overflowY: "auto",
+          position: "relative"
         }}
       >
+        <div style={{ marginBottom: "1rem" }}>
+          <button
+            onClick={() => setShowForm(true)}
+            style={{
+              width: "90%",
+              padding: "0.75rem 1.25rem",
+              backgroundColor: "#DE1380",
+              color: "#fff",
+              border: "none",
+              borderRadius: "8px",
+              fontSize: "1rem",
+              cursor: "pointer",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            }}
+          >
+            צור פורום חדש
+          </button>
+        </div>
+
         <DisplayAllForums
           onSelectForum={setSelectedForum}
           userAcademicCycleId={userAcademicCycleId}
         />
-
-        <button
-          onClick={() => setShowForm(true)}
-          style={{
-            position: "fixed",
-            bottom: "5rem",
-            right: "1.5rem",
-            zIndex: 1001,
-            padding: "0.75rem 1.25rem",
-            backgroundColor: "#007bff",
-            color: "#fff",
-            border: "none",
-            borderRadius: "999px",
-            fontSize: "1rem",
-            cursor: "pointer",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-          }}
-        >
-          צור פורום חדש
-        </button>
       </div>
 
       {/* שמאל - 2/3 תוכן פורום */}
@@ -159,5 +162,6 @@ export default function ForumPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -35,14 +35,13 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum, user
 
   return (
     <div>
-      <h2>כל הפורומים:</h2>
       <div
         style={{
-          maxHeight: "500px",
+          maxHeight: "600px",
           overflowY: "auto",
           border: "1px solid #ccc",
           padding: "10px",
-          borderRadius: "8px",
+          borderRadius: "1px",
           backgroundColor: "#f0f0f0",
         }}
       >
@@ -52,7 +51,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({ onSelectForum, user
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{
-            width: "100%",
+            width: "90%",
             padding: "0.5rem",
             marginBottom: "1rem",
             borderRadius: "8px",
