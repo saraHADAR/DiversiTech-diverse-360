@@ -16,6 +16,7 @@ import { Button, Typography, Box } from '@mui/material';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login] = useLoginMutation();
@@ -24,12 +25,16 @@ export default function LogInPage() {
 
   const handleLogIn = async (data: LogInValues) => {
     setLoading(true);
+    setLoginError(null);
     try {
       const response = await login(data).unwrap();
       dispatch(setCredentials(response.data));
       navigate('/');
     } catch (error: any) {
       console.error('Login failed:', error);
+      // Try to extract error message from server
+      const message = error?.data?.message || 'שגיאה בהתחברות. בדוק את הפרטים ונסה שוב.';
+      setLoginError(message);
     } finally {
       setLoading(false);
     }
@@ -79,7 +84,7 @@ export default function LogInPage() {
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate('/login');
+    navigate('/');
   };
 
   return (
@@ -105,6 +110,7 @@ export default function LogInPage() {
         onGoogleLogIn={handleGoogleLogIn}
         onGithubLogIn={handleGithubLogIn}
         isLoading={loading}
+        errorMessage={loginError}
       />
     </Box>
   );

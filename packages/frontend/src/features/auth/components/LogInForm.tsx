@@ -24,9 +24,10 @@ type LogInFormProps = {
   onGoogleLogIn: () => void;
   onGithubLogIn: () => void;
   isLoading?: boolean;
+  errorMessage?: string | null;
 };
 
-const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithubLogIn, isLoading = false }) => {
+const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithubLogIn, isLoading = false, errorMessage }) => {
   const {
     register,
     handleSubmit,
@@ -102,6 +103,13 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
           />
           {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
         </FormControl>
+
+        {/* ERROR MESSAGE */}
+        {errorMessage && (
+          <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
+            {errorMessage}
+          </Typography>
+        )}
 
         {/* SUBMIT BUTTON */}
         <Button 
