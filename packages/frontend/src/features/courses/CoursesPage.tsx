@@ -185,7 +185,8 @@ const CoursesPage = () => {
             </AccordionDetails>
           </Accordion>
 
-          <Button variant="text" fullWidth
+          <button 
+          style={{width: "80%"}}
             onClick={() => {
               setSelectedLecturers([]);
               setSelectedCategories([]);
@@ -194,7 +195,7 @@ const CoursesPage = () => {
             }}
           >
             איפוס
-          </Button>
+          </button>
         </div>
 
         {/* צד ימין - קורסים */}
