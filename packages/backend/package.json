@@ -11,7 +11,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@base-project/shared": "^1.0.0",
+    "@base-project/shared": "file:../shared",
     "@supabase/supabase-js": "^2.49.8",
 
 
