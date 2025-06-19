@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project } from './projectTypes';
 import DeleteProjectButton from './DeleteProjectButton';
+import ProjectEditForm from './ProjectEditForm'; // נוסיף את זה למעלה
 
 interface ProjectCardProps {
   project: Project;
@@ -8,6 +9,7 @@ interface ProjectCardProps {
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const [showDetails, setShowDetails] = useState(false);
+  const [editMode, setEditMode] = useState(false); // מצב עריכה
 
   const cardStyle: React.CSSProperties = {
     width: '300px',
@@ -58,9 +60,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   };
 
   return (
-    <div style={cardStyle} onClick={() => setShowDetails(!showDetails)}>
-      <div style={imageContainerStyle}>
-         <DeleteProjectButton id={project.id} />
+    <div style={cardStyle}>
+      <div style={imageContainerStyle} onClick={() => setShowDetails(!showDetails)}>
+      <DeleteProjectButton id={project.id} />
         <img src={project.imageUrl} alt={project.title} style={imageStyle} />
         <div style={overlayStyle}>
           <h3 style={{ margin: 0 }}>{project.title}</h3>
@@ -70,18 +72,25 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
       {showDetails && (
         <div style={detailsStyle}>
           <p>{project.description}</p>
-          <a
-            href={project.linkUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={linkStyle}
-          >
+          <a href={project.linkUrl} target="_blank" rel="noopener noreferrer" style={linkStyle}>
             לצפייה
           </a>
         </div>
       )}
+
+      <div style={{ padding: '10px', textAlign: 'center' }}>
+        <button onClick={() => setEditMode(true)} style={{ padding: '6px 12px' }}>
+          ערוך
+        </button>
+      </div>
+
+      {editMode && (
+        <ProjectEditForm
+          project={project}
+          onClose={() => setEditMode(false)}
+        />
+      )}
     </div>
   );
 };
-
 export default ProjectCard;
