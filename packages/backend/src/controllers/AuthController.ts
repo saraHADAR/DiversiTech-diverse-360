@@ -90,5 +90,66 @@ export const authController = {
         error: error.message 
       });
     }
+  },
+
+  async githubLogin(req: Request, res: Response) {
+    console.log('🔵 [GitHub Login] Route hit');
+    try {
+      const { idToken, user } = req.body;
+      console.log('📦 [GitHub Login] Received data:', { hasIdToken: !!idToken, hasUser: !!user });
+
+      if (!user || !user.email) {
+        throw new Error('No user data provided');
+      }
+
+      console.log('✅ [GitHub Login] User data received:', user.email);
+
+      // Check if user exists in database
+      try {
+        const existingUser = await userService.getUserByEmail(user.email);
+        if (!existingUser) {
+          throw new Error('User not found');
+        }
+        console.log('👤 [GitHub Login] User found in database:', existingUser.email);
+
+        // User exists - create JWT and login
+        const token = createJwtForUser(existingUser);
+        console.log('✨ [GitHub Login] JWT created for existing user:', existingUser.email);
+
+        res.json({
+          success: true,
+          data: { user: existingUser, token },
+          isNewUser: false
+        });
+      } catch (dbError) {
+        // User doesn't exist - return user data for registration
+        console.log('🆕 [GitHub Login] User not found, needs registration:', user.email);
+
+        const userData = {
+          id: user.uid || `github_${user.email}`,
+          email: user.email,
+          first_name: user.displayName?.split(' ')[0] || '',
+          last_name: user.displayName?.split(' ').slice(1).join(' ') || '',
+          role: 'student',
+          is_active: true,
+          group: '',
+          phone: '',
+        };
+
+        res.json({
+          success: true,
+          data: { user: userData },
+          isNewUser: true,
+          message: 'User needs to complete registration'
+        });
+      }
+    } catch (error: any) {
+      console.error('🔴 [GitHub Login] Error:', error);
+      res.status(401).json({
+        success: false,
+        message: 'GitHub login failed',
+        error: error.message
+      });
+    }
   }
 }; 

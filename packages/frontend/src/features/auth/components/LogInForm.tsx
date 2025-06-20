@@ -78,7 +78,6 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
           {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
         </FormControl>
 
-        {/* PASSWORD FIELD */}
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.password}>
           <InputLabel htmlFor="password">סיסמה</InputLabel>
           <OutlinedInput
@@ -104,14 +103,12 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
           {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
         </FormControl>
 
-        {/* ERROR MESSAGE */}
         {errorMessage && (
           <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
             {errorMessage}
           </Typography>
         )}
 
-        {/* SUBMIT BUTTON */}
         <Button 
           type="submit" 
           variant="contained" 
@@ -150,12 +147,8 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
           </Link>
         </Typography>
 
-        {/* SOCIAL LOGIN */}
-        <GoogleLoginButton 
-          onGoogleLogIn={onGoogleLogIn} 
-          onGithubLogIn={onGithubLogIn}
-          disabled={isLoading}
-        />
+
+        <GoogleLoginButton disabled={isLoading} />
       </form>
     </Box>
   );
