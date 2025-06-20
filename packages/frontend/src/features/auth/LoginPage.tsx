@@ -114,7 +114,6 @@ export default function LogInPage() {
       const loggedInUser = result.user;
       const idToken = await loggedInUser.getIdToken();
 
-      // Send both idToken and user data to your backend
       const response = await fetch('/api/auth/github', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

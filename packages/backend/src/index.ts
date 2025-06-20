@@ -25,7 +25,7 @@ app.use(express.json());
 
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', coursesRouter);
-app.use('/courses', coursesRouter); // אם את משתמשת בזה – אחרת אפשר למחוק
+app.use('/courses', coursesRouter); 
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);

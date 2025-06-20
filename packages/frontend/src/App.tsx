@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 
 import { useSelector, useDispatch } from 'react-redux';
@@ -35,7 +34,6 @@ function App() {
     <Router>
       <div className="App">
         <header className="App-header">
-          {/* <h1>Base Project</h1> */}
           <nav>
 
             {isLoggedIn ? (

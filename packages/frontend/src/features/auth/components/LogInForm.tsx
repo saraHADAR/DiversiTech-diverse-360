@@ -27,7 +27,7 @@ type LogInFormProps = {
   errorMessage?: string | null;
 };
 
-const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithubLogIn, isLoading = false, errorMessage }) => {
+const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, errorMessage }) => {
   const {
     register,
     handleSubmit,
@@ -60,7 +60,7 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, onGoogleLogIn, onGithub
         התחברות
       </Typography>
       <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
-        {/* USERNAME FIELD */}
+
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.userName}>
           <InputLabel htmlFor="username">אימייל</InputLabel>
           <OutlinedInput

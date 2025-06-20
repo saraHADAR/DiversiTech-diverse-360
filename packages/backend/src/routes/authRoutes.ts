@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { authController } from "../controllers/AuthController";
-import axios from "axios";
 
 const router: Router = Router();
 
