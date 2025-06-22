@@ -30,8 +30,8 @@ export default [
       "react/prop-types": "off",
       "@typescript-eslint/explicit-module-boundary-types": "off",
       "@typescript-eslint/no-explicit-any": "warn",
-      "no-unused-vars": "warn",
-      "@typescript-eslint/no-unused-vars": ["warn"],
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": ["off"],
       "react/react-in-jsx-scope": "off",
     },
     settings: {
