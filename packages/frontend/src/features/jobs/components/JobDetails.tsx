@@ -1,7 +1,11 @@
 import { useParams } from "react-router-dom";
 import { useGetJobByIdQuery } from "../jobsApi";
 import { useState } from "react";
-import { useUploadResumeMutation, useGetResumesByJobQuery } from "../resumeApi";
+import {
+  useUploadResumeMutation,
+  useGetResumesByJobQuery,
+  useAnalyzeResumeMutation,
+} from "../resumeApi";
 import Layout from "../../../globalComponents/ui/Layout";
 import Input from "../../../globalComponents/ui/Input";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
@@ -13,8 +17,10 @@ const JobDetails = () => {
   const [file, setFile] = useState<File | null>(null);
   const [applicationError, setApplicationError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<string | null>(null);
 
   const [uploadResume] = useUploadResumeMutation();
+  const [analyzeResume, { isLoading: isAnalyzing }] = useAnalyzeResumeMutation();
   const { data: resumes = [], refetch } = useGetResumesByJobQuery(id ?? "", { skip: !id });
 
   const handleApply = async () => {
@@ -41,6 +47,23 @@ const JobDetails = () => {
     }
   };
 
+  const handleAnalyze = async () => {
+    if (!file) {
+      setApplicationError("בחר קובץ לפני הניתוח");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const result = await analyzeResume(formData).unwrap();
+      setAnalysisResult(result.analysis);
+    } catch (err) {
+      setApplicationError("שגיאה בניתוח הקובץ");
+    }
+  };
+
   if (isLoading) return <div>טוען...</div>;
   if (error) return <div>שגיאה בשליפת משרה</div>;
   if (!job) return <div>לא נמצאה משרה</div>;
@@ -49,6 +72,7 @@ const JobDetails = () => {
     <Layout title="פרטי משרה">
       <Card title={job.title} description={job.description}>
         <p>{job.requirements}</p>
+
         <div style={{ marginTop: '1rem' }}>
           <Input
             label="העלה קובץ קורות חיים"
@@ -70,7 +94,22 @@ const JobDetails = () => {
           <PrimaryButton onClick={handleApply}>
             {isSubmitting ? "מגיש..." : "הגש מועמדות"}
           </PrimaryButton>
+
+          <div style={{ marginTop: '1rem' }}>
+            <PrimaryButton onClick={handleAnalyze}>
+              {isAnalyzing ? "מנתח..." : "נתח קורות חיים עם AI"}
+            </PrimaryButton>
+          </div>
         </div>
+
+        {analysisResult && (
+          <div style={{ marginTop: '2rem', textAlign: 'right' }}>
+            <h3>תוצאות ניתוח:</h3>
+            <pre style={{ whiteSpace: "pre-wrap", textAlign: "right", direction: "rtl" }}>
+              {analysisResult}
+            </pre>
+          </div>
+        )}
       </Card>
     </Layout>
   );

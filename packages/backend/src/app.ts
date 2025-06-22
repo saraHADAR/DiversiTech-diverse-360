@@ -9,6 +9,8 @@ import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 import informationCarouselRoute from './routes/InfoCarouselRoute'
 import projectCarouselRoute from './routes/ProjectCarouselRoute'
+import resumeAnalysisRoutes from './routes/resumeAnalysisRoutes';
+import resumeRoutes from '../src/routes/ResumeRoute';
 
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
@@ -30,6 +32,8 @@ app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
 app.use('/api/info-carousel',informationCarouselRoute)
 app.use('/api/project-carousel',projectCarouselRoute)
+app.use('/resumes', resumeRoutes);
+app.use('/api/resume', resumeAnalysisRoutes);
 
 
 console.log('✅ Routes mounted successfully');
