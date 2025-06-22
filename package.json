@@ -48,6 +48,8 @@
     "pdf-parse": "^1.1.1",
     "react-hook-form": "^7.58.1",
     "react-redux": "^9.2.0",
+    "react-scripts": "^5.0.1",
+    "react-select": "^5.10.1",
     "react-select": "^5.10.1",
     "uuid": "^11.1.0",
     "zod": "^3.25.67"

@@ -98,6 +98,13 @@ const CoursesPage = () => {
           <RestartAltIcon sx={{ marginLeft: "0.5vw" }} /> אפס</Button>
       </div>
 
+
+ <div style={{ textAlign: "center", paddingTop: "1rem" }}>
+  <h1 style={{ marginBottom: "0.5rem" }}>ספריית קורסים והדרכות</h1> {/* Header */}
+  <h3 style={{ color: "#666", fontWeight: "normal" }}>
+    לימוד עצמאי, מתי שנח לך{/* Subtitle */}
+  </h3>
+</div>
       {/* תוכן עמוד: סינון בצד שמאל, קורסים בצד ימין */}
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
         {/* צד שמאל - פאנל סינון */}
