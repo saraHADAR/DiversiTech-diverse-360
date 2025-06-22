@@ -1,130 +1,92 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useGetAllInfoCarouselQuery } from "../infoCarouselApi";
 import {
   Card,
   CardContent,
   CardMedia,
   Typography,
   Button,
-  Stack,
-  Fade,
+  Box,
 } from "@mui/material";
-import { InfoItem } from "../homeTypes";
-import { useNavigate } from "react-router-dom";
-import { useGetAllInfoCarouselQuery } from "../infoCarouselApi";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import "swiper/css/effect-fade";
 
-interface DisplayAllInfoCarousel {
-  onSelectinfoCarousel: (infoItem: InfoItem) => void;
+interface HomeCarouselProps {
+  onSelectinfoCarousel: (info: any) => void; // החליפי את `any` ב־`InfoItem` אם קיים
   userAcademicCycleId: string;
 }
 
-const HomeCarousel: React.FC<DisplayAllInfoCarousel> = ({
+const HomeCarousel: React.FC<HomeCarouselProps> = ({
   onSelectinfoCarousel,
   userAcademicCycleId,
 }) => {
+
+  const { data: infoItems = [], isLoading, error } = useGetAllInfoCarouselQuery();
   const navigate = useNavigate();
-  const { data: infoItems = [], isLoading, error } = useGetAllInfoCarouselQuery();//קבלת נתונים מהמסד
-  const [index, setIndex] = useState(0);
+
+  const [SwiperComponents, setSwiperComponents] = useState<any>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % infoItems.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [infoItems]);
+    (async () => {
+      const SwiperReact = await import("swiper/react");
+      const SwiperModules = await import("swiper/modules");
 
-  if (isLoading) return <p>טוען קרוסלת מידע...</p>;
-  if (error || infoItems.length === 0) return <p>שגיאה בטעינת קרוסלה</p>;
+      setSwiperComponents({
+        Swiper: SwiperReact.Swiper,
+        SwiperSlide: SwiperReact.SwiperSlide,
+        Navigation: SwiperModules.Navigation,
+        Pagination: SwiperModules.Pagination,
+        Autoplay: SwiperModules.Autoplay,
+        EffectFade: SwiperModules.EffectFade,
+      });
+    })();
+  }, []);
 
-  const currentItem = infoItems[index];
-  const imagePath = `/images/${currentItem.imageURL}`;
-console.log(imagePath)
+  if (!SwiperComponents) return <p>טוען קרוסלה...</p>;
+  if (isLoading) return <p>טוען נתונים...</p>;
+  if (error || infoItems.length === 0) return <p>שגיאה בטעינת תוכן</p>;
+
+  const { Swiper, SwiperSlide, Navigation, Pagination, Autoplay, EffectFade } = SwiperComponents;
 
   return (
-    <Fade in timeout={500}>
-      <Card sx={{ maxWidth: 600, margin: "auto" }}>
-        <CardMedia component="img" height="200" image={currentItem.imageURL} />
-        <CardContent>
-          <Typography variant="h6">{currentItem.title}</Typography>
-        </CardContent>
-        <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
-          <Button size="small" onClick={() => navigate(imagePath)}>
-            קראי עוד
-          </Button>
-        </Stack>
-      </Card>
-    </Fade>
+    <Box sx={{ maxWidth: 600, margin: "auto" }}>
+      <Swiper
+        modules={[Navigation, Pagination, Autoplay, EffectFade]}
+        spaceBetween={30}
+        slidesPerView={1}
+        effect="fade"
+        navigation
+        pagination={{ clickable: true }}
+        autoplay={{ delay: 5000 }}
+      >
+        {infoItems.map((item) => (
+          <SwiperSlide key={item._id}>
+            <Card>
+              <CardMedia
+                component="img"
+                height="220"
+                image={item.imageURL}
+                alt={item.title}
+              />
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  {item.title}
+                </Typography>
+                <Box display="flex" justifyContent="flex-end">
+                  <Button onClick={() => navigate(`/images/${item.imageURL}`)}>
+                    קראי עוד
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </Box>
   );
 };
 
 export default HomeCarousel;
-
-
-// import React, { useState, useEffect } from "react";
-// import {
-//   Box,
-//   Card,
-//   CardContent,
-//   CardMedia,
-//   Typography,
-//   Button,
-//   Stack,
-//   Fade
-// } from "@mui/material";
-// import { InfoItem } from "../homeTypes";
-// import { useNavigate } from "react-router-dom";
-
-
-// const infoItems: InfoItem[] = [
-//   {
-//     title: "טיפ חשוב לראיונות עבודה",
-//     image: "/images/1.jpg",
-//     link: "/tips"
-//   },
-//   {
-//     title: "חדשות טכנולוגיות",
-//     image: "/images/2.jpg",
-//     link: "/news"
-//   }
-// ];
-
-
-// const HomeCarousel: React.FC = () => {
-//   const [index, setIndex] = useState(0);
-//   const navigate = useNavigate();
-
-
-//   useEffect(() => {
-//     const interval = setInterval(() => {
-//       setIndex((prev) => (prev + 1) % infoItems.length);
-//     }, 4000); // כל 4 שניות מחליף
-//     return () => clearInterval(interval);
-//   }, []);
-
-
-//   const currentItem = infoItems[index];
-
-
-//   return (
-//     <Fade in timeout={500}>
-//       <Card sx={{ maxWidth: 600, margin: "auto" }}>
-//         <CardMedia component="img" height="200" image={currentItem.image} />
-//         <CardContent>
-//           <Typography variant="h6">{currentItem.title}</Typography>
-//         </CardContent>
-//         <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
-//           <Button size="small" onClick={() => navigate(currentItem.link)}>
-//             קראי עוד
-//           </Button>
-//         </Stack>
-//       </Card>
-//     </Fade>
-//   );
-// };
-
-
-// export default HomeCarousel;
-
-
-
-
-

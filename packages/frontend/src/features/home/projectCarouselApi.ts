@@ -21,7 +21,7 @@ const projectCarouselApiSlice = apiSlice.injectEndpoints({
 
 createProjectCarousel: builder.mutation<ProjectItem, ProjectItem>({
   query: (newForum) => {
-    const {id,created_at,updated_at,...ProjectCarouselToInser} = newForum;
+    const {_id,created_at,updated_at,...ProjectCarouselToInser} = newForum;
     return {
       url: "api/project-carousel",
       method: "POST",
@@ -33,7 +33,7 @@ createProjectCarousel: builder.mutation<ProjectItem, ProjectItem>({
 
     updateProjectCarousel: builder.mutation<ProjectItem, ProjectItem>({
       query: (updateProjectCarousel) => ({
-      url: `api/project-carousel/${updateProjectCarousel.id}/permissions`,
+      url: `api/project-carousel/${updateProjectCarousel._id}/permissions`,
         method: "PUT",
         body: updateProjectCarousel,
       }),
