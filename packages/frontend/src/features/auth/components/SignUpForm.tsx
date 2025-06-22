@@ -27,6 +27,7 @@ password: z.string()
 
 interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
+
   isLoading?: boolean;
   googleUser?: any;
 }
@@ -38,6 +39,7 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
     formState: { errors },
     setValue
   } = useForm<SignUpFormValues>({
+
     resolver: zodResolver(signUpSchema),
   });
 
@@ -51,10 +53,13 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
   }, [googleUser, setValue]);
 
   return (
+
     <Box sx={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
+
+ 
       gap: 2,
       padding: 3,
       maxWidth: '400px',
@@ -162,6 +167,7 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
           fullWidth
           disabled={isLoading}
           sx={{
+
             mt: 2,
             mb: 2,
             height: '48px',
