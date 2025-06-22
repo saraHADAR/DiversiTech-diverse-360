@@ -31,21 +31,14 @@ type DecodedToken = {
 
 export default function CreateForumForm() {
 
-  let userRole: string | null = null;
   let userId: string | null = null;
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [emoji, setEmoji] = useState<string>("");
 
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
-    userRole = decodedToken.role;
     userId = decodedToken.userId;
   }
-
-if (token) {
-  const decodedToken = jwtDecode<DecodedToken>(token);
-  userId = decodedToken.userId;
-}
 
   const [createForum] = useCreateForumMutation();
 

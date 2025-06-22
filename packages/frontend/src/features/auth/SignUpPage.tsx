@@ -37,27 +37,27 @@ export default function SignUpPage() {
           googleId: googleUser.id
         };
         
-        const registerResult = await register(registerData).unwrap();
-        const loginResult = await login({
+        await register(registerData);
+        await login({
           userName: googleUser.email,
           password: data.password
         }).unwrap();
         
         dispatch(setCredentials({
-          user: loginResult.data.user,
-          token: loginResult.data.token
+          user: googleUser,
+          token: ''
         }));
       } else {
         // Normal registration
-        const registerResult = await register(data).unwrap();
-        const loginResult = await login({
+        await register(data);
+        await login({
           userName: data.email,
           password: data.password
         }).unwrap();
         
         dispatch(setCredentials({
-          user: loginResult.data.user,
-          token: loginResult.data.token
+          user: googleUser,
+          token: ''
         }));
       }
       
