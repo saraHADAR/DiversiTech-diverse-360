@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { videoService } from "../services/videoService";
 import { CourseVideo } from "../models/CourseModel";
+import { supabase } from '../config/supabaseConfig';
+import path from 'path';
 
 export class VideoController {
   
@@ -23,9 +25,40 @@ export class VideoController {
   // Create new video
   async createVideo(req: Request, res: Response): Promise<void> {
     try {
-    
-      const videoData: CourseVideo = req.body;
-      console.log('Creating video with data:', videoData.course_id);  
+      const { course_id, title, description } = req.body;
+      let videoUrl = '';
+
+      if (req.file) {
+        // העלאה ל-Supabase Storage
+        const fileExt = path.extname(req.file.originalname);
+        const fileName = `${Date.now()}-${Math.round(Math.random() * 1E9)}${fileExt}`;
+        const { data, error } = await supabase.storage
+          .from('course-videos') // שם הבאקט שלך ב-Supabase
+          .upload(fileName, req.file.buffer, {
+            contentType: req.file.mimetype,
+            upsert: false,
+          });
+
+        if (error) throw error;
+
+        // קבלת public URL
+        const { data: publicUrlData } = supabase
+          .storage
+          .from('course-videos')
+          .getPublicUrl(fileName);
+
+        videoUrl = publicUrlData.publicUrl;
+      }
+
+      const videoData = {
+        course_id,
+        title,
+        description,
+        video_url: videoUrl,
+        duration: 0,
+        order_in_course: 0
+      };
+
       const result = await videoService.createVideo(videoData);
       res.status(201).json({ message: 'Video created successfully', data: result });
     } catch (error: any) {

@@ -10,11 +10,11 @@ export const videoService = {
     return data as CourseVideo[];
   },
 
-  async createVideo(videoData: CourseVideo): Promise<CourseVideo[]> {
+  async createVideo(videoData: any): Promise<any> {
     const { data, error } = await supabase.from(TABLE_NAME)
       .insert([videoData]).select();
     if (error) throw error;
-    return data as CourseVideo[];
+    return data;
   },
   async deleteVideosByCourseId(course_id: string): Promise<boolean> {
   const { error } = await supabase.from(TABLE_NAME).delete().eq('course_id', course_id);
