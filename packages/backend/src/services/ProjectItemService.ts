@@ -1,9 +1,22 @@
-import { Project } from '../models/ProjectItemModel'; // נגדיר טיפוס בנפרד אם צריך
+import { Project } from '../models/ProjectItemModel';
 import { supabase } from '../config/supabaseConfig';
+import { z } from 'zod';
 
 const tableName = 'projectitems';
 
-export const ProjectService ={
+// סכמת ולידציה ליצירת פרויקט חדש
+const ProjectSchema = z.object({
+  title: z.string().min(1, "כותרת נדרשת"),
+  description: z.string().optional(),
+  linkUrl: z.string().url("כתובת לא חוקית").optional(),
+  imageUrl: z.string().url("קישור לתמונה לא חוקי").optional(),
+  isActive: z.boolean(),
+});
+
+// סכמת ולידציה לעדכון פרויקט (שדות חלקיים)
+const ProjectUpdateSchema = ProjectSchema.partial();
+
+export const ProjectService = {
 
   async getAllProjects(): Promise<Project[]> {
     try {
@@ -42,6 +55,13 @@ export const ProjectService ={
   },
 
   async updateProject(id: string, updatedData: Partial<Project>): Promise<Project[]> {
+    // ✅ ולידציה
+    const validation = ProjectUpdateSchema.safeParse(updatedData);
+    if (!validation.success) {
+      console.error("❌ שגיאת ולידציה בעדכון:", validation.error.flatten().fieldErrors);
+      throw new Error("נתונים לעדכון לא תקינים");
+    }
+
     const { data: existing, error: fetchError } = await supabase
       .from(tableName)
       .select()
@@ -54,7 +74,7 @@ export const ProjectService ={
     }
 
     if (!existing) {
-      throw new Error("פרויקט עם מזהה ${id} לא נמצא");
+      throw new Error(`פרויקט עם מזהה ${id} לא נמצא`);
     }
 
     const { data, error } = await supabase
@@ -73,24 +93,26 @@ export const ProjectService ={
   },
 
   async createProject(projectData: Project) {
+    // ✅ ולידציה
+    const validation = ProjectSchema.safeParse(projectData);
+    if (!validation.success) {
+      console.error("❌ שגיאת ולידציה ביצירה:", validation.error.flatten().fieldErrors);
+      throw new Error("נתונים ליצירת פרויקט לא תקינים");
+    }
 
-    const projectToInsert = {
-      title: projectData.title,
-      description: projectData.description,
-      linkUrl: projectData.linkUrl,
-      imageUrl: projectData.imageUrl,
-      isActive: projectData.isActive,
-    };
+    const projectToInsert = validation.data;
 
     const { data, error } = await supabase
       .from(tableName)
       .insert([projectToInsert]);
+
     console.log('projectitems:', projectToInsert);
+
     if (error) {
       console.error("Supabase insert error detailed:", JSON.stringify(error, null, 2));
       throw new Error(error.message || "Unknown Supabase insert error");
     }
 
     return data;
-  }
-}
+  },
+};
