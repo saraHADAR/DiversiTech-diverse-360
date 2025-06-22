@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../../../config/supabaseConfig'
-import { User } from '../../../types/user'
+import { User } from '../../users/usersTypes'
 
 const UsersList: React.FC = () => {
   const [users, setUsers] = useState<User[]>([])
@@ -8,15 +8,26 @@ const UsersList: React.FC = () => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
+      const { data, error } = await supabase.from('users').select('*')
 
       if (error) {
         console.error('שגיאה בעת שליפת המשתמשים:', error)
-      } else {
-        setUsers(data as User[])
+      } else if (data) {
+        // המרה ל־camelCase לפי המודל שלך
+        const mappedUsers: User[] = data.map((u: any) => ({
+          id: u.id,
+          firstName: u.first_name,
+          lastName: u.last_name,
+          email: u.email,
+          password: u.password,
+          phone: u.phone,
+          role: u.role,
+          group: u.group,
+          createdAt: new Date(u.created_at),
+        }))
+        setUsers(mappedUsers)
       }
+
       setLoading(false)
     }
 
@@ -38,20 +49,18 @@ const UsersList: React.FC = () => {
             <th>תפקיד</th>
             <th>קבוצה</th>
             <th>נוצר בתאריך</th>
-            <th>פעיל?</th>
           </tr>
         </thead>
         <tbody>
           {users.map(user => (
             <tr key={user.id}>
-              <td>{user.first_name}</td>
-              <td>{user.last_name}</td>
+              <td>{user.firstName}</td>
+              <td>{user.lastName}</td>
               <td>{user.email}</td>
               <td>{user.phone || '-'}</td>
               <td>{user.role === 'manager' ? 'מנהל' : 'סטודנט'}</td>
               <td>{user.group || '-'}</td>
-              <td>{new Date(user.created_at).toLocaleDateString()}</td>
-              <td>{user.is_active ? 'פעיל' : 'לא פעיל'}</td>
+              <td>{user.createdAt.toLocaleDateString()}</td>
             </tr>
           ))}
         </tbody>

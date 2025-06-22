@@ -1,23 +1,26 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Job } from "./jobsTypes";
+import { Job } from "../../types/jobsTypes";
+
 export interface JobState {
   jobs: Job[];
 }
+
 const initialState: JobState = {
   jobs: [],
 };
+
 const jobsSlice = createSlice({
-  name: "jobSlice",
+  name: "jobs",
   initialState,
   reducers: {
     insertJob: (state, action: PayloadAction<Job>) => {
-      state.jobs?.push(action.payload);
+      state.jobs.push(action.payload);
     },
     insertJobs: (state, action: PayloadAction<Job[]>) => {
       state.jobs = action.payload;
     },
     updateJob: (state, action: PayloadAction<Job>) => {
-      const jobIndex = state.jobs?.findIndex(
+      const jobIndex = state.jobs.findIndex(
         (j: Job) => j.id === action.payload.id
       );
       if (jobIndex !== -1) {

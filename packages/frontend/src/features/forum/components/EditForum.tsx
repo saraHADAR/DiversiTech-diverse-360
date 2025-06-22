@@ -1,118 +1,161 @@
+// EditForum.tsx – טופס עריכת פורום עם בחירת אימוג'י בשם הפורום כמו בגוגל צ׳אט
 import React, { useState } from "react";
+import { useForm, FormProvider } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Forum } from "../forumTypes";
 import { useUpdateForumMutation } from "../fourmApi";
+import ForumPermissionsSelector from "./ForumPermissionsSelector";
+import EmojiPicker from "emoji-picker-react";
+
+const forumEditSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  isPublic: z.boolean(),
+  allowedUserIds: z.array(z.string()),
+  academicCycleId: z.string().optional(),
+  accessType: z.enum(["public", "specificUsers", "academicCycle"]),
+});
+
+type ForumEditFormValues = z.infer<typeof forumEditSchema>;
 
 interface EditForumProps {
   forum: Forum;
   onCancel: () => void;
   onSave: () => void;
+  userAcademicCycleId: string; // מוסיפים פה
 }
-
-const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave }) => {
-  const [title, setTitle] = useState(forum.title);
-  const [description, setDescription] = useState(forum.description);
-  const [isPublic, setIsPublic] = useState(forum.Forum_Permissions.isPublic);
-  const [allowedUserIds, setAllowedUserIds] = useState<string[]>(forum.Forum_Permissions.allowedUserIds);
-  const [academicCycleId, setAcademicCycleId] = useState(forum.Forum_Permissions.academicCycleId);
-
+const EditForum: React.FC<EditForumProps> = ({ forum, onCancel, onSave, userAcademicCycleId }) => {
   const [updateForum, { isLoading, error }] = useUpdateForumMutation();
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [emoji, setEmoji] = useState<string>("");
 
-  const handleSave = async () => {
+  const accessType = forum.Forum_Permissions.isPublic
+    ? "public"
+    : forum.Forum_Permissions.academicCycleId
+      ? "academicCycle"
+      : "specificUsers";
+
+  const methods = useForm<ForumEditFormValues>({
+    resolver: zodResolver(forumEditSchema),
+    defaultValues: {
+      title: forum.title,
+      description: forum.description,
+      isPublic: forum.Forum_Permissions.isPublic,
+      allowedUserIds: forum.Forum_Permissions.allowedUserIds,
+      academicCycleId: forum.Forum_Permissions.academicCycleId,
+      accessType,
+    },
+  });
+
+  const onSubmit = async (data: ForumEditFormValues) => {
     try {
       await updateForum({
         id: forum.id,
-        title,
-        description,
+        title: emoji + " " + data.title,
+        description: data.description ?? "",
         created_by_user_id: forum.created_by_user_id,
         created_at: forum.created_at,
         updated_at: new Date().toISOString(),
         Forum_Permissions: {
-          isPublic,
-          allowedUserIds,
-          academicCycleId,
+          isPublic: data.isPublic,
+          allowedUserIds: data.allowedUserIds,
+          academicCycleId: data.accessType === "academicCycle" ? userAcademicCycleId : "",
         },
+
       }).unwrap();
 
-      onSave(); // מודיע להורה ששמרנו ומסיים עריכה
+      onSave();
     } catch (e) {
       console.error("Error updating forum:", e);
     }
   };
 
-  const handleAllowedUserIdsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    const ids = value.split(",").map(id => id.trim()).filter(id => id.length > 0);
-    setAllowedUserIds(ids);
-  };
-
   return (
-    <div style={{ border: "1px solid #ccc", padding: 10, marginTop: 10 }}>
-      <div>
-        <label>
-          שם פורום:
-          <input
-            type="text"
-            value={title}
-            onChange={e => setTitle(e.target.value)}
-          />
-        </label>
-      </div>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: "1rem", position: "relative" }}>
+        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
+          <span style={{ fontWeight: 500 }}>שם הפורום</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", position: "relative" }}>
+            <div style={{
+              width: "40px",
+              height: "40px",
+              borderRadius: "50%",
+              backgroundColor: "#f1f3f4",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "22px",
+              cursor: "pointer",
+              border: "1px solid #ccc"
+            }}
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            >
+              {emoji || "➕"}
+            </div>
 
-      <div>
-        <label>
-          תיאור:
+            <input
+              {...methods.register("title")}
+              placeholder="שם הפורום שלך..."
+              style={{
+                flex: 1,
+                padding: "0.75rem 1rem",
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                fontSize: "16px"
+              }}
+            />
+          </div>
+
+          {showEmojiPicker && (
+            <div style={{
+              position: "absolute",
+              top: "calc(100% + 10px)",
+              zIndex: 999,
+              direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
+            }}>
+              <EmojiPicker
+                onEmojiClick={(emojiData) => {
+                  setEmoji(emojiData.emoji);
+                  setShowEmojiPicker(false);
+                }}
+              />
+
+            </div>
+          )}
+        </label>
+
+
+        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+          <span style={{ fontWeight: 500 }}>תיאור</span>
           <textarea
-            value={description}
-            onChange={e => setDescription(e.target.value)}
+            {...methods.register("description")}
             rows={3}
+            placeholder="כמה מילים על מה הפורום עוסק..."
+            style={{
+              padding: "0.75rem 1rem",
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              fontSize: "16px",
+              resize: "vertical"
+            }}
           />
         </label>
-      </div>
 
-      <div>
-        <label>
-          פורום ציבורי:
-          <input
-            type="checkbox"
-            checked={isPublic}
-            onChange={e => setIsPublic(e.target.checked)}
-          />
-        </label>
-      </div>
+        <ForumPermissionsSelector />
 
-      <div>
-        <label>
-          מזהי משתמשים מורשים (מופרדים בפסיקים):
-          <input
-            type="text"
-            value={allowedUserIds.join(", ")}
-            onChange={handleAllowedUserIdsChange}
-          />
-        </label>
-      </div>
+        <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? "שומר..." : "שמור"}
+          </button>
+          <button type="button" onClick={onCancel}>
+            בטל
+          </button>
+        </div>
 
-      <div>
-        <label>
-          מחזור לימודים:
-          <input
-            type="text"
-            value={academicCycleId}
-            onChange={e => setAcademicCycleId(e.target.value)}
-          />
-        </label>
-      </div>
-
-      <div style={{ marginTop: 10 }}>
-        <button onClick={handleSave} disabled={isLoading}>
-          {isLoading ? "שומר..." : "שמור"}
-        </button>
-        <button onClick={onCancel} style={{ marginLeft: 10 }}>
-          בטל
-        </button>
-      </div>
-
-      {error && <p style={{ color: "red" }}>שגיאה בעדכון הפורום</p>}
-    </div>
+        {error && <p style={{ color: "red" }}>שגיאה בעדכון הפורום</p>}
+      </form>
+    </FormProvider>
   );
 };
 

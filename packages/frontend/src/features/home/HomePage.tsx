@@ -1,43 +1,52 @@
 import React from "react";
-import { Typography, Stack, Button } from "@mui/material";
+import { Stack, Box } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
-import { useSelector } from "react-redux";
-import { RootState } from "@/app/store";
+
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "../../app/store";
+
+
+
+
+// ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
+import "../../globalComponents/ui/global.css";
+import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
+import { useNavigate } from "react-router-dom";
+
+import { logout } from "../auth/authSlice";
+
+
+
 
 
 const HomePage: React.FC = () => {
-  const user = useSelector((state: RootState) => state.auth.user);
-
   return (
-    <Stack spacing={4} padding={4}>
-      {/* תיאור קצר על החברה */}
-      <Typography variant="h4" fontWeight="bold">
+    <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
+      <Box display="flex" justifyContent="center">
+        <img
+          src="/logo.png"
+          alt="לוגו Diverse360"
+          style={{ maxHeight: "120px", objectFit: "contain" }}
+        />
+      </Box>
+
+      <h1 style={{ color: "var(--color-primary)" }}>
         ברוכה הבאה לפלטפורמה של בוגרות סמינר!
-      </Typography>
-      <Typography variant="body1">
+      </h1>
+      <p style={{ fontSize: "1.1rem" }}>
         כאן תמצאי ידע, קהילה, כלים וטכנולוגיה שיעזרו לך להצליח בעולם הפיתוח.
-      </Typography>
+      </p>
 
-      {/* קרוסלת טיפים/חדשות */}
-      <HomeCarousel />
+      <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
+        <Box flex={1} minWidth={300}>
+          <HomeCarousel />
+        </Box>
 
-      {/* קרוסלת פרויקטים */}
-      <ProjectList />
-
-      {/* כפתורי פעולה לפי התחברות */}
-      {!user ? (
-        <Button variant="contained" color="primary" href="/login">
-          התחברות
-        </Button>
-      ) : (
-        <Stack direction="row" spacing={2}>
-          <Button variant="outlined" href="/courses">קורסים</Button>
-          <Button variant="outlined" href="/jobs">לוח משרות</Button>
-          <Button variant="outlined" href="/forums">פורומים</Button>
-          <Button variant="contained" color="secondary" href="/logout">התנתקות</Button>
-        </Stack>
-      )}
+        <Box flex={1} minWidth={300}>
+          <ProjectList />
+        </Box>
+      </Box>
     </Stack>
   );
 };
