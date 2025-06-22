@@ -1,3 +1,16 @@
+<<<<<<< HEAD
+export interface Course {
+  id: string;
+  title: string;
+  description?: string;
+  videoPath?: string;  // הנתיב ב-Supabase Storage, אופציונלי כי לא כל קורס חייב וידאו
+  videoUrl: string;    // ה-URL לצפייה, מחושב בשרת ומגיע ללקוח
+  uploadedAt: Date;
+  isActive: boolean;
+  subject: string;
+  lecturer: string;
+}
+=======
 export interface CourseVideo {
   id: string;               // מזהה ייחודי של הסרטון (UUID)
   courseId: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
@@ -20,6 +33,7 @@ export interface Course {
   lecturer: string;       // שם המרצה
 }
 
+>>>>>>> 6ceccbf4460639f9264a910f533c657d77836a8d
 export interface OPTIONS {
   status: "ALL" | "SEARCH";
 }
