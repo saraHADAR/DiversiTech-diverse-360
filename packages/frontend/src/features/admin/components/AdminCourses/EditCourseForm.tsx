@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Course } from "../../../courses/coursesTypes";
+import { Course } from "../../../../types/coursesTypes";
 import { useUpdateCourseMutation } from "../../../courses/coursesApi";
 import {
   courseFormSchema,
   CourseSchemaType,
-} from "../../../courses/courseSchema";
+} from "../../../../schemas/courseSchema";
 
 import {
   TextField,

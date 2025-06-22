@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useGetAllCoursesQuery } from "../../../courses/coursesApi";
 import DeleteCourseButton from "./DeleteCourseButton.tsx";
-import { Course } from "../../../courses/coursesTypes";
+import { Course } from "../../../../types/coursesTypes";
 import {
   Table,
   TableBody,

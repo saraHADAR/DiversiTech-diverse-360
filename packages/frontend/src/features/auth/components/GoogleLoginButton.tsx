@@ -1,70 +1,116 @@
 import { useState } from 'react';
 import { Button, Box, Typography } from '@mui/material';
-import { signInWithGoogle, signInWithGitHub } from './firebase'; // או מאיפה שמממשים את הלוגיקה
+import { auth, googleProvider, githubProvider } from './firebase';
+import { signInWithPopup } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../authSlice';
 
-type Props = {
-  onGoogleLogIn: () => void;
-  onGithubLogIn: () => void;
-  disabled?: boolean;
+const PROVIDERS = {
+  google: googleProvider,
+  github: githubProvider,
 };
 
-const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn, disabled = false }) => {
-  const [loading, setLoading] = useState(false);
+const PROVIDER_LABELS: Record<'google' | 'github', string> = {
+  google: 'Google',
+  github: 'GitHub',
+};
+
+const PROVIDER_COLORS: Record<'google' | 'github', string> = {
+  google: '#4285F4',
+  github: '#24292e',
+};
+
+const PROVIDER_HOVER_COLORS: Record<'google' | 'github', string> = {
+  google: '#357ABD',
+  github: '#1b1f23',
+};
+
+export default function GoogleLoginButton({ disabled = false }) {
+  const [loading, setLoading] = useState<'google' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const handleGoogleLogin = async () => {
+  const handleProviderLogin = async (providerKey: 'google' | 'github') => {
     setError(null);
-    if (loading || disabled) return;
-    setLoading(true);
+    setLoginError(null);
+    setLoading(providerKey);
     try {
-      await onGoogleLogIn();
-    } catch (e: any) {
-      setError(e.message);
+      const result = await signInWithPopup(auth, PROVIDERS[providerKey]);
+      const loggedInUser = result.user;
+      const idToken = await loggedInUser.getIdToken();
+      const endpoint = providerKey === 'google' ? '/api/auth/google' : '/api/auth/github';
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idToken,
+          user: {
+            uid: loggedInUser.uid,
+            email: loggedInUser.email,
+            displayName: loggedInUser.displayName,
+            photoURL: loggedInUser.photoURL,
+          },
+        }),
+      });
+      const data = await response.json();
+      if (data.success) {
+        if (data.isNewUser) {
+          navigate('/signup', {
+            state: {
+              googleUser: data.data.user, // for compatibility with signup page
+              fromGoogle: providerKey === 'google',
+              fromGithub: providerKey === 'github',
+            },
+          });
+        } else {
+          dispatch(setCredentials({
+            user: data.data.user,
+            token: data.data.token,
+          }));
+          localStorage.setItem('token', data.data.token);
+          navigate('/');
+        }
+      } else {
+        setLoginError(data.message || `שגיאה בהתחברות עם ${PROVIDER_LABELS[providerKey]}`);
+      }
+    } catch (err) {
+      setLoginError(`שגיאה בהתחברות עם ${PROVIDER_LABELS[providerKey]}`);
+      setError(String(err));
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGitHubLogin = async () => {
-    setError(null);
-    if (loading || disabled) return;
-    setLoading(true);
-    try {
-      await onGithubLogIn();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
   return (
     <Box sx={{ width: '100%', mt: 2 }}>
-      <Button 
-        onClick={handleGoogleLogin} 
-        disabled={loading || disabled} 
-        variant="contained" 
+      <Button
+        onClick={() => handleProviderLogin('google')}
+        disabled={!!loading || disabled}
+        variant="contained"
         fullWidth
-        sx={{ 
+        sx={{
           mb: 2,
-          backgroundColor: '#4285F4',
+          backgroundColor: PROVIDER_COLORS.google,
           '&:hover': {
-            backgroundColor: '#357ABD',
-          }
+            backgroundColor: PROVIDER_HOVER_COLORS.google,
+          },
         }}
       >
         התחבר עם Google
       </Button>
-      <Button 
-        onClick={handleGitHubLogin} 
-        disabled={loading || disabled} 
+      <Button
+        onClick={() => handleProviderLogin('github')}
+        disabled={!!loading || disabled}
         variant="contained"
         fullWidth
-        sx={{ 
-          backgroundColor: '#24292e',
+        sx={{
+          backgroundColor: PROVIDER_COLORS.github,
           '&:hover': {
-            backgroundColor: '#1b1f23',
-          }
+            backgroundColor: PROVIDER_HOVER_COLORS.github,
+          },
         }}
       >
         התחבר עם GitHub
@@ -74,8 +120,11 @@ const GoogleLoginButton: React.FC<Props> = ({ onGoogleLogIn, onGithubLogIn, disa
           {error}
         </Typography>
       )}
+      {loginError && (
+        <Typography color="error" sx={{ mt: 2, textAlign: 'center' }}>
+          {loginError}
+        </Typography>
+      )}
     </Box>
   );
-};
-
-export default GoogleLoginButton;
+}

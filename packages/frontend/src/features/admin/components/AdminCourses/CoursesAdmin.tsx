@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { Course } from "../../../courses/coursesTypes";
+import { Course } from "../../../../types/coursesTypes";
 import CreateCourseForm from "./CreateCourseForm";
 import EditCourseForm from "./EditCourseForm";
 import CoursesTable from "./CoursesTable";

@@ -2,7 +2,7 @@ import React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useCreateCourseMutation } from "../../../courses/coursesApi";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { courseFormSchema, CourseSchemaType } from "../../../courses/courseSchema";
+import { courseFormSchema, CourseSchemaType } from "../../../../schemas/courseSchema";
 import {
   TextField,
   Button,

@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Course, NewCourse } from "./coursesTypes";
+import { Course, NewCourse } from "../../types/coursesTypes";
 const courseApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllCourses: builder.query<Course[], void>({
