@@ -7,7 +7,7 @@ const apiSlice = createApi({
   }),
 
 
-  tagTypes: ["Job", "Course", "Forum", "User", 'AdminJob',"ForumMessage"],
+  tagTypes: ["Job", "Course", "Forum", "User", 'AdminJob',"ForumMessage","InfoCarousel","ProjectCarousel"],
 
 
 

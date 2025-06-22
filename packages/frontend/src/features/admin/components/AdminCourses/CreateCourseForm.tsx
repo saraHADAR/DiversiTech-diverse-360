@@ -1,76 +1,177 @@
-
 import React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, Controller } from "react-hook-form";
 import { useCreateCourseMutation } from "../../../courses/coursesApi";
-import { courseSchema, CourseSchemaType } from "../../../courses/courseSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { courseFormSchema, CourseSchemaType } from "../../../courses/courseSchema";
+import {
+  TextField,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Typography,
+  Box,
+  Alert,
+} from "@mui/material";
 
 const CreateCourseForm: React.FC = () => {
-  const [createCourse, { isLoading, error }] = useCreateCourseMutation();
-
   const {
-    register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm<CourseSchemaType>({
-    resolver: zodResolver(courseSchema),
+    resolver: zodResolver(courseFormSchema),
     defaultValues: {
-      title: "",
-      description: "",
-      uploadedAt: new Date().toISOString().substring(0, 10), // YYYY-MM-DD
-      videoUrl: "",
-      isActive: false,
-      subject: "",
-      lecturer: "",
+      isActive: true,
     },
   });
 
+  const [createCourse, { isLoading }] = useCreateCourseMutation();
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = React.useState(false);
+
   const onSubmit = async (data: CourseSchemaType) => {
+    setSubmitError(null);
+    setSubmitSuccess(false);
     try {
-      await createCourse({
-        ...data,
-        uploadedAt: new Date(data.uploadedAt),
-      }).unwrap();
-      reset(); 
-    } catch {
-      // טיפול בשגיאות אם צריך
+      const formData = new FormData();
+      formData.append("title", data.title);
+      formData.append("description", data.description || "");
+      formData.append("uploadedAt", data.uploadedAt);
+      formData.append("subject", data.subject);
+      formData.append("lecturer", data.lecturer);
+      formData.append("isActive", String(data.isActive));
+      if (data.videoFile && data.videoFile.length > 0) {
+        formData.append("video", data.videoFile[0]);
+      }
+
+      await createCourse(formData).unwrap();
+      reset();
+      setSubmitSuccess(true);
+    } catch (err) {
+      console.error("שגיאה ביצירת קורס:", err);
+      setSubmitError("שגיאה ביצירת קורס. אנא נסה שוב.");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} style={{ maxWidth: 400 }}>
-      <h3>הוספת קורס חדש</h3>
+    <Box
+      component="form"
+      onSubmit={handleSubmit(onSubmit)}
+      sx={{ maxWidth: 500, mx: "auto", display: "flex", flexDirection: "column", gap: 2 }}
+      noValidate
+    >
+      <Typography variant="h5" textAlign="center" mb={2}>
+        צור קורס חדש
+      </Typography>
 
-      <input {...register("title")} placeholder="שם" />
-      {errors.title && <p>{errors.title.message}</p>}
+      <Controller
+        name="title"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="שם הקורס"
+            error={!!errors.title}
+            helperText={errors.title?.message}
+            fullWidth
+          />
+        )}
+      />
 
-      <input {...register("description")} placeholder="תיאור" />
-      {errors.description && <p>{errors.description.message}</p>}
+      <Controller
+        name="description"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="תיאור הקורס"
+            multiline
+            rows={3}
+            fullWidth
+          />
+        )}
+      />
 
-      <input {...register("uploadedAt")} type="date" />
-      {errors.uploadedAt && <p>{errors.uploadedAt.message}</p>}
+      <Controller
+        name="uploadedAt"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="תאריך"
+            type="date"
+            error={!!errors.uploadedAt}
+            helperText={errors.uploadedAt?.message}
+            InputLabelProps={{ shrink: true }}
+            fullWidth
+          />
+        )}
+      />
 
-      <input {...register("videoUrl")} placeholder="וידאו" />
-      {errors.videoUrl && <p>{errors.videoUrl.message}</p>}
+      <Controller
+        name="subject"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="נושא הקורס"
+            error={!!errors.subject}
+            helperText={errors.subject?.message}
+            fullWidth
+          />
+        )}
+      />
 
-      <input {...register("subject")} placeholder="נושא" />
-      {errors.subject && <p>{errors.subject.message}</p>}
+      <Controller
+        name="lecturer"
+        control={control}
+        render={({ field }) => (
+          <TextField
+            {...field}
+            label="שם המרצה"
+            error={!!errors.lecturer}
+            helperText={errors.lecturer?.message}
+            fullWidth
+          />
+        )}
+      />
 
-      <input {...register("lecturer")} placeholder="מרצה" />
-      {errors.lecturer && <p>{errors.lecturer.message}</p>}
+      <Controller
+        name="isActive"
+        control={control}
+        render={({ field }) => (
+          <FormControlLabel
+            control={<Checkbox {...field} checked={field.value} />}
+            label="פעיל"
+          />
+        )}
+      />
 
-      <label>
-        פעיל:
-        <input {...register("isActive")} type="checkbox" />
-      </label>
+      <Controller
+        name="videoFile"
+        control={control}
+        render={({ field }) => (
+          <input
+            type="file"
+            accept="video/*"
+            onChange={(e) => field.onChange(e.target.files)}
+          />
+        )}
+      />
+      {errors.videoFile && (
+        <Typography variant="body2" color="error">
+          {(errors.videoFile as any)?.message}
+        </Typography>
+      )}
 
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? "שומר..." : "הוסף קורס"}
-      </button>
+      {submitError && <Alert severity="error">{submitError}</Alert>}
+      {submitSuccess && <Alert severity="success">קורס נוצר בהצלחה!</Alert>}
 
-      {error && <p style={{ color: "red" }}>שגיאה ביצירת הקורס</p>}
-    </form>
+      <Button variant="contained" type="submit" disabled={isLoading}>
+        {isLoading ? "שולח..." : "צור קורס"}
+      </Button>
+    </Box>
   );
 };
 
