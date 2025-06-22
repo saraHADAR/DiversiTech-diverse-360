@@ -5,13 +5,15 @@ const HostagesTickerEmbed: React.FC = () => {
   const tickerContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (tickerContainerRef.current) {
+    const container = tickerContainerRef.current;
+
+    if (container) {
       const tickerDiv = document.createElement("div");
       tickerDiv.setAttribute("lang", "he");
       tickerDiv.id = "bthn";
 
-      tickerContainerRef.current.innerHTML = "";
-      tickerContainerRef.current.appendChild(tickerDiv);
+      container.innerHTML = "";
+      container.appendChild(tickerDiv);
 
       if (!document.getElementById("hostages-ticker-script")) {
         const script = document.createElement("script");
