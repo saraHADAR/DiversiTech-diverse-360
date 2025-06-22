@@ -1,8 +1,11 @@
-// 📁 /frontend/src/App.tsx (משולב עם הצגת פרטי משרה וטופס העלאה)
 import { useParams } from "react-router-dom";
 import { useGetJobByIdQuery } from "../jobsApi";
 import { useState } from "react";
 import { useUploadResumeMutation, useGetResumesByJobQuery } from "../resumeApi";
+import Layout from "../../../globalComponents/ui/Layout";
+import Input from "../../../globalComponents/ui/Input";
+import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
+import Card from "../../../globalComponents/ui/Card";
 
 const JobDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -43,17 +46,33 @@ const JobDetails = () => {
   if (!job) return <div>לא נמצאה משרה</div>;
 
   return (
-    <div className="p-8 space-y-4">
-      <h2 className="text-xl font-bold">{job.title}</h2>
-      <p>{job.description}</p>
-      <p>{job.requirements}</p>
+    <Layout title="פרטי משרה">
+      <Card title={job.title} description={job.description}>
+        <p>{job.requirements}</p>
+        <div style={{ marginTop: '1rem' }}>
+          <Input
+            label="העלה קובץ קורות חיים"
+            value={file?.name || ""}
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            placeholder="בחר קובץ"
+          />
+          <input
+            type="file"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            style={{ display: 'none' }}
+            id="resumeFile"
+          />
+        </div>
 
-      <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-      {applicationError && <div style={{ color: 'red' }}>{applicationError}</div>}
-      <button onClick={handleApply} disabled={isSubmitting} className="bg-blue-500 text-white px-4 py-2 rounded">
-        {isSubmitting ? "מגיש..." : "הגש מועמדות"}
-      </button>
-    </div>
+        {applicationError && <div style={{ color: 'red' }}>{applicationError}</div>}
+
+        <div style={{ marginTop: '1rem' }}>
+          <PrimaryButton onClick={handleApply}>
+            {isSubmitting ? "מגיש..." : "הגש מועמדות"}
+          </PrimaryButton>
+        </div>
+      </Card>
+    </Layout>
   );
 };
 
