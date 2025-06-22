@@ -1,9 +1,11 @@
 import React from 'react'
-import { Course } from '../coursesTypes';
+import { Course } from '../../../types/coursesTypes';
+import { Button } from '@mui/material';
+import { Link } from 'react-router-dom';
 interface CourseCardProps {
-    course: Course; 
+  course: Course;
 }
-const CourseCard = ({course}: CourseCardProps) => {
+const CourseCard = ({ course }: CourseCardProps) => {
   const styles = {
     card: {
       border: "1px solid #ccc",
@@ -62,17 +64,25 @@ const CourseCard = ({course}: CourseCardProps) => {
 
   return (
     <div>
-        <div style={styles.card}>
-      <div style={styles.header}>
-        <h3 style={styles.title}>{course.title}</h3>
-        <div style={styles.menuWrapper}>
+      <div style={styles.card}>
+        <div style={styles.header}>
+          <h3 style={styles.title}>{course.title}</h3>
+          <div style={styles.menuWrapper}>
+          </div>
         </div>
+        <p style={styles.description}>{course.description}</p>
+        <p>נוצר ב: {new Date(course.uploadedAt).toLocaleString()}</p>
+        <p>המרצה:  {course.lecturer}</p>
+        <p>הנושא:  {course.subject}</p>
+        <button >
+          <Link
+            to={`/courses/${course.title}`}
+            state={{ course }}
+          >
+            לצפייה בקורס
+          </Link>
+        </button>
       </div>
-      <p style={styles.description}>{course.description}</p>
-      <p>נוצר ב: {new Date(course.uploadedAt).toLocaleString()}</p>
-      <p>המרצה:  {course.lecturer}</p>
-         <p>הנושא:  {course.subject}</p>
-    </div>
     </div>
   )
 }

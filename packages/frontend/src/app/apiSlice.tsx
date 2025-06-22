@@ -6,7 +6,9 @@ const apiSlice = createApi({
     baseUrl: "http://localhost:3001/",
   }),
 
-  tagTypes: ["Job", "Course", "Forum", "User", 'AdminJob',"ForumMessage"],
+
+  tagTypes: ["Job", "Course", "Forum", "User", 'AdminJob',"ForumMessage","InfoCarousel","ProjectCarousel"],
+
 
 
 

@@ -17,7 +17,9 @@
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "axios": "^1.4.0",
+    "emoji-picker-react": "^4.12.2",
     "firebase": "^11.9.1",
+    "jwt-decode": "^4.0.0",
     "lucide-react": "^0.516.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -53,6 +55,7 @@
   },
   "proxy": "http://localhost:3001",
   "devDependencies": {
-    "@types/firebase": "^2.4.32"
+    "@types/firebase": "^2.4.32",
+    "@types/jwt-decode": "^2.2.1"
   }
 }

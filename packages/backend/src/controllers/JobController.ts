@@ -3,8 +3,15 @@ import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel';
 import { jobService } from "../services/JobService";
-import { string } from 'zod';
+import { z } from "zod";
 
+
+export const jobSchema = z.object({
+  title: z.string().min(2),
+  description: z.string().min(10),
+  location: z.string().min(2),
+  requirements: z.string().min(5),
+});
 
 export class JobController {
 
@@ -29,7 +36,10 @@ export class JobController {
             res.status(400).json({ message: 'Invalid job id' });
             return;
         }
-
+ if ('isActive' in updatedData) {
+    updatedData.is_active = updatedData.isActive;
+    delete updatedData.isActive;
+  }
         const updatedJob: Job[] = await jobService.updateJob(id, updatedData);
         res.status(200).json(updatedJob);
     } catch (error: any) {
@@ -38,27 +48,37 @@ export class JobController {
     }
    }; 
 //  יצירת משרה חדשה
-    async createJob (req: Request, res: Response): Promise<void> {
-    const { title, description, location, requirements } = req.body;
-    const id = uuidv4();
-    const newJob = {
-      id,
-      title,
-      description,
-      location,
-      requirements,
-      created_at: new Date(),
-      is_active: true,
-    };
-  
-    const { data, error } = await supabase.from('jobs').insert([newJob]);
-  
-    if (error) {
-      console.error('שגיאה ביצירת משרה:', error);
-       res.status(500).json({ error: 'Error creating job', details: error.message });
-    }
-        res.status(201).json(data?.[0]);
-     };
+async createJob (req: Request, res: Response): Promise<void> {
+  const parsed = jobSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.errors });
+    return;
+  }
+
+  const { title, description, location, requirements } = parsed.data;
+
+  const id = uuidv4();
+  const newJob = {
+    id,
+    title,
+    description,
+    location,
+    requirements,
+    created_at: new Date(),
+    is_active: true,
+  };
+
+  const { data, error } = await supabase.from('jobs').insert([newJob]);
+
+  if (error) {
+    console.error('שגיאה ביצירת משרה:', error);
+    res.status(500).json({ error: 'Error creating job', details: error.message });
+    return;
+  }
+
+  res.status(201).json(data?.[0]);
+}
 // מחיקת משרה לפי ID
  async deleteJob(req: Request, res: Response) {
     try {

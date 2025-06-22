@@ -1,9 +1,9 @@
-
 import React, { useState, useEffect } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
-import JobCard from "./components/jobCard";
+import JobCard from "./components/JobCards/JobCard";
 import JobFilters from "./components/JobFilters";
-import { Job } from "./jobsTypes";
+import { Job } from "../../types/jobsTypes";
+
 
 const JobPage: React.FC = () => {
   const { data: allJobs = [] } = useGetAllJobsQuery();
@@ -13,17 +13,36 @@ const JobPage: React.FC = () => {
     setFilteredJobs(allJobs);
   }, [allJobs]);
 
+  const handleDetailsClick = (job: Job) => {
+    console.log("לחיצה על פרטים:", job);
+    // כאן את יכולה לפתוח מודאל או לעבור לעמוד משרה
+  };
+
+  const handleUploadCV = (job: Job, file: File) => {
+    console.log("העלאת קו״ח:", file, "למשרה:", job.title);
+    // שלחי את הקובץ לשרת
+  };
+
   return (
     <div style={{ padding: "1rem" }}>
       <h2 style={{ direction: "rtl" }}>משרות</h2>
 
-      <JobFilters jobs={allJobs} onSearchResults={setFilteredJobs} />
+       <JobFilters jobs={allJobs} onSearchResults={setFilteredJobs} /> 
 
       {filteredJobs.map((job) => (
-        <JobCard key={job.id} job={job} />
+        <JobCard
+          key={job.id}
+          job={job}
+          onDetailsClick={handleDetailsClick}
+          onUploadCV={handleUploadCV}
+          />
       ))}
     </div>
   );
 };
 
 export default JobPage;
+
+
+
+

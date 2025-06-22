@@ -7,8 +7,8 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
-import infoCarouselRoute from './routes/InfoCarouselRoute' 
-
+import informationCarouselRoute from './routes/InfoCarouselRoute'
+import projectCarouselRoute from './routes/ProjectCarouselRoute'
 
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
@@ -28,7 +28,8 @@ app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
-app.use('/api/info-carousel', infoCarouselRoute);
+app.use('/api/info-carousel',informationCarouselRoute)
+app.use('/api/project-carousel',projectCarouselRoute)
 
 
 console.log('✅ Routes mounted successfully');
