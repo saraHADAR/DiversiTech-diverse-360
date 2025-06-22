@@ -4,7 +4,8 @@ export interface Job {
     description: string;
     location: string;
     requirements: string;
-    created_at: Date;
-    is_active: boolean;
+    createdAt: Date;
+    isActive: boolean;
+    workMode: string;
   }
   
