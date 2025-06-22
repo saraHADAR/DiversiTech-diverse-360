@@ -22,7 +22,7 @@ import { useGetVideosByCourseIdQuery } from "../../videosApiSlice";
 
 type Props = {
   onEdit: (course: Course) => void;
-  onAddVideo: (courseId: string, courseName: string) => void;
+  onAddVideo: (course_id: string, courseName: string) => void;
 };
 
 const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
@@ -82,7 +82,7 @@ const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
 const CourseRow: React.FC<{
   course: Course;
   onEdit: (course: Course) => void;
-  onAddVideo: (courseId: string, courseName: string) => void;
+  onAddVideo: (course_id: string, courseName: string) => void;
 }> = ({ course, onEdit, onAddVideo }) => {
   const { data: videos, isLoading } = useGetVideosByCourseIdQuery(course.id);
 

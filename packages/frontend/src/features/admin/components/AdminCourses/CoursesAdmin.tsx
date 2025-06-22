@@ -12,14 +12,14 @@ import CloseIcon from "@mui/icons-material/Close";
 const CoursesAdmin: React.FC = () => {
   const [editCourse, setEditCourse] = useState<Course | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [addVideoData, setAddVideoData] = useState<{ courseId: string; courseName: string } | null>(null);
+  const [addVideoData, setAddVideoData] = useState<{ course_id: string; courseName: string } | null>(null);
 
   const handleEditCourse = useCallback((course: Course) => {
     setEditCourse(course);
   }, []);
 
-  const handleAddVideo = useCallback((courseId: string, courseName: string) => {
-    setAddVideoData({ courseId, courseName });
+  const handleAddVideo = useCallback((course_id: string, courseName: string) => {
+    setAddVideoData({ course_id, courseName });
   }, []);
 
   const handleCreateClose = () => setCreateOpen(false);
@@ -97,7 +97,7 @@ const CoursesAdmin: React.FC = () => {
         <DialogContent dividers>
           {addVideoData && (
             <AddVideoToCourseForm
-              courseId={addVideoData.courseId}
+              course_id={addVideoData.course_id}
               courseName={addVideoData.courseName}
               onSuccess={handleAddVideoClose}
               onCancel={handleAddVideoClose}

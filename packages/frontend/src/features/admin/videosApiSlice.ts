@@ -3,14 +3,14 @@ import { CourseVideo } from "../../types/coursesTypes"; // הגדר טיפוס �
 const videosApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getVideosByCourseId: builder.query<CourseVideo[], string>({
-      query: (courseId) => `/api/videos/by-course/${courseId}`,
-      providesTags: (result, error, courseId) =>
+      query: (course_id) => `/api/videos/by-course/${course_id}`,
+      providesTags: (result, error, course_id) =>
         result
           ? [
               ...result.map(({ id }) => ({ type: "CourseVideo" as const, id })),
-              { type: "CourseVideo", id: `COURSE_${courseId}` },
+              { type: "CourseVideo", id: `COURSE_${course_id}` },
             ]
-          : [{ type: "CourseVideo", id: `COURSE_${courseId}` }],
+          : [{ type: "CourseVideo", id: `COURSE_${course_id}` }],
     }),
 
     getVideoById: builder.query<CourseVideo, string>({
@@ -24,7 +24,7 @@ const videosApiSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: formData,
       }),
-      invalidatesTags: [{ type: "CourseVideo", id: "LIST" }],
+      invalidatesTags: ["CourseVideo"],
     }),
 
     updateVideo: builder.mutation<CourseVideo, { id: string; formData: FormData }>({

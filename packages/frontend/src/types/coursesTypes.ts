@@ -1,6 +1,6 @@
 export interface CourseVideo {
   id: string;               // מזהה ייחודי של הסרטון (UUID)
-  courseId: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
+  course_id: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
   title: string;            // כותרת הסרטון
   description: string;      // תיאור הסרטון
   videoUrl: string;         // כתובת URL של הסרטון

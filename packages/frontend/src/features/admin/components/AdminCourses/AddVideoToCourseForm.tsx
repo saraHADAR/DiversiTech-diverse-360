@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 
 type Props = {
-  courseId: string;
+  course_id: string;
   courseName: string;
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -24,7 +24,7 @@ interface VideoFormData {
   videoFile: FileList;
 }
 
-const AddVideoToCourseForm: React.FC<Props> = ({ courseId, courseName, onSuccess, onCancel }) => {
+const AddVideoToCourseForm: React.FC<Props> = ({ course_id, courseName, onSuccess, onCancel }) => {
   const {
     control,
     handleSubmit,
@@ -47,11 +47,10 @@ const AddVideoToCourseForm: React.FC<Props> = ({ courseId, courseName, onSuccess
 
     try {
       const formData = new FormData();
-      formData.append("courseId", courseId);
+      formData.append("course_id", course_id);
       formData.append("title", data.title);
       formData.append("description", data.description || "");
       formData.append("video", data.videoFile[0]);
-
       await createVideo(formData).unwrap();
       reset();
       setSubmitSuccess(true);

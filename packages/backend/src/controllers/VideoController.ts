@@ -6,14 +6,13 @@ export class VideoController {
   
   // Get all videos by course ID
   async getVideosByCourseId(req: Request, res: Response): Promise<void> {
-    const { courseId } = req.params;
+    const { course_id } = req.params;
     try {
-      if (!courseId) {
+      if (!course_id) {
         res.status(400).json({ message: 'Missing courseId param' });
         return;
       }
-
-      const videos: CourseVideo[] = await videoService.getVideosByCourseId(courseId);
+      const videos: CourseVideo[] = await videoService.getVideosByCourseId(course_id);
       res.status(200).json(videos);
     } catch (error: any) {
       console.error('Error fetching videos:', error);
@@ -24,7 +23,9 @@ export class VideoController {
   // Create new video
   async createVideo(req: Request, res: Response): Promise<void> {
     try {
+    
       const videoData: CourseVideo = req.body;
+      console.log('Creating video with data:', videoData.course_id);  
       const result = await videoService.createVideo(videoData);
       res.status(201).json({ message: 'Video created successfully', data: result });
     } catch (error: any) {

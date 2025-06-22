@@ -76,14 +76,14 @@ export class CourseController {
   }
 
   async getVideosByCourseId(req: Request, res: Response): Promise<void> {
-    const { courseId } = req.params;
+    const { course_id } = req.params;
     try {
-      if (!courseId) {
+      if (!course_id) {
         res.status(400).json({ message: 'Missing courseId param' });
         return;
       }
 
-      const videos: CourseVideo[] = await videoService.getVideosByCourseId(courseId);
+      const videos: CourseVideo[] = await videoService.getVideosByCourseId(course_id);
       res.status(200).json(videos);
     } catch (error: any) {
       console.error('Error fetching videos:', error);

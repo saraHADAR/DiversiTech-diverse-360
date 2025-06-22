@@ -3,9 +3,9 @@ import { CourseVideo } from "../models/CourseModel";
 import { supabase } from '../config/supabaseConfig';
 const TABLE_NAME = 'course_videos';
 export const videoService = {
-  async getVideosByCourseId(courseId: string): Promise<CourseVideo[]> {
+  async getVideosByCourseId(course_id: string): Promise<CourseVideo[]> {
     const { data, error } = await supabase.from(TABLE_NAME)
-      .select('*').eq('courseId', courseId);
+      .select('*').eq('course_id', course_id);
     if (error) throw error;
     return data as CourseVideo[];
   },
@@ -16,8 +16,8 @@ export const videoService = {
     if (error) throw error;
     return data as CourseVideo[];
   },
-  async deleteVideosByCourseId(courseId: string): Promise<boolean> {
-  const { error } = await supabase.from(TABLE_NAME).delete().eq('courseId', courseId);
+  async deleteVideosByCourseId(course_id: string): Promise<boolean> {
+  const { error } = await supabase.from(TABLE_NAME).delete().eq('course_id', course_id);
   if (error) throw error;
   return true;
 },
