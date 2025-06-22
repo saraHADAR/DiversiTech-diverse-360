@@ -1,18 +1,21 @@
 export interface CourseVideo {
-  title: string;          // כותרת הווידאו
-  description: string;    // תיאור הווידאו
-  videoUrl: string;       // ה-URL לצפייה
-  videoPath?: string;     // הנתיב המדויק בתוך ה-Bucket
-  duration: number;       // משך הווידאו בשניות
-  isRequired: boolean;    // האם חובה לצפייה
+  id: string;               // מזהה ייחודי של הסרטון (UUID)
+  courseId: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
+  title: string;            // כותרת הסרטון
+  description: string;      // תיאור הסרטון
+  videoUrl: string;         // כתובת URL של הסרטון
+  videoPath?: string;       // נתיב בקובץ (ב-Bucket) - אופציונלי
+  duration: number;         // משך הסרטון בשניות
+  orderInCourse: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
 }
 
+
 export interface Course {
-  id: string;
-  title: string;               // שם הקורס
-  description: string;         // תיאור הקורס
-  uploadedAt: Date;            // תאריך העלאה
-  isActive: boolean;           // האם הקורס פעיל
-  subject: string;             // נושא הקורס (כגון Frontend)
-  lecturer: string;            // המרצה
+  id: string;             // מזהה ייחודי של הקורס (UUID)
+  title: string;          // שם הקורס
+  description: string;    // תיאור הקורס
+  uploadedAt: Date;       // תאריך העלאה
+  isActive: boolean;      // האם הקורס פעיל
+  subject: string;        // נושא הקורס (למשל: Frontend)
+  lecturer: string;       // שם המרצה
 }
