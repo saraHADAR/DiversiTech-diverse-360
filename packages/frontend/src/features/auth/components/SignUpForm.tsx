@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SignUpFormValues } from '../authTypes';
+import { useEffect } from 'react';
 
 import {
   Button, FormControl, InputLabel, OutlinedInput, FormHelperText,
@@ -28,17 +29,28 @@ interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
 
   isLoading?: boolean;
+  googleUser?: any;
 }
 
-export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
+export default function SignUp({ onSubmit, isLoading = false, googleUser }: SignUpProps) {
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm<SignUpFormValues>({
 
     resolver: zodResolver(signUpSchema),
   });
+
+  // Pre-fill form with Google user data if available
+  useEffect(() => {
+    if (googleUser) {
+      setValue('firstName', googleUser.first_name || '');
+      setValue('lastName', googleUser.last_name || '');
+      setValue('email', googleUser.email || '');
+    }
+  }, [googleUser, setValue]);
 
   return (
 
@@ -54,9 +66,14 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
       margin: '0 auto'
     }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        הצטרפות
+        {googleUser ? 'השלם את ההרשמה' : 'הצטרפות'}
       </Typography>
 
+      {googleUser && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          התחברת עם Google. אנא השלם את הפרטים החסרים:
+        </Typography>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ width: '100%' }}>
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.firstName}>
@@ -90,7 +107,7 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
             type="email"
             {...register('email')}
             label="אימייל"
-            disabled={isLoading}
+            disabled={isLoading || !!googleUser}
           />
           {errors.email && <FormHelperText>{errors.email.message}</FormHelperText>}
         </FormControl>
@@ -170,7 +187,7 @@ export default function SignUp({ onSubmit, isLoading = false }: SignUpProps) {
               }}
             />
           ) : (
-            'הירשם'
+            googleUser ? 'השלם הרשמה' : 'הירשם'
           )}
         </Button>
       </form>

@@ -10,6 +10,8 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
+import resumeRoutes from '../src/routes/ResumeRoute';
+
 
 import app from './app';
 import { databaseService } from './services/databaseService';
@@ -25,11 +27,12 @@ app.use(express.json());
 
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', coursesRouter);
-app.use('/courses', coursesRouter); // אם את משתמשת בזה – אחרת אפשר למחוק
+app.use('/courses', coursesRouter); 
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
+app.use('/resumes', resumeRoutes);
 
 app.get('/', (req, res) => {
   res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');

@@ -28,7 +28,8 @@
     "@types/send": "^0.17.5",
     "@types/serve-static": "^1.15.8",
     "@types/uuid": "^10.0.0",
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "jsonwebtoken": "^9.0.2"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -39,13 +40,14 @@
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.50.0",
     "emoji-picker-react": "^4.12.2",
-    "jsonwebtoken": "^9.0.2",
+    "firebase-admin": "^13.4.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.516.0",
     "multer": "^2.0.1",
     "react-hook-form": "^7.58.1",
     "react-redux": "^9.2.0",
     "react-scripts": "^5.0.1",
+    "react-select": "^5.10.1",
     "react-select": "^5.10.1",
     "uuid": "^11.1.0",
     "zod": "^3.25.67"

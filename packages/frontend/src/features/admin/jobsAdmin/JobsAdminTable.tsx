@@ -1,12 +1,17 @@
+
+
 import React, { useState } from 'react';
 import {
   Table, TableHead, TableRow, TableCell, TableBody, IconButton, Menu, MenuItem,
   Paper, TableContainer
 } from '@mui/material';
+
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+
 import { useGetJobsQuery, useDeleteJobMutation } from './adminJobsApi';
 import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
+
 const JobsAdminTable: React.FC = () => {
   const {
     data: jobs = [],
@@ -17,9 +22,11 @@ const JobsAdminTable: React.FC = () => {
     refetchOnReconnect: true,
     pollingInterval: 3000 // ← מושך כל 3 שניות מהשרת
   });  const [deleteJob] = useDeleteJobMutation();
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
+
   const open = Boolean(anchorEl);
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, jobId: string) => {
     setAnchorEl(event.currentTarget);
@@ -72,6 +79,7 @@ const JobsAdminTable: React.FC = () => {
           ))}
         </TableBody>
       </Table>
+
         <Menu
           anchorEl={anchorEl}
           open={open}
@@ -88,19 +96,20 @@ const JobsAdminTable: React.FC = () => {
               handleMenuClose();
             }}
           >
-            :pencil2: עריכה
+            ✏️ עריכה
           </MenuItem>
-          <MenuItem onClick={handleDelete}>:wastebasket: מחיקה</MenuItem>
+          <MenuItem onClick={handleDelete}>🗑 מחיקה</MenuItem>
           <MenuItem
             onClick={() => {
               console.log('צפייה במועמדות', selectedJobId);
               handleMenuClose();
             }}
           >
-            :eye: צפייה במועמדות
+            👁 צפייה במועמדות
           </MenuItem>
         </Menu>
       </TableContainer>
+
       {editingJob && (
         <EditJobModal
           open={true}
