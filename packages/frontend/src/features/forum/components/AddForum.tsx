@@ -13,8 +13,10 @@ const token = localStorage.getItem("token");
 
 // סכימה
 const forumSchema = z.object({
-  title: z.string().min(1, "יש להזין שם פורום"),
-  description: z.string().optional(),
+  title: z.string()
+    .min(1, "יש להזין שם פורום")
+    .max(128, "הכותרת ארוכה מדי"),
+  description: z.string().max(200, "התיאור ארוך מדי").optional(),
   isPublic: z.boolean(),
   allowedUserIds: z.array(z.string()),
   academicCycleId: z.string().optional(),
