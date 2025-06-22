@@ -15,5 +15,4 @@ export interface Course {
   isActive: boolean;           // האם הקורס פעיל
   subject: string;             // נושא הקורס (כגון Frontend)
   lecturer: string;            // המרצה
-  videos: CourseVideo[];       // רשימת סרטונים לקורס
 }
