@@ -1,5 +1,6 @@
 
 import React from 'react'
+import CreateJobModal from './jobsAdmin/CreateJobModal'
 import CoursesAdmin from './components/AdminCourses/CoursesAdmin'
 
 import { NavLink, Outlet } from 'react-router-dom';

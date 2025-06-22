@@ -1,9 +1,9 @@
-
 export interface Course {
   id: string;
   title: string;
-  description?: string;  
-  videoUrl: string;
+  description?: string;
+  videoPath?: string;  // הנתיב ב-Supabase Storage, אופציונלי כי לא כל קורס חייב וידאו
+  videoUrl: string;    // ה-URL לצפייה, מחושב בשרת ומגיע ללקוח
   uploadedAt: Date;
   isActive: boolean;
   subject: string;

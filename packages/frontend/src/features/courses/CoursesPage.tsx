@@ -1,7 +1,7 @@
 import { useState } from "react";
 import CourseCard from "./components/CourseCard";
 import { useGetAllCoursesQuery } from "./coursesApi";
-import { Course, OPTIONS } from "./coursesTypes";
+import { Course, OPTIONS } from "../../types/coursesTypes";
 import {
   Button,
   CircularProgress,

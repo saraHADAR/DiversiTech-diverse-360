@@ -12,7 +12,7 @@ const router: Router = express.Router();
 router.get('/', getAllProjectCarousel);
 router.post('/', addProjectCarousel);
 router.delete('/:id', deleteProjectCarousel);
-router.get('/title/:title', getProjectCarouselByProjectName);
+router.get('/projectName/:projectName', getProjectCarouselByProjectName);
 router.put('/:id/permissions', updateProjectCarouselPermissions);
 
 export default router;

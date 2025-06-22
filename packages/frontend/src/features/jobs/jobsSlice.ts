@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Job } from "../../types/jobsTypes";
-
 export interface JobState {
   jobs: Job[];
 }

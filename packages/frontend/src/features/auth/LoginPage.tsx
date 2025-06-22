@@ -6,7 +6,6 @@ import {
   auth,
   googleProvider,
   githubProvider,
-  // facebookProvider אם תשתמשי בו בהמשך
 } from "./components/firebase";
 import { signInWithPopup } from "firebase/auth";
 import { useLoginMutation, useRegisterMutation } from './authApi';
@@ -17,6 +16,7 @@ import { Button, Typography, Box } from '@mui/material';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login] = useLoginMutation();
@@ -25,13 +25,15 @@ export default function LogInPage() {
 
   const handleLogIn = async (data: LogInValues) => {
     setLoading(true);
+    setLoginError(null);
     try {
       const response = await login(data).unwrap();
       dispatch(setCredentials(response.data));
-      alert('התחברת בהצלחה!');
       navigate('/');
     } catch (error: any) {
-      alert(`שגיאה בהתחברות: ${error?.data?.message || 'שגיאה כללית'}`);
+      console.error('Login failed:', error);
+      const message = error?.data?.message || 'שגיאה בהתחברות. בדוק את הפרטים ונסה שוב.';
+      setLoginError(message);
     } finally {
       setLoading(false);
     }
@@ -41,13 +43,11 @@ export default function LogInPage() {
     setLoading(true);
     try {
       const response = await register(data).unwrap();
-      alert('נרשמת בהצלחה!');
-      // התחברות אוטומטית אחרי הרשמה
       const loginResponse = await login({ userName: data.email, password: data.password }).unwrap();
       dispatch(setCredentials(loginResponse.data));
       navigate('/');
     } catch (error: any) {
-      alert(`שגיאה בהרשמה: ${error?.data?.message || 'שגיאה כללית'}`);
+      console.error('Registration failed:', error);
     } finally {
       setLoading(false);
     }
@@ -55,15 +55,52 @@ export default function LogInPage() {
 
   const handleGoogleLogIn = async () => {
     setLoading(true);
+    setLoginError(null);
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const loggedInUser = result.user;
-      console.log('התחברות עם Google הצליחה:', loggedInUser);
-      alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      navigate('/');
+      const idToken = await loggedInUser.getIdToken();
+
+      const response = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          idToken,
+          user: {
+            uid: loggedInUser.uid,
+            email: loggedInUser.email,
+            displayName: loggedInUser.displayName,
+            photoURL: loggedInUser.photoURL
+          }
+        }),
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        if (data.isNewUser) {
+          console.log('🆕 New user needs registration');
+
+          navigate('/signup', { 
+            state: { 
+              googleUser: data.data.user,
+              fromGoogle: true 
+            } 
+          });
+        } else {
+          console.log('👤 Existing user logging in');
+          dispatch(setCredentials({
+            user: data.data.user,
+            token: data.data.token,
+          }));
+          localStorage.setItem('token', data.data.token);
+          navigate('/');
+        }
+      } else {
+        setLoginError(data.message || 'שגיאה בהתחברות עם Google');
+      }
     } catch (error) {
-      console.error('שגיאה בהתחברות עם Google:', error);
-      alert('שגיאה בהתחברות עם Google – ראו קונסולה');
+      setLoginError('שגיאה בהתחברות עם Google');
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -71,15 +108,52 @@ export default function LogInPage() {
 
   const handleGithubLogIn = async () => {
     setLoading(true);
+    setLoginError(null);
     try {
       const result = await signInWithPopup(auth, githubProvider);
       const loggedInUser = result.user;
-      console.log('התחברות עם GitHub הצליחה:', loggedInUser);
-      alert(`ברוכה הבאה ${loggedInUser.displayName || 'משתמשת'}`);
-      navigate('/');
+      const idToken = await loggedInUser.getIdToken();
+
+      const response = await fetch('/api/auth/github', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idToken,
+          user: {
+            uid: loggedInUser.uid,
+            email: loggedInUser.email,
+            displayName: loggedInUser.displayName,
+            photoURL: loggedInUser.photoURL
+          }
+        }),
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        if (data.isNewUser) {
+          console.log('🆕 New user needs registration (GitHub)');
+          navigate('/signup', {
+            state: {
+              googleUser: data.data.user, // for compatibility with signup page
+              fromGoogle: false,
+              fromGithub: true
+            }
+          });
+        } else {
+          console.log('👤 Existing user logging in (GitHub)');
+          dispatch(setCredentials({
+            user: data.data.user,
+            token: data.data.token,
+          }));
+          localStorage.setItem('token', data.data.token);
+          navigate('/');
+        }
+      } else {
+        setLoginError(data.message || 'שגיאה בהתחברות עם GitHub');
+      }
     } catch (error) {
-      console.error('שגיאה בהתחברות עם GitHub:', error);
-      alert('שגיאה בהתחברות עם GitHub – ראו קונסולה');
+      setLoginError('שגיאה בהתחברות עם GitHub');
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -87,8 +161,7 @@ export default function LogInPage() {
 
   const handleLogout = () => {
     dispatch(logout());
-    alert('התנתקת בהצלחה!');
-    navigate('/login');
+    navigate('/');
   };
 
   return (
@@ -114,6 +187,7 @@ export default function LogInPage() {
         onGoogleLogIn={handleGoogleLogIn}
         onGithubLogIn={handleGithubLogIn}
         isLoading={loading}
+        errorMessage={loginError}
       />
     </Box>
   );

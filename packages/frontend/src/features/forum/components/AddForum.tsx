@@ -5,7 +5,11 @@ import { useCreateForumMutation } from "../fourmApi";
 import { Forum } from "../forumTypes";
 import ForumPermissionsSelector from "./ForumPermissionsSelector";
 import { jwtDecode } from "jwt-decode";
+import  { useState } from "react";
+import EmojiPicker from "emoji-picker-react";
+
 const token = localStorage.getItem("token");
+
 
 // סכימה
 const forumSchema = z.object({
@@ -29,6 +33,8 @@ export default function CreateForumForm() {
 
   let userRole: string | null = null;
   let userId: string | null = null;
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [emoji, setEmoji] = useState<string>("");
 
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
@@ -58,6 +64,7 @@ if (token) {
   const { handleSubmit, reset } = methods;
 
   const onSubmit = async (data: ForumFormValues) => {
+    window.dispatchEvent(new Event("forumCreated"));
     const newForum: Forum = {
       id: "",
       title: data.title,
@@ -76,6 +83,7 @@ if (token) {
       await createForum(newForum).unwrap();
       reset();
       alert("פורום נוצר בהצלחה!");
+      
     } catch (e) {
       console.error(e);
       alert("שגיאה ביצירת הפורום.");
@@ -93,23 +101,57 @@ if (token) {
         direction: "rtl",
         fontFamily: "Arial, sans-serif",
       }}
-    >
-      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
-        שם הפורום:
-        <input
-          {...methods.register("title")}
-          placeholder="הקלידי שם פורום..."
-          style={{
-            width: "100%",
-            padding: "0.8rem",
-            fontSize: "1rem",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-            marginTop: "0.4rem",
-            boxSizing: "border-box",
-          }}
-        />
-      </label>
+    ><br></br>
+       <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
+                <span style={{ fontWeight: 500 }}>שם הפורום</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", position: "relative" }}>
+                  <div style={{
+                    width: "40px",
+                    height: "40px",
+                    borderRadius: "50%",
+                    backgroundColor: "#f1f3f4",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "22px",
+                    cursor: "pointer",
+                    border: "1px solid #ccc"
+                  }}
+                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                  >
+                    {emoji || "➕"}
+                  </div>
+      
+                  <input
+                    {...methods.register("title")}
+                    placeholder="שם הפורום שלך..."
+                    style={{
+                      flex: 1,
+                      padding: "0.75rem 1rem",
+                      border: "1px solid #ccc",
+                      borderRadius: "8px",
+                      fontSize: "16px"
+                    }}
+                  />
+                </div>
+      
+                {showEmojiPicker && (
+                  <div style={{
+                    position: "absolute",
+                    top: "calc(100% + 10px)",
+                    zIndex: 999,
+                    direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
+                  }}>
+                    <EmojiPicker
+                      onEmojiClick={(emojiData) => {
+                        setEmoji(emojiData.emoji);
+                        setShowEmojiPicker(false);
+                      }}
+                    />
+      
+                  </div>
+                )}
+              </label>
 
       <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
         תיאור:
@@ -138,15 +180,14 @@ if (token) {
         style={{
           padding: "0.9rem",
           fontSize: "1.1rem",
-          backgroundColor: "#007bff",
+           backgroundColor: "#DE1380",
           color: "white",
           border: "none",
           borderRadius: "8px",
           cursor: "pointer",
           transition: "background-color 0.3s ease",
         }}
-        onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#0056b3")}
-        onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#007bff")}
+   
       >
         צור פורום
       </button>

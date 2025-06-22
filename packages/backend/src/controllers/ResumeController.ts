@@ -1,7 +1,9 @@
 import { Request, Response } from 'express';
-import { uploadFile, deleteFile } from '../services/supabaseFileService';
 import { supabase } from '../config/supabaseConfig';
 import { v4 as uuidv4 } from 'uuid';
+import { uploadFile, deleteFile, downloadFile } from '../services/supabaseUploadIntoStorageService';
+
+const BUCKET_NAME = 'user-files-uploads'; 
 
 export const handleFileUpload = async (
   req: Request & { file?: Express.Multer.File },
@@ -20,7 +22,7 @@ export const handleFileUpload = async (
     const filePath = `resumes/${jobId}/${fileId}.${extension}`;
 
     // העלאה ל-Supabase Storage
-    await uploadFile(filePath, req.file.buffer);
+    await uploadFile(BUCKET_NAME, filePath, req.file.buffer, req.file.mimetype);
 
     // שמירת המידע במסד הנתונים
     const { error } = await supabase.from('resumes').insert({
@@ -48,14 +50,28 @@ export const handleFileDelete = async (req: Request, res: Response) => {
     const decodedPath = decodeURIComponent(path);
     const filePath = `resumes/${decodedPath}.pdf`;
 
-    // מחיקת הקובץ מהאחסון
-    const result = await deleteFile(filePath);
-
-    // אפשרות נוספת: למחוק גם מהרשומה במסד הנתונים אם צריך
-
+    const result = await deleteFile(BUCKET_NAME, filePath);
     return res.json({ success: true, data: result });
   } catch (err: any) {
     console.error('Delete error:', err);
     return res.status(500).json({ success: false, message: err.message || 'Delete failed' });
+  }
+};
+
+export const handleFileDownload = async (req: Request, res: Response) => {
+  try {
+    const { path } = req.params;
+    const decodedPath = decodeURIComponent(path);
+    const filePath = `resumes/${decodedPath}.pdf`;
+
+    const fileResponse = await downloadFile(BUCKET_NAME, filePath);
+    const buffer = await fileResponse.arrayBuffer();
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${decodedPath}.pdf"`);
+    res.send(Buffer.from(buffer));
+  } catch (err: any) {
+    console.error('Download error:', err);
+    res.status(500).json({ success: false, message: err.message || 'Download failed' });
   }
 };
