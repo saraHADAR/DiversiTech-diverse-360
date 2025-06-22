@@ -1,8 +1,10 @@
+// CoursesAdmin.tsx - מעודכן עם תמיכה בהוספת וידאו
 import React, { useState, useCallback } from "react";
 import { Course } from "../../../../types/coursesTypes";
 import CreateCourseForm from "./CreateCourseForm";
 import EditCourseForm from "./EditCourseForm";
 import CoursesTable from "./CoursesTable";
+import AddVideoToCourseForm from "./AddVideoToCourseForm";
 
 import { Dialog, DialogTitle, DialogContent, IconButton, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -10,44 +12,58 @@ import CloseIcon from "@mui/icons-material/Close";
 const CoursesAdmin: React.FC = () => {
   const [editCourse, setEditCourse] = useState<Course | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [addVideoData, setAddVideoData] = useState<{ courseId: string; courseName: string } | null>(null);
 
   const handleEditCourse = useCallback((course: Course) => {
     setEditCourse(course);
   }, []);
 
+  const handleAddVideo = useCallback((courseId: string, courseName: string) => {
+    setAddVideoData({ courseId, courseName });
+  }, []);
+
+  const handleCreateClose = () => setCreateOpen(false);
+  const handleEditClose = () => setEditCourse(null);
+  const handleAddVideoClose = () => setAddVideoData(null);
+
   return (
     <div style={{ padding: "20px" }}>
       <h2>ניהול ספריית הקורסים</h2>
 
-      {/* כפתור MUI */}
       <Button variant="contained" color="primary" onClick={() => setCreateOpen(true)} sx={{ mb: 2 }}>
         צור קורס חדש
       </Button>
 
-      <CoursesTable onEdit={handleEditCourse} />
+      <CoursesTable onEdit={handleEditCourse} onAddVideo={handleAddVideo} />
 
-      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="sm">
+      {/* דיאלוג יצירת קורס */}
+      <Dialog open={createOpen} onClose={handleCreateClose} fullWidth maxWidth="sm">
         <DialogTitle>
           צור קורס חדש
           <IconButton
             aria-label="close"
-            onClick={() => setCreateOpen(false)}
+            onClick={handleCreateClose}
             sx={{ position: "absolute", right: 8, top: 8 }}
           >
             <CloseIcon />
           </IconButton>
         </DialogTitle>
         <DialogContent dividers>
-          <CreateCourseForm />
+          <CreateCourseForm
+            onSuccess={() => {
+              handleCreateClose();
+            }}
+          />
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!editCourse} onClose={() => setEditCourse(null)} fullWidth maxWidth="sm">
+      {/* דיאלוג עריכת קורס */}
+      <Dialog open={!!editCourse} onClose={handleEditClose} fullWidth maxWidth="sm">
         <DialogTitle>
           ערוך קורס
           <IconButton
             aria-label="close"
-            onClick={() => setEditCourse(null)}
+            onClick={handleEditClose}
             sx={{ position: "absolute", right: 8, top: 8 }}
           >
             <CloseIcon />
@@ -55,7 +71,37 @@ const CoursesAdmin: React.FC = () => {
         </DialogTitle>
         <DialogContent dividers>
           {editCourse && (
-            <EditCourseForm editCourse={editCourse} setEditCourse={setEditCourse} />
+            <EditCourseForm
+              editCourse={editCourse}
+              setEditCourse={setEditCourse}
+              onSuccess={() => {
+                handleEditClose();
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* דיאלוג הוספת וידאו לקורס */}
+      <Dialog open={!!addVideoData} onClose={handleAddVideoClose} fullWidth maxWidth="sm">
+        <DialogTitle>
+          הוסף וידאו לקורס
+          <IconButton
+            aria-label="close"
+            onClick={handleAddVideoClose}
+            sx={{ position: "absolute", right: 8, top: 8 }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {addVideoData && (
+            <AddVideoToCourseForm
+              courseId={addVideoData.courseId}
+              courseName={addVideoData.courseName}
+              onSuccess={handleAddVideoClose}
+              onCancel={handleAddVideoClose}
+            />
           )}
         </DialogContent>
       </Dialog>

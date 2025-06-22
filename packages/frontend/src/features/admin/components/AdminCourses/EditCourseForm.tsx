@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Course } from "../../../../types/coursesTypes";
 import { useUpdateCourseMutation } from "../../../courses/coursesApi";
@@ -21,15 +21,15 @@ import {
 type Props = {
   editCourse: Course;
   setEditCourse: React.Dispatch<React.SetStateAction<Course | null>>;
+  onSuccess?: () => void;  // הוספתי כאן את הפרופ החדש (אופציונלי)
 };
 
-const EditCourseForm: React.FC<Props> = ({ editCourse, setEditCourse }) => {
+const EditCourseForm: React.FC<Props> = ({ editCourse, setEditCourse, onSuccess }) => {
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
   const [apiError, setApiError] = useState<string | null>(null);
   const [selectedVideoFile, setSelectedVideoFile] = useState<File | null>(null);
 
   const {
-    control,
     register,
     handleSubmit,
     setValue,
@@ -41,12 +41,12 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, setEditCourse }) => {
       uploadedAt: editCourse.uploadedAt
         ? new Date(editCourse.uploadedAt).toISOString().substring(0, 10)
         : "",
-      videoFile: undefined,
     },
   });
 
   const onSubmit = async (data: CourseSchemaType) => {
     setApiError(null);
+
     try {
       const formData = new FormData();
       formData.append("id", editCourse.id);
@@ -59,12 +59,14 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, setEditCourse }) => {
 
       if (selectedVideoFile) {
         formData.append("video", selectedVideoFile);
-      } else if (editCourse.videoPath) {
-        formData.append("videoPath", editCourse.videoPath);
       }
 
       const updatedCourse = await updateCourse(formData).unwrap();
       setEditCourse(updatedCourse);
+
+      if (onSuccess) {
+        onSuccess();
+      }
     } catch (err: any) {
       if (err?.data?.message) {
         setApiError(err.data.message);
@@ -145,17 +147,9 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, setEditCourse }) => {
           onChange={(e) => {
             const file = e.target.files?.[0] || null;
             setSelectedVideoFile(file);
-            setValue("videoFile", file as any);
+            setValue("videoFile", file as any); // לעדכן גם ב־react-hook-form אם רוצים
           }}
         />
-        {errors.videoFile && (
-          <Typography color="error" variant="body2">
-            {(errors.videoFile as any)?.message}
-          </Typography>
-        )}
-        <Typography variant="body2" mt={1}>
-          הסרטון הנוכחי: {editCourse.videoUrl}
-        </Typography>
       </Box>
 
       {apiError && (

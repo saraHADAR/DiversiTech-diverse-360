@@ -1,7 +1,8 @@
+// CoursesTable.tsx - מעודכן עם תמיכה בהעברת שם הקורס
 import React, { useState } from "react";
 import { useGetAllCoursesQuery } from "../../../courses/coursesApi";
 import DeleteCourseButton from "./DeleteCourseButton.tsx";
-import { Course } from "../../../../types/coursesTypes";
+import { Course, CourseVideo } from "../../../../types/coursesTypes";
 import {
   Table,
   TableBody,
@@ -13,10 +14,15 @@ import {
   Button,
   Typography,
   Box,
+  Stack,
+  Chip,
 } from "@mui/material";
+
+import { useGetVideosByCourseIdQuery } from "../../videosApiSlice";
 
 type Props = {
   onEdit: (course: Course) => void;
+  onAddVideo: (courseId: string, courseName: string) => void;
 };
 
 const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
@@ -30,6 +36,7 @@ const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
         borderRadius: 1,
         boxShadow: 3,
         overflow: "hidden",
+        mb: 1,
       }}
     >
       <video
@@ -44,7 +51,6 @@ const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
         }}
         onError={() => setError(true)}
       />
-
       {error && (
         <Box
           sx={{
@@ -73,11 +79,92 @@ const VideoWithOverlay: React.FC<{ src: string }> = ({ src }) => {
   );
 };
 
-const CoursesTable: React.FC<Props> = ({ onEdit }) => {
+const CourseRow: React.FC<{
+  course: Course;
+  onEdit: (course: Course) => void;
+  onAddVideo: (courseId: string, courseName: string) => void;
+}> = ({ course, onEdit, onAddVideo }) => {
+  const { data: videos, isLoading } = useGetVideosByCourseIdQuery(course.id);
+
+  return (
+    <TableRow
+      key={course.id}
+      hover
+      sx={{
+        borderBottom: 1,
+        borderColor: "divider",
+        "&:hover": {
+          bgcolor: "action.hover",
+        },
+      }}
+    >
+      <TableCell>{course.title}</TableCell>
+      <TableCell>{course.description}</TableCell>
+      <TableCell>{new Date(course.uploadedAt).toLocaleDateString()}</TableCell>
+      <TableCell>
+        {isLoading ? (
+          <Typography>טוען סרטונים...</Typography>
+        ) : videos && videos.length > 0 ? (
+          <Stack spacing={1}>
+            <Chip 
+              label={`${videos.length} סרטונים`} 
+              color="primary" 
+              variant="outlined" 
+              size="small" 
+            />
+            {videos.map((video: CourseVideo) => (
+              <VideoWithOverlay key={video.id} src={video.videoUrl} />
+            ))}
+          </Stack>
+        ) : (
+          <Typography color="text.secondary">אין סרטונים</Typography>
+        )}
+      </TableCell>
+      <TableCell>{course.subject}</TableCell>
+      <TableCell>{course.lecturer}</TableCell>
+      <TableCell>
+        <Chip 
+          label={course.isActive ? "פעיל" : "לא פעיל"} 
+          color={course.isActive ? "success" : "default"} 
+          size="small" 
+        />
+      </TableCell>
+      <TableCell>
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="contained"
+            size="small"
+            color="primary"
+            onClick={() => onEdit(course)}
+          >
+            ערוך
+          </Button>
+
+          <Button
+            variant="outlined"
+            size="small"
+            color="secondary"
+            onClick={() => onAddVideo(course.id, course.title)}
+          >
+            הוסף וידאו
+          </Button>
+
+          {course.id && <DeleteCourseButton id={course.id} />}
+        </Stack>
+      </TableCell>
+    </TableRow>
+  );
+};
+
+const CoursesTable: React.FC<Props> = ({ onEdit, onAddVideo }) => {
   const { data: courses, isLoading, error } = useGetAllCoursesQuery();
 
   if (isLoading)
-    return <Typography variant="body1" align="center">טוען נתונים...</Typography>;
+    return (
+      <Typography variant="body1" align="center">
+        טוען נתונים...
+      </Typography>
+    );
   if (error)
     return (
       <Typography variant="body1" color="error" align="center">
@@ -97,52 +184,21 @@ const CoursesTable: React.FC<Props> = ({ onEdit }) => {
             <TableCell sx={{ color: "primary.contrastText" }}>שם</TableCell>
             <TableCell sx={{ color: "primary.contrastText" }}>תיאור</TableCell>
             <TableCell sx={{ color: "primary.contrastText" }}>תאריך</TableCell>
-            <TableCell sx={{ color: "primary.contrastText" }}>וידאו</TableCell>
+            <TableCell sx={{ color: "primary.contrastText" }}>סרטונים</TableCell>
             <TableCell sx={{ color: "primary.contrastText" }}>נושא</TableCell>
             <TableCell sx={{ color: "primary.contrastText" }}>מרצה</TableCell>
-            <TableCell sx={{ color: "primary.contrastText" }}>פעיל</TableCell>
+            <TableCell sx={{ color: "primary.contrastText" }}>סטטוס</TableCell>
             <TableCell sx={{ color: "primary.contrastText" }}>פעולות</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {courses?.map((course) => (
-            <TableRow
+            <CourseRow
               key={course.id}
-              hover
-              sx={{
-                borderBottom: 1,
-                borderColor: "divider",
-                "&:hover": {
-                  bgcolor: "action.hover",
-                },
-              }}
-            >
-              <TableCell>{course.title}</TableCell>
-              <TableCell>{course.description}</TableCell>
-              <TableCell>{new Date(course.uploadedAt).toLocaleDateString()}</TableCell>
-              <TableCell>
-                {course.videoUrl ? (
-                  <VideoWithOverlay src={course.videoUrl} />
-                ) : (
-                  <Typography color="text.secondary">אין וידאו</Typography>
-                )}
-              </TableCell>
-              <TableCell>{course.subject}</TableCell>
-              <TableCell>{course.lecturer}</TableCell>
-              <TableCell>{course.isActive ? "כן" : "לא"}</TableCell>
-              <TableCell>
-                <Button
-                  variant="contained"
-                  size="small"
-                  color="primary"
-                  onClick={() => onEdit(course)}
-                  sx={{ mr: 1 }}
-                >
-                  ערוך
-                </Button>
-                {course.id && <DeleteCourseButton id={course.id} />}
-              </TableCell>
-            </TableRow>
+              course={course}
+              onEdit={onEdit}
+              onAddVideo={onAddVideo}
+            />
           ))}
         </TableBody>
       </Table>
