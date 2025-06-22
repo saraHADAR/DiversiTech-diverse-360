@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Project } from './projectTypes';
+import DeleteProjectButton from './DeleteProjectButton';
 import ProjectEditForm from './ProjectEditForm'; // נוסיף את זה למעלה
 
 interface ProjectCardProps {
@@ -61,6 +62,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   return (
     <div style={cardStyle}>
       <div style={imageContainerStyle} onClick={() => setShowDetails(!showDetails)}>
+        <DeleteProjectButton id={project.id} />
         <img src={project.imageUrl} alt={project.title} style={imageStyle} />
         <div style={overlayStyle}>
           <h3 style={{ margin: 0 }}>{project.title}</h3>
@@ -84,6 +86,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
       {editMode && (
         <ProjectEditForm
+            open={editMode}            // <-- הוסף כאן את זה
           project={project}
           onClose={() => setEditMode(false)}
         />
