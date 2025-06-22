@@ -10,7 +10,7 @@ import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
-
+import ForumDetailsPage from './features/forum/components/ForumDetailsPage';
 import ForumPage from './features/forum/components/forumPage';
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
@@ -58,6 +58,8 @@ function App() {
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal  />} />
             <Route path="/jobs" element={<JobPage />} />
+             <Route path="/forums/:id" element={<ForumDetailsPage />} />
+
            <Route path="/admin" element={<AdminPage />}>
 <Route index element={<div></div>} />
   <Route path="jobs" element={<JobsAdminPage />} />

@@ -4,6 +4,7 @@ import {
   addForum,
   deleteForum,
   getForumByExactTitle,
+  getForumById,
   updateForumPermissions
 } from '../controllers/ForumController';
 
@@ -13,6 +14,7 @@ router.get('/', getAllForumsSortedByActivity);
 router.post('/', addForum);
 router.delete('/:id', deleteForum);
 router.get('/title/:title', getForumByExactTitle);
+router.get("/:id", getForumById);
 router.put('/:id/permissions', updateForumPermissions);
 
 export default router;

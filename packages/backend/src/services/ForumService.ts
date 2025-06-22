@@ -59,7 +59,18 @@ async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<
     if (error) throw error;
     return data;
   }
+  async getForumById(id: string): Promise<Forum | null> {
+    const { data, error } = await supabase
+      .from(this.tableName)
+      .select('*')
+      .eq('id', id)
+      .single();
 
+    if (error && error.code !== 'PGRST116') throw error;
+    return data || null;
+  }
 }
+
+
 
 export const forumService = new ForumService();
