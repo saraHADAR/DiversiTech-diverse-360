@@ -13,10 +13,8 @@ const token = localStorage.getItem("token");
 
 // סכימה
 const forumSchema = z.object({
-  title: z.string()
-    .min(1, "יש להזין שם פורום")
-    .max(128, "הכותרת ארוכה מדי"),
-  description: z.string().max(200, "התיאור ארוך מדי").optional(),
+  title: z.string().min(1, "יש להזין שם פורום"),
+  description: z.string().optional(),
   isPublic: z.boolean(),
   allowedUserIds: z.array(z.string()),
   academicCycleId: z.string().optional(),
@@ -33,14 +31,21 @@ type DecodedToken = {
 
 export default function CreateForumForm() {
 
+  let userRole: string | null = null;
   let userId: string | null = null;
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [emoji, setEmoji] = useState<string>("");
 
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
+    userRole = decodedToken.role;
     userId = decodedToken.userId;
   }
+
+if (token) {
+  const decodedToken = jwtDecode<DecodedToken>(token);
+  userId = decodedToken.userId;
+}
 
   const [createForum] = useCreateForumMutation();
 

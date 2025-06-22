@@ -55,17 +55,34 @@ export const updateForumPermissions = async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: 'Failed to update forum' });
   }
+}
 
-};
-export const getForumById = async (req: Request, res: Response) => {
-  const { id } = req.params;
+export const markViewed = async (req: Request, res: Response) => {
+  const { forum_id, user_id } = req.body;
+
   try {
-    const forum = await forumService.getForumById(id);
-    if (!forum) {
-      return res.status(404).json({ error: 'Forum not found' });
-    }
-    res.json(forum);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch forum by ID' });
+    await forumService.markForumAsViewed(forum_id, user_id);
+    res.status(200).json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 };
+
+
+export const getViewedForumsByUser = async (req: Request, res: Response) => {
+  const user_id = req.query.user_id as string;
+
+  if (!user_id) {
+    return res.status(400).json({ error: "Missing user_id" });
+  }
+
+  try {
+    console.log("User ID received for viewed forums:", user_id);
+    const viewedForumIds = await forumService.getViewedForumsByUser(user_id);
+    console.log("Viewed forums fetched:", viewedForumIds);
+    res.json(viewedForumIds);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to get viewed forums" });
+  }
+};
+

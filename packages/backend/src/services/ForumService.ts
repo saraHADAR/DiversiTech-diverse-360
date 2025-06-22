@@ -6,6 +6,7 @@ export class ForumService {
   private readonly tableName = 'forum';
 
   async getAllForumsSortedByActivity(): Promise<Forum[]> {
+    
     const { data, error } = await supabase
       .from(this.tableName)
       .select('*')
@@ -17,15 +18,15 @@ export class ForumService {
 
   }
 
-async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<Forum> {
-  const { data, error } = await supabase
-    .from(this.tableName)
-    .insert([forum])
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
-}
+  async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<Forum> {
+    const { data, error } = await supabase
+      .from(this.tableName)
+      .insert([forum])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
 
   async deleteForum(id: string): Promise<void> {
     const { error } = await supabase
@@ -55,22 +56,28 @@ async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<
       .eq('id', id)
       .select()
       .single();
-
+    console.log(data, error);
     if (error) throw error;
     return data;
   }
-  async getForumById(id: string): Promise<Forum | null> {
-    const { data, error } = await supabase
-      .from(this.tableName)
-      .select('*')
-      .eq('id', id)
-      .single();
+  async markForumAsViewed(forum_id: string, user_id: string) {
+    const { error } = await supabase
+      .from("forumView")
+      .upsert([{ forum_id, user_id, viewed_at: new Date().toISOString() }], {
+        onConflict: "forum_id,user_id",
+      });
 
-    if (error && error.code !== 'PGRST116') throw error;
-    return data || null;
+    if (error) throw error;
+  }
+
+  async getViewedForumsByUser(user_id: string) {
+    const { data, error } = await supabase
+      .from("forumView")
+      .select("forum_id")
+      .eq("user_id", user_id);
+
+    if (error) throw error;
+    return data?.map(view => view.forum_id) || [];
   }
 }
-
-
-
 export const forumService = new ForumService();
