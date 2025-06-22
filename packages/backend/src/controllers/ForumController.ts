@@ -57,3 +57,15 @@ export const updateForumPermissions = async (req: Request, res: Response) => {
   }
 
 };
+export const getForumById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const forum = await forumService.getForumById(id);
+    if (!forum) {
+      return res.status(404).json({ error: 'Forum not found' });
+    }
+    res.json(forum);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch forum by ID' });
+  }
+};
