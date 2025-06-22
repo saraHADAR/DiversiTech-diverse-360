@@ -1,4 +1,4 @@
-import  apiSlice  from "../../app/apiSlice";
+import apiSlice from "../../app/apiSlice";
 
 const resumeApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -10,9 +10,18 @@ const resumeApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Resume"],
     }),
+
     getResumesByJob: builder.query<{ url: string }[], string>({
       query: (jobId) => `/resumes/${jobId}`,
       providesTags: ["Resume"],
+    }),
+
+    analyzeResume: builder.mutation<{ analysis: string }, FormData>({
+      query: (formData) => ({
+        url: "/analyze-resume",
+        method: "POST",
+        body: formData,
+      }),
     }),
   }),
 });
@@ -20,6 +29,7 @@ const resumeApi = apiSlice.injectEndpoints({
 export const {
   useUploadResumeMutation,
   useGetResumesByJobQuery,
+  useAnalyzeResumeMutation,
 } = resumeApi;
 
 export default resumeApi;
