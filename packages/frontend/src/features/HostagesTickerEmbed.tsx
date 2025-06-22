@@ -35,8 +35,8 @@ const HostagesTickerEmbed: React.FC = () => {
       if (existingScript) {
         document.head.removeChild(existingScript);
       }
-      if (tickerContainerRef.current) {
-        tickerContainerRef.current.innerHTML = "";
+      if (container) {
+       container.innerHTML = "";
       }
     };
   }, []);
