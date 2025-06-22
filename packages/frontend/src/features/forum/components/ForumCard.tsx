@@ -6,6 +6,9 @@ interface ForumCardProps {
   onEditClick: () => void;
   onClick?: () => void;
 }
+const shortenText = (text: string) => {
+  return text.length > 16 ? text.slice(0, 16) + "..." : text;
+};
 
 const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick ,onClick}) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -86,7 +89,7 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick ,onClick}) => 
   return (
     <div style={styles.card} onClick={onClick}>
       <div style={styles.header}>
-        <h3 style={styles.title}>{forum.title}</h3>
+        <h3 style={styles.title}>{shortenText(forum.title)}</h3>
         <div style={styles.menuWrapper}>
           <button
             style={styles.menuButton}
