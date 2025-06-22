@@ -12,7 +12,12 @@ const shortenText = (text: string) => {
   return text.length > 16 ? text.slice(0, 16) + "..." : text;
 };
 
-const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onViewDetails, onClick }) => {
+const ForumCard: React.FC<ForumCardProps> = ({
+  forum,
+  onEditClick,
+  onViewDetails,
+  onClick,
+}) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
@@ -39,7 +44,8 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onViewDetails
     title: {
       margin: 0,
       fontSize: "20px",
-      color: "#333",
+      color: forum.wasOpened ? "#333" : "#000",
+      fontWeight: forum.wasOpened ? "normal" : "bold",
     },
     description: {
       margin: "4px 0",
@@ -160,7 +166,7 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onViewDetails
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // TODO: להוסיף פונקציית מחיקה
+                  // TODO: להוסיף מחיקה בפועל
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -171,12 +177,12 @@ const ForumCard: React.FC<ForumCardProps> = ({ forum, onEditClick, onViewDetails
           )}
         </div>
       </div>
+{/* 
       <p style={styles.description}>{forum.description}</p>
       <p>נוצר ע״י: {forum.created_by_user_id}</p>
       <p>נוצר בתאריך: {new Date(forum.created_at).toLocaleString()}</p>
-      <p>עודכן בתאריך: {new Date(forum.updated_at).toLocaleString()}</p>
+      <p>עודכן בתאריך: {new Date(forum.updated_at).toLocaleString()}</p> */}
 
-      {/* Popup */}
       {showPopup && (
         <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
           <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
