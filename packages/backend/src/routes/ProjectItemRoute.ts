@@ -1,15 +1,18 @@
 import express, { Router } from 'express';
-import { getAllProjects, deleteProject, createProject, updateProject } from '../controllers/ProjectItemController';
+import multer from 'multer';
+import {
+  getAllProjects,
+  deleteProject,
+  createProject,
+  updateProject,
+} from '../controllers/ProjectItemController';
 
-// const router: Router = express.Router();
-const router: Router = Router()
+const router: Router = Router();
+const upload = multer(); // ✨ מאפשר לטפל בקבצים (למשל imageFile)
 
 router.get('/getAll', getAllProjects);
-router.post('/', createProject); 
-router.put('/:id', updateProject); 
+router.post('/', upload.single('imageFile'), createProject); // ✅ שינוי חשוב
+router.put('/:id', updateProject);
 router.delete('/:id', deleteProject);
 
 export default router;
-
-
-
