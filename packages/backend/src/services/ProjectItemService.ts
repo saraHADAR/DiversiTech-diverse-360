@@ -9,7 +9,7 @@ const tableName = 'projectitems';
 const ProjectSchema = z.object({
   title: z.string().min(1, "כותרת נדרשת"),
   description: z.string().optional(),
-  linkUrl: z.string().url("כתובת לא חוקית").optional(),
+ linkUrl: z.string().url("כתובת לא חוקית").optional().nullable(),
   isActive: z.boolean(),
 });
 
@@ -60,9 +60,10 @@ export const ProjectService = {
       .select();
 
     if (error) {
-      console.error('❌ שגיאה בעדכון:', error);
-      throw new Error('שגיאה בעדכון פרויקט');
-    }
+  console.error('❌ שגיאה בהכנסת פרויקט:', error);
+  throw new Error(error.message); // כדי לראות את שגיאת Supabase האמיתית
+}
+
 
     return data as Project[];
   },

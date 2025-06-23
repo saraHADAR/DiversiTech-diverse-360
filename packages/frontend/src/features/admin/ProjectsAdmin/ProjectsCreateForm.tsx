@@ -32,6 +32,7 @@ const ProjectsCreateForm: React.FC<ProjectsCreateFormProps> = ({ open, onClose }
     formData.append('description', description);
     formData.append('isActive', JSON.stringify(isActive));
     formData.append('imageFile', imageFile);
+    formData.append('linkUrl', linkUrl);
 
     try {
       const res = await fetch('/api/projects', {
