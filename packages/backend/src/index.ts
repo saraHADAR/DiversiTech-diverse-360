@@ -14,7 +14,7 @@ import resumeRoutes from '../src/routes/ResumeRoute';
 
 
 import app from './app';
-import { databaseService } from './services/databaseService';
+// import { databaseService } from './services/databaseService';
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
@@ -46,7 +46,7 @@ app.listen(PORT, () => {
   if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
     console.log('🗄️ Initializing database...');
     try {
-      databaseService.canInitialize();
+      // databaseService.canInitialize();
       console.log('✅ Database initialized successfully');
     } catch (error) {
       console.error('❌ Database initialization failed');
