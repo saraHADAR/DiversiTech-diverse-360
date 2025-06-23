@@ -39,20 +39,6 @@ export default function LogInPage() {
     }
   };
 
-  const handleRegister = async (data: SignUpFormValues) => {
-    setLoading(true);
-    try {
-      const response = await register(data).unwrap();
-      const loginResponse = await login({ userName: data.email, password: data.password }).unwrap();
-      dispatch(setCredentials(loginResponse.data));
-      navigate('/');
-    } catch (error: any) {
-      console.error('Registration failed:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleGoogleLogIn = async () => {
     setLoading(true);
     setLoginError(null);
@@ -184,8 +170,6 @@ export default function LogInPage() {
       )}
       <LogInForm
         onSubmit={handleLogIn}
-        onGoogleLogIn={handleGoogleLogIn}
-        onGithubLogIn={handleGithubLogIn}
         isLoading={loading}
         errorMessage={loginError}
       />

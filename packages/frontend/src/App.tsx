@@ -1,16 +1,13 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
-
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from './app/store';
 import { logout } from './features/auth/authSlice';
-
 import EmailIcon from '@mui/icons-material/Email';
-
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
 import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
-
+import ForumDetailsPage from './features/forum/components/ForumDetailsPage';
 import ForumPage from './features/forum/components/forumPage';
 import HomePage from './features/home/HomePage';
 import JobPage from './features/jobs/JobPage';
@@ -18,10 +15,7 @@ import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 import VideoReveal from './features/courses/components/fileActions';
-
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
-
-
 
 function App() {
   const { isLoggedIn } = useSelector((state: RootState) => state.auth);
@@ -35,20 +29,15 @@ function App() {
       <div className="App">
         <header className="App-header">
           <nav>
-
             {isLoggedIn ? (
               <>
-
                 <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>  |  <Link to="/admin">Admin </Link>  | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
-
               </>
             ) : (
               <Link to="/login">Log In</Link>
             )}
-
           </nav>
         </header>
-
         <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -58,18 +47,17 @@ function App() {
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal  />} />
             <Route path="/jobs" element={<JobPage />} />
-           <Route path="/admin" element={<AdminPage />}>
-<Route index element={<div></div>} />
-  <Route path="jobs" element={<JobsAdminPage />} />
-  <Route path="courses" element={<CoursesAdmin />} />
-</Route>
+             <Route path="/forums/:id" element={<ForumDetailsPage />} />
 
+           <Route path="/admin" element={<AdminPage />}>
+              <Route index element={<div></div>} />
+              <Route path="jobs" element={<JobsAdminPage />} />
+              <Route path="courses" element={<CoursesAdmin />} />
+            </Route>
           </Routes>
         </main>
-
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-       
         </footer>
       </div>
     </Router>

@@ -21,8 +21,6 @@ const loginSchema = z.object({
 
 type LogInFormProps = {
   onSubmit: (data: LogInValues) => void;
-  onGoogleLogIn: () => void;
-  onGithubLogIn: () => void;
   isLoading?: boolean;
   errorMessage?: string | null;
 };
