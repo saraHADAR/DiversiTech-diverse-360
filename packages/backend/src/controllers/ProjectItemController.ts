@@ -25,14 +25,24 @@ export const deleteProject = async (req: Request, res: Response) => {
 
 
 export const createProject = async (req: Request, res: Response) => {
-    try {
-        const projectData: Project = req.body;
-        const created = await ProjectService.createProject(projectData);
-        res.status(201).json(created);
-    } catch (error) {
-        res.status(500).json({ error: 'שגיאה ביצירת פרויקט', details: error });
-    }
+  try {
+    const projectData = {
+      ...req.body,
+      isActive: req.body.isActive === 'true',  // המרה לבוליאני
+    };
+
+    // קבלת הקובץ ממולטר
+    const file = req.file;
+
+    const created = await ProjectService.createProject(projectData, file);
+    res.status(201).json(created);
+  } catch (error) {
+    console.error('שגיאה ביצירת פרויקט:', error);
+    res.status(500).json({ error: 'שגיאה ביצירת פרויקט', details: error instanceof Error ? error.message : error });
+  }
 };
+
+
 
 export const updateProject = async (req: Request, res: Response) => {
     const { id } = req.params;

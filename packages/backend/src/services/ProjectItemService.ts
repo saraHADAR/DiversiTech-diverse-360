@@ -1,118 +1,111 @@
-import { Project } from '../models/ProjectItemModel';
 import { supabase } from '../config/supabaseConfig';
+import { Project } from '../models/ProjectItemModel';
 import { z } from 'zod';
+import { v4 as uuid } from 'uuid';
 
 const tableName = 'projectitems';
 
-// סכמת ולידציה ליצירת פרויקט חדש
+// סכמת ולידציה ליצירה (בלי imageUrl)
 const ProjectSchema = z.object({
   title: z.string().min(1, "כותרת נדרשת"),
   description: z.string().optional(),
   linkUrl: z.string().url("כתובת לא חוקית").optional(),
-  imageUrl: z.string().url("קישור לתמונה לא חוקי").optional(),
   isActive: z.boolean(),
 });
 
-// סכמת ולידציה לעדכון פרויקט (שדות חלקיים)
+// סכמת ולידציה לעדכון
 const ProjectUpdateSchema = ProjectSchema.partial();
 
 export const ProjectService = {
-
+  // קבלת כל הפרויקטים
   async getAllProjects(): Promise<Project[]> {
-    try {
-      const { data, error } = await supabase
-        .from(tableName)
-        .select('*')
-        .order('createdAt', { ascending: true });
+    const { data, error } = await supabase
+      .from(tableName)
+      .select('*')
+      .order('createdAt', { ascending: true });
 
-      if (error) {
-        console.error('Database error fetching projects:', error);
-        throw new Error('Failed to fetch projects');
-      }
-
-      return data || [];
-    } catch (error) {
-      console.error('Error in getAllProjects:', error);
-      throw error;
+    if (error) {
+      console.error('❌ שגיאה בשליפה:', error);
+      throw new Error('שגיאה בשליפת פרויקטים');
     }
+
+    return data || [];
   },
 
+  // מחיקת פרויקט
   async deleteProjectById(id: string): Promise<void> {
-    try {
-      const { error } = await supabase
-        .from(tableName)
-        .delete()
-        .eq('id', id);
+    const { error } = await supabase
+      .from(tableName)
+      .delete()
+      .eq('id', id);
 
-      if (error) {
-        console.error('Database error deleting project:', error);
-        throw new Error('Failed to delete project');
-      }
-    } catch (error) {
-      console.error('Error in deleteProjectById:', error);
-      throw error;
+    if (error) {
+      console.error('❌ שגיאה במחיקה:', error);
+      throw new Error('שגיאה במחיקת פרויקט');
     }
   },
 
+  // עדכון פרויקט
   async updateProject(id: string, updatedData: Partial<Project>): Promise<Project[]> {
-    // ✅ ולידציה
     const validation = ProjectUpdateSchema.safeParse(updatedData);
     if (!validation.success) {
       console.error("❌ שגיאת ולידציה בעדכון:", validation.error.flatten().fieldErrors);
       throw new Error("נתונים לעדכון לא תקינים");
     }
 
-    const { data: existing, error: fetchError } = await supabase
-      .from(tableName)
-      .select()
-      .eq('id', id)
-      .maybeSingle();
-
-    if (fetchError) {
-      console.error('❌ שגיאה באחזור הפרויקט:', fetchError);
-      throw fetchError;
-    }
-
-    if (!existing) {
-      throw new Error(`פרויקט עם מזהה ${id} לא נמצא`);
-    }
-
     const { data, error } = await supabase
       .from(tableName)
-      .update(updatedData)
+      .update(validation.data)
       .eq('id', id)
       .select();
 
     if (error) {
-      console.error('❌ שגיאה בעדכון הפרויקט:', error);
-      throw error;
+      console.error('❌ שגיאה בעדכון:', error);
+      throw new Error('שגיאה בעדכון פרויקט');
     }
 
-    console.log('✅ עדכון פרויקט:', data);
     return data as Project[];
   },
 
-  async createProject(projectData: Project) {
-    // ✅ ולידציה
-    const validation = ProjectSchema.safeParse(projectData);
+  // יצירת פרויקט חדש עם קובץ תמונה בלבד
+  async createProject(body: any, file?: Express.Multer.File): Promise<Project> {
+    const validation = ProjectSchema.safeParse(body);
     if (!validation.success) {
-      console.error("❌ שגיאת ולידציה ביצירה:", validation.error.flatten().fieldErrors);
-      throw new Error("נתונים ליצירת פרויקט לא תקינים");
+      console.error('❌ שגיאת ולידציה:', validation.error.flatten().fieldErrors);
+      throw new Error('נתונים לא תקינים');
     }
 
-    const projectToInsert = validation.data;
+    const { title, description, linkUrl, isActive } = validation.data;
+
+    let imageUrl = '';
+    if (file) {
+      const filePath = `images/${Date.now()}_${file.originalname}`;
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, file.buffer, {
+          contentType: file.mimetype,
+          
+        });
+        console.log(`📤 מעלה קובץ: ${filePath}`);
+      if (uploadError) {
+        console.error('❌ שגיאה בהעלאת קובץ:', uploadError);
+        throw new Error('שגיאה בהעלאת תמונה');
+      }
+
+      const { data: urlData } = supabase.storage.from('images').getPublicUrl(filePath);
+      imageUrl = urlData.publicUrl;
+    }
 
     const { data, error } = await supabase
       .from(tableName)
-      .insert([projectToInsert]);
-
-    console.log('projectitems:', projectToInsert);
+      .insert([{ id: uuid(), title, description, linkUrl, isActive, imageUrl }])
+      .select();
 
     if (error) {
-      console.error("Supabase insert error detailed:", JSON.stringify(error, null, 2));
-      throw new Error(error.message || "Unknown Supabase insert error");
+      console.error('❌ שגיאה בהכנסת פרויקט:', error);
+      throw new Error('שגיאה בהכנסת פרויקט');
     }
 
-    return data;
-  },
+    return data?.[0];
+  }
 };
