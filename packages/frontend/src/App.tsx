@@ -20,6 +20,7 @@ import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 import VideoReveal from './features/courses/components/fileActions';
 
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
+import CarouselAdmin from './features/admin/components/CarouselAdmin';
 
 
 
@@ -62,6 +63,8 @@ function App() {
 <Route index element={<div></div>} />
   <Route path="jobs" element={<JobsAdminPage />} />
   <Route path="courses" element={<CoursesAdmin />} />
+  <Route path="carousels" element={<CarouselAdmin />} />
+
 </Route>
 
           </Routes>
