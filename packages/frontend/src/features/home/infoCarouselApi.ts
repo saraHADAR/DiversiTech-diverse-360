@@ -21,7 +21,7 @@ const infoCarouselApiSlice = apiSlice.injectEndpoints({
 
 createInfoCarousel: builder.mutation<InfoItem, InfoItem>({
   query: (newForum) => {
-    const {id,created_at,updated_at,...InfoCarouselToInser} = newForum;
+    const {_id,created_at,updated_at,...InfoCarouselToInser} = newForum;
     return {
       url: "api/info-carousel",
       method: "POST",
@@ -33,7 +33,7 @@ createInfoCarousel: builder.mutation<InfoItem, InfoItem>({
 
     updateInfoCarousel: builder.mutation<InfoItem, InfoItem>({
       query: (updateInfoCarousel) => ({
-      url: `api/info-carousel/${updateInfoCarousel.id}/permissions`,
+      url: `api/info-carousel/${updateInfoCarousel._id}/permissions`,
         method: "PUT",
         body: updateInfoCarousel,
       }),
