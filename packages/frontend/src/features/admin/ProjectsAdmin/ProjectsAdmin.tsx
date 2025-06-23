@@ -127,6 +127,13 @@ const ProjectsAdmin: React.FC = () => {
     <div>
       <ProjectsCreateForm open={showCreateForm} onClose={() => setShowCreateForm(false)} />
 
+    <div style={headerStyle}>
+        <h2>ניהול פרויקטים</h2>
+        <button style={buttonStyle} onClick={() => setShowCreateForm(true)}>
+          הוספת פרויקט
+        </button>
+      </div>
+
       <div style={gridStyle}>
         {validProjects.length > 0 ? (
           validProjects.map(project => (
@@ -137,12 +144,7 @@ const ProjectsAdmin: React.FC = () => {
         )}
       </div>
 
-      <div style={headerStyle}>
-        <h2>ניהול פרויקטים</h2>
-        <button style={buttonStyle} onClick={() => setShowCreateForm(true)}>
-          הוספת פרויקט
-        </button>
-      </div>
+  
     </div>
   );
 };
