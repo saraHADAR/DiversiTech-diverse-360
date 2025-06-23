@@ -4,6 +4,8 @@ export interface InfoItem {
   updated_at?:string;  title: string;
   imageURL: string;
   referenceLinkURL: string;
+    description?: string; 
+
 }
 
 export interface ProjectItem {
@@ -13,20 +15,10 @@ export interface ProjectItem {
   projectName: string;
   imageURL: string;
   referenceLinkURL: string;
+      description?: string; 
+
 }
 
 
-// export interface InfoItem {
-//   title: string;
-//   image: string;
-//   link: string;
-// }
-
-
-// export interface ProjectItem {
-//   title: string;
-//   image: string;
-//   link: string;
-// }
 
 
