@@ -70,7 +70,7 @@ const VideoReveal = () => {
 
   if (!course) return <p>🚫 לא התקבל קורס להצגה.</p>;
 
-  const videoElement = getVideoEmbedElement(course.videoUrl);
+  // const videoElement = getVideoEmbedElement(course.videoUrl);
 
   return (
     <div
@@ -82,11 +82,11 @@ const VideoReveal = () => {
     >
       <h2>{course.title}</h2>
       <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
-        {videoElement ? (
+        {/* {videoElement ? (
           videoElement
-        ) : (
+        ) : ( */}
           <p>❌ לא ניתן להציג את הסרטון. פורמט לא נתמך.</p>
-        )}
+        {/* )} */}
       </div>
       <p>{course.description}</p>
     </div>

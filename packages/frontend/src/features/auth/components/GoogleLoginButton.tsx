@@ -76,9 +76,13 @@ export default function GoogleLoginButton({ disabled = false }) {
       } else {
         setLoginError(data.message || `שגיאה בהתחברות עם ${PROVIDER_LABELS[providerKey]}`);
       }
-    } catch (err) {
-      setLoginError(`שגיאה בהתחברות עם ${PROVIDER_LABELS[providerKey]}`);
-      setError(String(err));
+    } catch (err: any) {
+      if (err.code === 'auth/account-exists-with-different-credential') {
+        setLoginError('כבר קיים חשבון עם אימייל זה. יש להתחבר עם Google או עם הספק המקורי איתו נרשמת.');
+      } else {
+        setLoginError(`שגיאה בהתחברות עם ${PROVIDER_LABELS[providerKey]}`);
+        setError(String(err));
+      }
     } finally {
       setLoading(null);
     }
