@@ -123,12 +123,133 @@
 // };
 // export default JobsAdminTable;
 
+
+// import React, { useState } from 'react';
+// import {
+//   Table, TableHead, TableRow, TableCell, TableBody, IconButton, Menu, MenuItem,
+//   Paper, TableContainer
+// } from '@mui/material';
+// import MoreVertIcon from '@mui/icons-material/MoreVert';
+
+// import { useGetJobsQuery, useDeleteJobMutation } from './adminJobsApi';
+// import { Job } from '../../../types/jobsTypes';
+// import EditJobModal from './EditJobModal';
+
+// const JobsAdminTable: React.FC = () => {
+//   const { data: jobs = [], isLoading, error } = useGetJobsQuery();
+//   const [deleteJob] = useDeleteJobMutation();
+
+//   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+//   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+//   const [editingJob, setEditingJob] = useState<Job | null>(null);
+
+//   const open = Boolean(anchorEl);
+
+//   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, jobId: string) => {
+//     setAnchorEl(event.currentTarget);
+//     setSelectedJobId(jobId);
+//   };
+
+//   const handleMenuClose = () => {
+//     setAnchorEl(null);
+//     setSelectedJobId(null);
+//   };
+
+//   const handleDelete = async () => {
+//     if (!selectedJobId) return;
+//     const confirmDelete = window.confirm('האם את בטוחה שברצונך למחוק את המשרה?');
+//     if (!confirmDelete) return;
+//     try {
+//       await deleteJob(selectedJobId).unwrap();
+//       handleMenuClose();
+//     } catch (err) {
+//       alert('שגיאה במחיקת משרה');
+//       console.error(err);
+//     }
+//   };
+
+//   if (isLoading) return <p>טוען משרות...</p>;
+//   if (error) return <p>שגיאה בטעינת המשרות</p>;
+
+//   return (
+//     <>
+//       <TableContainer component={Paper} sx={{ mt: 4 }}>
+//        <Table>
+//         <TableHead>
+//           <TableRow>
+//             <TableCell align="center" sx={{ fontWeight: 'bold' }}>פעולות</TableCell>
+//             <TableCell align="center" sx={{ fontWeight: 'bold' }}>דרישות</TableCell>
+//             <TableCell align="center" sx={{ fontWeight: 'bold' }}>תיאור</TableCell>
+//             <TableCell align="center" sx={{ fontWeight: 'bold' }}>מיקום</TableCell>
+//             <TableCell align="center" sx={{ fontWeight: 'bold' }}>שם משרה</TableCell>
+//           </TableRow>
+//         </TableHead>
+//         <TableBody>
+//           {jobs.map((job: Job) => (
+//             <TableRow key={job.id}>
+//               <TableCell align="center">
+//                 <IconButton onClick={(e) => handleMenuOpen(e, job.id)}>
+//                   <MoreVertIcon />
+//                 </IconButton>
+//               </TableCell>
+//               <TableCell align="center">{job.requirements?.slice(0, 50)}...</TableCell>
+//               <TableCell align="center">{job.description?.slice(0, 50)}...</TableCell>
+//               <TableCell align="center">{job.location}</TableCell>
+//               <TableCell align="center">{job.title}</TableCell>
+//             </TableRow>
+//           ))}
+//         </TableBody>
+//       </Table>
+
+//         <Menu
+//           anchorEl={anchorEl}
+//           open={open}
+//           onClose={handleMenuClose}
+//           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+//           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+//         >
+//           <MenuItem
+//             onClick={() => {
+//               const jobToEdit = jobs.find(job => job.id === selectedJobId);
+//               if (jobToEdit) {
+//                 setEditingJob(jobToEdit);
+//               }
+//               handleMenuClose();
+//             }}
+//           >
+//             ✏️ עריכה
+//           </MenuItem>
+//           <MenuItem onClick={handleDelete}>🗑 מחיקה</MenuItem>
+//           <MenuItem
+//             onClick={() => {
+//               console.log('צפייה במועמדות', selectedJobId);
+//               handleMenuClose();
+//             }}
+//           >
+//             👁 צפייה במועמדות
+//           </MenuItem>
+//         </Menu>
+//       </TableContainer>
+
+//       {editingJob && (
+//         <EditJobModal
+//           open={true}
+//           job={editingJob}
+//           onCancel={() => setEditingJob(null)}
+//           onSave={() => setEditingJob(null)}
+//         />
+//       )}
+//     </>
+//   );
+// };
+
+// export default JobsAdminTable;
+
 import React, { useState } from 'react';
 import {
   Table, TableHead, TableRow, TableCell, TableBody, IconButton, Menu, MenuItem,
   Paper, TableContainer, Dialog, DialogTitle, DialogContent, DialogActions, Button
 } from '@mui/material';
-
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 import { useGetJobsQuery, useDeleteJobMutation } from './adminJobsApi';
@@ -136,17 +257,9 @@ import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
 
 const JobsAdminTable: React.FC = () => {
-  const {
-    data: jobs = [],
-    isLoading,
-    error
-  } = useGetJobsQuery(undefined, {
-    refetchOnMountOrArgChange: true,
-    refetchOnReconnect: true,
-    pollingInterval: 3000
-  });
-
+  const { data: jobs = [], isLoading, error } = useGetJobsQuery();
   const [deleteJob] = useDeleteJobMutation();
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
@@ -158,30 +271,31 @@ const JobsAdminTable: React.FC = () => {
     setAnchorEl(event.currentTarget);
     setSelectedJobId(jobId);
   };
-const handleMenuClose = () => {
-  setAnchorEl(null);
-  // אל תאפסי כאן את selectedJobId
-};
 
-const handleDeleteClick = () => {
-  setConfirmDialogOpen(true);
-  setAnchorEl(null); // רק סוגרת את התפריט
-  // משאירה את selectedJobId כמו שהוא
-};
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
 
-const handleDeleteConfirm = async () => {
-  console.log("מאשרת מחיקה למשרה:", selectedJobId);
-  if (!selectedJobId) return;
-  try {
-    await deleteJob(selectedJobId).unwrap();
-  } catch (err) {
-    alert('שגיאה במחיקת משרה');
-    console.error(err);
-  } finally {
-    setConfirmDialogOpen(false);
-    setSelectedJobId(null); // ← מוחקת רק אחרי סיום
-  }
-};
+  const handleDeleteClick = () => {
+    setConfirmDialogOpen(true);
+    handleMenuClose();
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedJobId) return;
+    try {
+      await deleteJob(selectedJobId).unwrap();
+    } catch (err) {
+      alert('שגיאה במחיקת משרה');
+      console.error(err);
+    } finally {
+      setConfirmDialogOpen(false);
+      setSelectedJobId(null);
+    }
+  };
+
+  if (isLoading) return <p>טוען משרות...</p>;
+  if (error) return <p>שגיאה בטעינת המשרות</p>;
 
   return (
     <>
