@@ -10,7 +10,6 @@ import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
-import resumeRoutes from '../src/routes/ResumeRoute';
 import videoRouter from './routes/videoRoutes';
 
 import app from './app'; 
@@ -32,7 +31,7 @@ app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
-app.use('/resumes', resumeRoutes);
+app.use('/resumes', ResumeRoute);
 app.use('/api/videos', videoRouter);
 
 app.get('/', (req, res) => {
