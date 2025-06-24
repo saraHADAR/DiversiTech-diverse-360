@@ -1,76 +1,26 @@
 import { useLocation } from "react-router-dom";
-import { Course } from "../coursesTypes";
-
+import { Course } from "../../../types/coursesTypes";
+import ReactPlayer from 'react-player';
+import { useState } from "react";
 const VideoReveal = () => {
   const location = useLocation();
-  const course = location.state?.course as Course | undefined;
+  const course = location.state?.course as Course;
+  
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const videos = [
+    { id: '1', video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+    { id: '2', video_url: 'https://www.youtube.com/watch?v=ysz5S6PUM-U' },
+     { id: '3', video_url: 'https://www.youtube.com/watch?v=ysz5S6PUM-U' },
+  ];
 
-  const getVideoEmbedElement = (url: string) => {
-    if (!url) return null;
-    try {
-      const parsedUrl = new URL(url);
-
-      // YouTube
-      if (url.includes("youtube.com/watch") || url.includes("youtu.be")) {
-        let videoId = "";
-        if (url.includes("youtube.com/watch")) {
-          videoId = parsedUrl.searchParams.get("v") || "";
-        } else {
-          videoId = parsedUrl.pathname.split("/").pop() || "";
-        }
-
-        if (videoId)
-          return (
-            <iframe
-              width="560"
-              height="315"
-              src={`https://www.youtube.com/embed/${videoId}`}
-              title="YouTube video"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          );
-      }
-
-      // Vimeo
-      if (url.includes("vimeo.com")) {
-        const videoId = parsedUrl.pathname.split("/").pop();
-        if (videoId)
-          return (
-            <iframe
-              src={`https://player.vimeo.com/video/${videoId}`}
-              width="70vw"
-              height="450vh"
-              frameBorder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              title="Vimeo video"
-            ></iframe>
-          );
-      }
-
-      // Direct MP4 or WEBM
-      if (url.endsWith(".mp4") || url.endsWith(".webm")) {
-        return (
-          <video width="70vw"
-              height="450vh"
-               controls>
-            <source src={url} type={`video/${url.endsWith(".mp4") ? "mp4" : "webm"}`} />
-            הדפדפן שלך לא תומך בניגון וידאו.
-          </video>
-        );
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
+  const goToPrevious = () => {
+    setCurrentIndex((prevIndex) => Math.max(prevIndex - 1, 0));
   };
 
-  if (!course) return <p>🚫 לא התקבל קורס להצגה.</p>;
+  const goToNext = () => {
+    setCurrentIndex((prevIndex) => Math.min(prevIndex + 1, videos.length - 1));
+  };
 
-  const videoElement = getVideoEmbedElement(course.videoUrl);
 
   return (
     <div
@@ -81,12 +31,25 @@ const VideoReveal = () => {
       }}
     >
       <h2>{course.title}</h2>
-      <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
-        {videoElement ? (
-          videoElement
-        ) : (
-          <p>❌ לא ניתן להציג את הסרטון. פורמט לא נתמך.</p>
-        )}
+      <div style={{ textAlign: 'center' }}>
+        <ReactPlayer
+          url={videos[currentIndex].video_url}
+          controls
+          width="100%"
+          height="500px"
+        />
+
+        <div style={{ marginTop: '10px' }}>
+          <button onClick={goToPrevious} disabled={currentIndex === 0}>
+            הקודם
+          </button>
+          <span style={{ margin: '0 10px' }}>
+            סרטון {currentIndex + 1} מתוך {videos.length}
+          </span>
+          <button onClick={goToNext} disabled={currentIndex === videos.length - 1}>
+            הבא
+          </button>
+        </div>
       </div>
       <p>{course.description}</p>
     </div>

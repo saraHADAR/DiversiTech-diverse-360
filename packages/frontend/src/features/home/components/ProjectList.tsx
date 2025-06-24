@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import {
   Card,
@@ -6,50 +7,124 @@ import {
   CardMedia,
   Button,
   Stack,
-  Fade
+  Box,
+  Fade,
+  useTheme,
 } from "@mui/material";
 import { ProjectItem } from "../homeTypes";
 import { useNavigate } from "react-router-dom";
+import { useGetAllProjectCarouselQuery } from "../projectCarouselApi";
 
-const projectItems: ProjectItem[] = [
-  {
-    title: "מערכת ניהול תלמידות",
-    image: "/images/3.jpg",
-    link: "/projects/1"
-  },
-  {
-    title: "אפליקציית משימות",
-    image: "/images/4.jpg",
-    link: "/projects/2"
-  }
-];
+interface DisplayAllProjectCarousel {
+  onSelectProjectCarousel: (project: ProjectItem) => void;
+  userAcademicCycleId: string;
+}
 
-const ProjectList: React.FC = () => {
-  const [index, setIndex] = useState(0);
+const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
+  onSelectProjectCarousel,
+  userAcademicCycleId,
+}) => {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const { data: projectItems = [], isLoading, error } = useGetAllProjectCarouselQuery();
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (projectItems.length === 0) return;
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % projectItems.length);
-    }, 4000);
+    }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [projectItems]);
+
+  if (isLoading) return <Typography align="center">טוען קרוסלת פרויקטים...</Typography>;
+  if (error || projectItems.length === 0)
+    return <Typography align="center" color="error">שגיאה בטעינת הקרוסלה</Typography>;
 
   const currentProject = projectItems[index];
+  if (!currentProject) return null;
+
+  const fallbackImage = "/images/placeholder.jpg";
 
   return (
-    <Fade in timeout={500}>
-      <Card sx={{ maxWidth: 600, margin: "auto" }}>
-        <CardMedia component="img" height="200" image={currentProject.image} />
-        <CardContent>
-          <Typography variant="h6">{currentProject.title}</Typography>
-        </CardContent>
-        <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
-          <Button size="small" onClick={() => navigate(currentProject.link)}>
-            לצפייה בפרויקט
-          </Button>
-        </Stack>
-      </Card>
+    <Fade in timeout={700}>
+      <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+        <Card
+          sx={{
+            width: "100%",
+            maxWidth: 650,
+            mx: "auto",
+            borderRadius: 5,
+            backgroundColor: "#ffffff",
+            backdropFilter: "none",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+            overflow: "hidden",
+            transition: "transform 0.5s ease",
+            "&:hover": {
+              transform: "scale(1.02)",
+            },
+          }}
+        >
+          <CardMedia
+            component="img"
+            height="220"
+            image={currentProject.imageURL || fallbackImage}
+            alt={currentProject.projectName}
+            sx={{
+              objectFit: "cover",
+              filter: "brightness(0.95)",
+            }}
+          />
+          <CardContent sx={{ pt: 2.5, px: 2, pb: 1.5 }}>
+            <Typography
+              variant="h6"
+              fontWeight={600}
+              sx={{ fontFamily: "var(--font-family)", fontSize: "1.2rem" }}
+            >
+              {currentProject.projectName}
+            </Typography>
+
+            {currentProject.description && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  fontFamily: "var(--font-family)",
+                  fontSize: "0.8rem",
+                  mt: 0.5,
+                  lineHeight: 1.3,
+                  maxHeight: 48,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {currentProject.description}
+              </Typography>
+            )}
+          </CardContent>
+          <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
+            <Button
+              variant="contained"
+              onClick={() => {
+                onSelectProjectCarousel(currentProject);
+                navigate(currentProject.referenceLinkURL);
+              }}
+              sx={{
+                borderRadius: 50,
+                textTransform: "none",
+                backgroundColor: "black",
+                color: "white",
+                fontFamily: "var(--font-family)",
+                '&:hover': {
+                  backgroundColor: "#333",
+                },
+              }}
+            >
+              לצפייה בפרויקט
+            </Button>
+          </Stack>
+        </Card>
+      </Box>
     </Fade>
   );
 };

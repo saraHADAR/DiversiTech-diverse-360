@@ -3,24 +3,14 @@ import { Stack, Box } from "@mui/material";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectList from "../home/components/ProjectList";
 
-import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "../../app/store";
-
-
-
-
-// ייבוא עיצוב כללי ורכיב כפתור מותאם אישית
 import "../../globalComponents/ui/global.css";
-import PrimaryButton from "../../globalComponents/ui/PrimaryButton";
-import { useNavigate } from "react-router-dom";
-
-import { logout } from "../auth/authSlice";
-
-
-
-
 
 const HomePage: React.FC = () => {
+  // Dummy handler and id for now
+  const handleInfoSelect = () => {};
+  const handleProjectSelect = () => {};
+  const userAcademicCycleId = "12345";
+
   return (
     <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
       <Box display="flex" justifyContent="center">
@@ -40,11 +30,11 @@ const HomePage: React.FC = () => {
 
       <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
         <Box flex={1} minWidth={300}>
-          <HomeCarousel />
+          <HomeCarousel onSelectinfoCarousel={handleInfoSelect} userAcademicCycleId={userAcademicCycleId} />
         </Box>
 
         <Box flex={1} minWidth={300}>
-          <ProjectList />
+          <ProjectList onSelectProjectCarousel={handleProjectSelect} userAcademicCycleId={userAcademicCycleId} />
         </Box>
       </Box>
     </Stack>
@@ -52,3 +42,9 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
+
+
+
+
+
+

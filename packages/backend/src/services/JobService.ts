@@ -73,7 +73,7 @@ export const jobService = {
         return data as Job[];
     },
     async createJob(JobData: Job) {
-        const { title, description, created_at, requirements, location, is_active } = JobData;
+        const { title, description, createdAt, requirements, location, isActive } = JobData;
         const id = uuidv4();
         const { data, error } = await supabase
             .from('jobs')
@@ -81,10 +81,10 @@ export const jobService = {
                 id,
                 title,
                 description,
-                created_at,
+                createdAt,
                 requirements,
                 location,
-                is_active: is_active ?? true, // ברירת מחדל ל־true אם לא סופק
+                is_active: isActive ?? true, // ברירת מחדל ל־true אם לא סופק
             }]);
         if (error) {
             throw new Error(error.message);
