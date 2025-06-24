@@ -1,10 +1,10 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import { Course, CourseVideo } from "../../../../types/coursesTypes";
 import CreateCourseForm from "./CreateCourseForm";
 import EditCourseForm from "./EditCourseForm";
 import CoursesTable from "./CoursesTable";
 import AddVideoToCourseForm from "./AddVideoToCourseForm";
-import { useGetVideosByCourseIdQuery } from "../../videosApiSlice"; // שם ה-hook הנכון שלך
+import { useGetVideosByCourseIdQuery } from "../../videosApiSlice";
 
 import {
   Dialog,
@@ -22,19 +22,18 @@ const CoursesAdmin: React.FC = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [addVideoData, setAddVideoData] = useState<{ course_id: string; courseName: string } | null>(null);
 
-  // שימוש ב־RTK Query כדי להביא את הוידאוים של הקורס שנערך
   const { data: courseVideos, isLoading: isVideosLoading } = useGetVideosByCourseIdQuery(
     editCourse?.id ?? "",
     { skip: !editCourse }
   );
 
-  const handleEditCourse = useCallback((course: Course) => {
+  const handleEditCourse = (course: Course) => {
     setEditCourse(course);
-  }, []);
+  };
 
-  const handleAddVideo = useCallback((course_id: string, courseName: string) => {
+  const handleAddVideo = (course_id: string, courseName: string) => {
     setAddVideoData({ course_id, courseName });
-  }, []);
+  };
 
   const handleCreateClose = () => setCreateOpen(false);
   const handleEditClose = () => setEditCourse(null);
@@ -55,7 +54,6 @@ const CoursesAdmin: React.FC = () => {
 
       <CoursesTable onEdit={handleEditCourse} onAddVideo={handleAddVideo} />
 
-      {/* דיאלוג יצירת קורס */}
       <Dialog open={createOpen} onClose={handleCreateClose} fullWidth maxWidth="sm">
         <DialogTitle>
           צור קורס חדש
@@ -68,13 +66,10 @@ const CoursesAdmin: React.FC = () => {
           </IconButton>
         </DialogTitle>
         <DialogContent dividers>
-          <CreateCourseForm
-            onSuccess={handleCreateClose}
-          />
+          <CreateCourseForm onSuccess={handleCreateClose} />
         </DialogContent>
       </Dialog>
 
-      {/* דיאלוג עריכת קורס כולל וידאוים */}
       <Dialog open={!!editCourse} onClose={handleEditClose} fullWidth maxWidth="md">
         <DialogTitle>
           ערוך קורס
@@ -95,7 +90,7 @@ const CoursesAdmin: React.FC = () => {
             ) : (
               <EditCourseForm
                 editCourse={editCourse}
-                videos={courseVideos || []} // העברת הסרטונים ל־EditCourseForm
+                videos={courseVideos || []}
                 setEditCourse={setEditCourse}
                 onSuccess={handleEditClose}
               />
@@ -104,7 +99,6 @@ const CoursesAdmin: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* דיאלוג הוספת וידאו */}
       <Dialog open={!!addVideoData} onClose={handleAddVideoClose} fullWidth maxWidth="sm">
         <DialogTitle>
           הוסף וידאו לקורס

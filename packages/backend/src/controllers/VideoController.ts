@@ -5,7 +5,6 @@ import { supabase } from '../config/supabaseConfig';
 import path from 'path';
 
 export class VideoController {
-
   // Get all videos by course ID
   async getVideosByCourseId(req: Request, res: Response): Promise<void> {
     const { course_id } = req.params;
@@ -24,69 +23,109 @@ export class VideoController {
 
   // Create new video
   async createVideo(req: Request, res: Response): Promise<void> {
-  try {
-    const { course_id, title, description } = req.body;
-    let videoUrl = '';
-    let videoPath = '';
+    try {
+      const { course_id, title, description } = req.body;
+      let videoUrl = '';
+      let videoPath = '';
 
-    if (req.file) {
-      // העלאה ל-Supabase Storage
-      const fileExt = path.extname(req.file.originalname);
-      const fileName = `${Date.now()}-${Math.round(Math.random() * 1E9)}${fileExt}`;
+      if (req.file) {
+        const fileExt = path.extname(req.file.originalname);
+        // פה מחרוזת template literal תקינה
+        const fileName = `${Date.now()}-${Math.round(Math.random() * 1E9)}${fileExt}`;
 
-      const { error } = await supabase.storage
-        .from('course-videos')
-        .upload(fileName, req.file.buffer, {
-          contentType: req.file.mimetype,
-          upsert: false,
-        });
+        const { error } = await supabase.storage
+          .from('course-videos')
+          .upload(fileName, req.file.buffer, {
+            contentType: req.file.mimetype,
+            upsert: false,
+          });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      // קבלת public URL
-      const { data: publicUrlData } = supabase
-        .storage
-        .from('course-videos')
-        .getPublicUrl(fileName);
+        const { data: publicUrlData } = supabase
+          .storage
+          .from('course-videos')
+          .getPublicUrl(fileName);
 
-      videoUrl = publicUrlData.publicUrl;
-      videoPath = fileName; // שומר את הנתיב/שם הקובץ כפי שנשמר ב-Storage
+        videoUrl = publicUrlData.publicUrl;
+        videoPath = fileName;
+      }
+
+      const videoData = {
+        title,
+        description,
+        course_id,
+        video_url: videoUrl,
+        video_path: videoPath,
+        duration: 0,
+        order_in_course: 0
+      };
+
+      const result = await videoService.createVideo(videoData);
+      res.status(201).json({ message: 'Video created successfully', data: result });
+    } catch (error: any) {
+      console.error('Error creating video:', error);
+      res.status(500).json({ error: error.message || 'Internal server error' });
     }
-
-    const videoData = {
-      course_id,
-      title,
-      description,
-      video_url: videoUrl,
-      video_path: videoPath, // מוסיף את השדה פה
-      duration: 0,
-      order_in_course: 0
-    };
-
-    const result = await videoService.createVideo(videoData);
-    res.status(201).json({ message: 'Video created successfully', data: result });
-  } catch (error: any) {
-    console.error('Error creating video:', error);
-    res.status(500).json({ error: error.message || 'Internal server error' });
   }
-}
 
-
-  // Update existing video
   async updateVideo(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
+
     try {
       if (!id) {
         res.status(400).json({ message: 'Missing video id param' });
         return;
       }
 
-      const updatedData: Partial<CourseVideo> = req.body;
-      const updatedVideo = await videoService.updateVideo(id, updatedData);
-      res.status(200).json({ message: 'Video updated successfully', data: updatedVideo });
+      // בניית אובייקט השדות שיתעדכנו (רק title ו-description)
+      const updatedData: Partial<Pick<CourseVideo, 'title' | 'description'>> = {};
+
+      if (req.body.title) {
+        updatedData.title = req.body.title;
+      }
+
+      if (req.body.description) {
+        updatedData.description = req.body.description;
+      }
+
+      const newFile = req.file;
+      let oldFilePath: string | undefined;
+
+      if (newFile) {
+        // שליפת הווידאו הקיים לצורך מחיקת הקובץ הישן במידת הצורך
+        const existing = await videoService.getVideoById(id);
+        if (!existing) {
+          res.status(404).json({ message: 'Video not found' });
+          return;
+        }
+        oldFilePath = existing.video_path;
+      }
+
+      // עדכון הווידאו כולל קובץ במידת הצורך
+      const updatedRows = await videoService.updateVideo(
+        id,
+        updatedData,
+        newFile?.buffer,
+        newFile?.originalname,
+        oldFilePath
+      );
+
+      if (!updatedRows) {
+        res.status(404).json({ message: 'Video not found or no changes applied' });
+        return;
+      }
+
+      res.status(200).json({
+        message: 'Video updated successfully',
+        data: updatedRows,
+      });
+
     } catch (error: any) {
       console.error('Error updating video:', error);
-      res.status(500).json({ error: error.message || 'Internal server error' });
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Internal server error',
+      });
     }
   }
 

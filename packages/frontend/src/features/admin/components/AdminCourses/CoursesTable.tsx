@@ -1,4 +1,3 @@
-// CoursesTable.tsx - מעודכן עם תמיכה בהעברת שם הקורס
 import React, { useState } from "react";
 import { useGetAllCoursesQuery } from "../../../courses/coursesApi";
 import DeleteCourseButton from "./DeleteCourseButton.tsx";
@@ -16,9 +15,11 @@ import {
   Box,
   Stack,
   Chip,
+  IconButton,
 } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 
-import { useGetVideosByCourseIdQuery } from "../../videosApiSlice";
+import { useGetVideosByCourseIdQuery, useDeleteVideoMutation } from "../../videosApiSlice";
 
 type Props = {
   onEdit: (course: Course) => void;
@@ -85,6 +86,17 @@ const CourseRow: React.FC<{
   onAddVideo: (course_id: string, courseName: string) => void;
 }> = ({ course, onEdit, onAddVideo }) => {
   const { data: videos, isLoading } = useGetVideosByCourseIdQuery(course.id);
+  const [deleteVideo] = useDeleteVideoMutation();
+
+  const handleDeleteVideo = async (videoId: string) => {
+    if (window.confirm("האם אתה בטוח שברצונך למחוק את הסרטון?")) {
+      try {
+        await deleteVideo(videoId).unwrap();
+      } catch (error) {
+        console.error("שגיאה במחיקת הסרטון:", error);
+      }
+    }
+  };
 
   return (
     <TableRow
@@ -106,14 +118,29 @@ const CourseRow: React.FC<{
           <Typography>טוען סרטונים...</Typography>
         ) : videos && videos.length > 0 ? (
           <Stack spacing={1}>
-            <Chip 
-              label={`${videos.length} סרטונים`} 
-              color="primary" 
-              variant="outlined" 
-              size="small" 
+            <Chip
+              label={`${videos.length} סרטונים`}
+              color="primary"
+              variant="outlined"
+              size="small"
             />
             {videos.map((video: CourseVideo) => (
-              <VideoWithOverlay key={video.id} src={video.videoUrl} />
+              <Box key={video.id} sx={{ position: "relative" }}>
+                <VideoWithOverlay src={video.video_url} />
+                <IconButton
+                  size="small"
+                  sx={{
+                    position: "absolute",
+                    top: 4,
+                    right: 4,
+                    bgcolor: "rgba(255,255,255,0.7)",
+                    ":hover": { bgcolor: "rgba(255,0,0,0.7)" },
+                  }}
+                  onClick={() => handleDeleteVideo(video.id)}
+                >
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Box>
             ))}
           </Stack>
         ) : (
@@ -123,10 +150,10 @@ const CourseRow: React.FC<{
       <TableCell>{course.subject}</TableCell>
       <TableCell>{course.lecturer}</TableCell>
       <TableCell>
-        <Chip 
-          label={course.isActive ? "פעיל" : "לא פעיל"} 
-          color={course.isActive ? "success" : "default"} 
-          size="small" 
+        <Chip
+          label={course.isActive ? "פעיל" : "לא פעיל"}
+          color={course.isActive ? "success" : "default"}
+          size="small"
         />
       </TableCell>
       <TableCell>

@@ -3,10 +3,10 @@ export interface CourseVideo {
   course_id: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
   title: string;            // כותרת הסרטון
   description: string;      // תיאור הסרטון
-  videoUrl: string;         // כתובת URL של הסרטון
-  videoPath?: string;       // נתיב בקובץ (ב-Bucket) - אופציונלי
+  video_url: string;         // כתובת URL של הסרטון
+  video_path?: string;       // נתיב בקובץ (ב-Bucket) - אופציונלי
   duration: number;         // משך הסרטון בשניות
-  orderInCourse: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
+  order_in_course: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
 }
 
 

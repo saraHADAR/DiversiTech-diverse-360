@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Course, CourseVideo } from "../../../../types/coursesTypes";
 import { useUpdateCourseMutation } from "../../../courses/coursesApi";
+import { useUpdateVideoMutation } from "../../videosApiSlice"; // נוספה קריאה לוידאו
 import {
   courseFormSchema,
   CourseSchemaType,
@@ -20,20 +21,25 @@ import {
 
 type Props = {
   editCourse: Course;
-  videos: CourseVideo[]; // הוספה של כל הסרטונים הקיימים
+  videos: CourseVideo[];
   setEditCourse: React.Dispatch<React.SetStateAction<Course | null>>;
   onSuccess?: () => void;
 };
 
-const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, onSuccess }) => {
+const EditCourseForm: React.FC<Props> = ({
+  editCourse,
+  videos,
+  setEditCourse,
+  onSuccess,
+}) => {
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
+  const [updateVideo] = useUpdateVideoMutation(); // hook לעדכון וידאו
   const [apiError, setApiError] = useState<string | null>(null);
   const [selectedVideoFiles, setSelectedVideoFiles] = useState<Record<string, File | null>>({});
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<CourseSchemaType>({
     resolver: zodResolver(courseFormSchema),
@@ -52,6 +58,7 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, on
   const onSubmit = async (data: CourseSchemaType) => {
     setApiError(null);
     try {
+      // עדכון פרטי הקורס (ללא וידאו)
       const formData = new FormData();
       formData.append("id", editCourse.id);
       formData.append("title", data.title);
@@ -61,15 +68,27 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, on
       formData.append("lecturer", data.lecturer);
       formData.append("isActive", String(data.isActive));
 
-      // הוספת כל סרטון שצריך לעדכן
-      videos.forEach((video) => {
-        const file = selectedVideoFiles[video.id];
-        if (file) {
-          formData.append(`videos[${video.id}]`, file); // מפתח מיוחד לכל וידאו
-        }
-      });
-
       const updatedCourse = await updateCourse(formData).unwrap();
+
+      // עדכון וידאוים בנפרד (אם יש שינויים)
+      await Promise.all(
+        videos.map(async (video) => {
+          const file = selectedVideoFiles[video.id];
+          if (file) {
+            const videoFormData = new FormData();
+            videoFormData.append("video", file);
+            videoFormData.append("title", video.title);
+            videoFormData.append("description", video.description || "");
+            videoFormData.append("course_id", editCourse.id);
+
+            const updatedVideo = await updateVideo({ id: video.id, formData: videoFormData }).unwrap();
+            console.log("Updated video response:", updatedVideo);
+
+          }
+        })
+      );
+
+      // עדכון הסטייט רק עם הקורס (ללא שינוי בוידאוים)
       setEditCourse(updatedCourse);
 
       if (onSuccess) onSuccess();
@@ -80,11 +99,18 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, on
     }
   };
 
+
   return (
     <Box
       component="form"
       onSubmit={handleSubmit(onSubmit)}
-      sx={{ maxWidth: 600, mx: "auto", display: "flex", flexDirection: "column", gap: 2 }}
+      sx={{
+        maxWidth: 600,
+        mx: "auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+      }}
     >
       <Typography variant="h5">עריכת קורס</Typography>
 
@@ -124,7 +150,12 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, on
       />
 
       <FormControlLabel
-        control={<Checkbox {...register("isActive")} defaultChecked={editCourse.isActive} />}
+        control={
+          <Checkbox
+            {...register("isActive")}
+            defaultChecked={editCourse.isActive}
+          />
+        }
         label="פעיל"
       />
 
@@ -133,7 +164,7 @@ const EditCourseForm: React.FC<Props> = ({ editCourse, videos, setEditCourse, on
         <Box key={video.id} sx={{ border: "1px solid #ddd", p: 2, mb: 2 }}>
           <Typography>כותרת: {video.title}</Typography>
           <Typography>תיאור: {video.description}</Typography>
-          <video width="100%" controls src={video.videoUrl}></video>
+          <video width="100%" controls src={video.video_url}></video>
           <Box mt={1}>
             <Typography>החלף סרטון זה:</Typography>
             <input

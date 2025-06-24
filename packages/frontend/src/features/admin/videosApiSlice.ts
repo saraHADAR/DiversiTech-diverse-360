@@ -27,14 +27,14 @@ const videosApiSlice = apiSlice.injectEndpoints({
       invalidatesTags: ["CourseVideo"],
     }),
 
-    updateVideo: builder.mutation<CourseVideo, { id: string; formData: FormData }>({
-      query: ({ id, formData }) => ({
-        url: `/api/videos/${id}`,
-        method: "PUT",
-        body: formData,
-      }),
-      invalidatesTags: (result, error, { id }) => [{ type: "CourseVideo", id }],
-    }),
+  updateVideo: builder.mutation<CourseVideo, { id: string; formData: FormData }>({
+  query: ({ id, formData }) => ({
+    url: `/api/videos/${id}`,
+    method: "PUT",
+    body: formData,
+  }),
+  invalidatesTags:  ["CourseVideo"],
+}),
 
     deleteVideo: builder.mutation<void, string>({
       query: (id) => ({
