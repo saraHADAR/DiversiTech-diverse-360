@@ -1,5 +1,4 @@
 import dotenv from "dotenv";
-dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
@@ -17,6 +16,7 @@ import app from './app';
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+dotenv.config();
 
 app.use(cors({
   origin: CORS_ORIGIN,
