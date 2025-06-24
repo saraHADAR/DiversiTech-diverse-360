@@ -7,6 +7,7 @@ import ForumPermissionsSelector from "./ForumPermissionsSelector";
 import { jwtDecode } from "jwt-decode";
 import  { useState } from "react";
 import EmojiPicker from "emoji-picker-react";
+import { toast } from "react-toastify";
 
 const token = localStorage.getItem("token");
 
@@ -82,11 +83,11 @@ if (token) {
     try {
       await createForum(newForum).unwrap();
       reset();
-      alert("פורום נוצר בהצלחה!");
+    toast.success("פורום נוצר בהצלחה!");
       
     } catch (e) {
       console.error(e);
-      alert("שגיאה ביצירת הפורום.");
+     toast.error("שגיאה ביצירת הפורום");
     }
   };
 

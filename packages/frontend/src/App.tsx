@@ -15,6 +15,8 @@ import CreateForumPage from './features/forum/components/forumPage';
 import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
  import VideoReveal from './features/courses/components/fileActions';
+ import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
@@ -27,7 +29,7 @@ function App() {
   const handleLogout = () => {
     dispatch(logout());
   };
-  return (
+  return (<>
     <Router>
       <div className="App">
         <header className="App-header">
@@ -72,6 +74,9 @@ function App() {
         </footer>
       </div>
     </Router>
+     <ToastContainer /> 
+    </>
+    
   );
 }
 
