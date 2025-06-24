@@ -2,8 +2,8 @@ import React from "react";
 import { Stack, Box, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import HomeCarousel from "../home/components/HomeCarousel";
-import TipsCarousel from "./components/TipsCarousel";
-import LogoCarousel from "./components/LogoCarousel";
+// import TipsCarousel from "./components/TipsCarousel";
+import ProjectCarousel from "./components/ProjectCarousel";
 import "../../globalComponents/ui/global.css";
 
 const HomePage: React.FC = () => {
@@ -55,17 +55,17 @@ const HomePage: React.FC = () => {
     </Box>
 
     <Box flex={1} minWidth={300}>
-      <Typography
+      {/* <Typography
         variant="h5"
         className="animated-title"
         sx={{ fontWeight: "bold", mb: 0 }} // פה גם הורדתי את המרווח התחתון
       >
         טיפים טכנולוגיים לג'וניורים
-      </Typography>
-      <TipsCarousel
+      </Typography> */}
+      {/* <TipsCarousel
         onSelectProjectCarousel={handleProjectSelect}
         userAcademicCycleId={userAcademicCycleId}
-      />
+      /> */}
     </Box>
   </Box>
 
@@ -79,7 +79,7 @@ const HomePage: React.FC = () => {
     }}
   >
     <Box sx={{ width: "100%", maxWidth: 1000 }}>
-      <LogoCarousel onLogoClick={handleLogoClick} />
+      <ProjectCarousel onLogoClick={handleLogoClick} />
     </Box>
   </Box>
 </Stack>
