@@ -64,7 +64,7 @@ const ProjectsCreateForm: React.FC<ProjectsCreateFormProps> = ({ open, onClose }
       if (!res.ok) throw new Error('שגיאה בעת שליחת הנתונים לשרת');
 
       const data = await res.json();
-      await dispatch(fetchProjects()); // רענון כל הפרויקטים מהשרת
+await dispatch(fetchProjects()); // רענון כל הפרויקטים מהשרת
 
       onClose();
       setTitle('');

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../app/store';
@@ -10,8 +9,8 @@ import ProjectsCreateForm from './ProjectsCreateForm';
 const ProjectsAdmin: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { projects, loading, error } = useSelector((state: RootState) => state.projects);
-
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchProjects());
@@ -51,7 +50,7 @@ const ProjectsAdmin: React.FC = () => {
     <div>
       <ProjectsCreateForm open={showCreateForm} onClose={() => setShowCreateForm(false)} />
 
-    <div style={headerStyle}>
+      <div style={headerStyle}>
         <h2>ניהול פרויקטים</h2>
         <button style={buttonStyle} onClick={() => setShowCreateForm(true)}>
           הוספת פרויקט
@@ -61,14 +60,19 @@ const ProjectsAdmin: React.FC = () => {
       <div style={gridStyle}>
         {validProjects.length > 0 ? (
           validProjects.map(project => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isExpanded={expandedId === project.id}
+              onExpandToggle={() =>
+                setExpandedId(expandedId === project.id ? null : project.id)
+              }
+            />
           ))
         ) : (
           <p>אין פרויקטים להצגה.</p>
         )}
       </div>
-
-  
     </div>
   );
 };
