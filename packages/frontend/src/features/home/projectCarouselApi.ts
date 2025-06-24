@@ -33,7 +33,7 @@ createProjectCarousel: builder.mutation<ProjectItem, ProjectItem>({
 
     updateProjectCarousel: builder.mutation<ProjectItem, ProjectItem>({
       query: (updateProjectCarousel) => ({
-      url: `api/project-carousel/${updateProjectCarousel.id}/permissions`,
+      url: `api/project-carousel/${updateProjectCarousel.id}`,
         method: "PUT",
         body: updateProjectCarousel,
       }),
