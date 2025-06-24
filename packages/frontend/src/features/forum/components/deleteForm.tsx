@@ -7,47 +7,82 @@ interface DeleteFormProps {
   forum: Forum | null;
   currentUserId: string | null;
   isAdmin: boolean;
+  onsave: () => void;
 }
 
-const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin }) => {
+const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin, onsave }) => {
   const [deleteForum, { isLoading: isDeleting, isError }] = useDeleteForumMutation();
   const [errorMessage, setErrorMessage] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
+  const [openSuccessDialog, setOpenSuccessDialog] = useState(false); 
   const [openErrorDialog, setOpenErrorDialog] = useState(false);
-
+  const [hasErrorOccurred, setHasErrorOccurred] = useState(false);
+  
   useEffect(() => {
     setOpenDialog(true);
   }, []);
-
+  
   const handleDelete = async () => {
-    if(forum){
-    if (forum.created_by_user_id === currentUserId || isAdmin) {
-      try {
-        await deleteForum(forum.id).unwrap();
-        alert('הטופס נמחק בהצלחה');
+    if (forum) {
+      if (forum.created_by_user_id === currentUserId || isAdmin) {
+        try {
+          await deleteForum(forum.id).unwrap();
+          setOpenDialog(false);
+          setOpenSuccessDialog(true); 
+        } catch (error: any) {
+  setOpenDialog(false);
+  if (error?.status === 500) {
+    setErrorMessage('אין לך הרשאות למחוק טופס זה');
+  } else {
+    setErrorMessage('שגיאה במחיקת הטופס');
+  }
+  setHasErrorOccurred(true);
+}
+      } else {
         setOpenDialog(false);
-      } catch (error) {
-        setErrorMessage('שגיאה במחיקת הטופס');
+        setErrorMessage('אין לך הרשאות למחוק טופס זה');
+        setHasErrorOccurred(true);
       }
-    } else {
-      setErrorMessage('אין לך הרשאות למחוק טופס זה');
-    }}
+    }
+  };
+
+  const cancelDelete = () => {
+    setOpenDialog(false);
+    onsave();
   };
 
   useEffect(() => {
     if (errorMessage) {
       setOpenErrorDialog(true);
-      cancelDelete()
       const timer = setTimeout(() => {
-        setOpenErrorDialog(false);
-        setErrorMessage('');
+        closeErrorDialog();
       }, 2500);
       return () => clearTimeout(timer);
     }
   }, [errorMessage]);
 
-  const cancelDelete = () => {
-    setOpenDialog(false);
+  useEffect(() => {
+    if (openSuccessDialog) {
+      const timer = setTimeout(() => {
+        closeSuccessDialog();
+         window.location.reload();
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [openSuccessDialog]);
+
+  const closeErrorDialog = () => {
+    setOpenErrorDialog(false);
+    setErrorMessage('');
+    if (hasErrorOccurred) {
+      onsave();
+      setHasErrorOccurred(false);
+    }
+  };
+  
+  const closeSuccessDialog = () => {
+    setOpenSuccessDialog(false);
+    onsave();
   };
 
   return (
@@ -68,8 +103,20 @@ const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin }
           </Button>
         </DialogActions>
       </Dialog>
-
-      <Dialog open={openErrorDialog} onClose={() => setOpenErrorDialog(false)}>
+      <Dialog open={openSuccessDialog} >
+        <DialogTitle>הצלחה</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            הפורום נמחק בהצלחה!
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeSuccessDialog} color="primary">
+            סגור
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={openErrorDialog} onClose={closeErrorDialog}>
         <DialogTitle>שגיאה</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -77,7 +124,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({ forum, currentUserId, isAdmin }
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenErrorDialog(false)} color="primary">
+          <Button onClick={closeErrorDialog} color="primary">
             סגור
           </Button>
         </DialogActions>

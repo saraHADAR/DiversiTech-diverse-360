@@ -32,28 +32,10 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const navigate = useNavigate();
 
 
-  const userId = useSelector((state: RootState) => state.auth.user?.id);
-  const userrole = useSelector((state: RootState) => state.auth.user?.role);
+  // const userId = useSelector((state: RootState) => state.auth.user?.id);
+  // const userrole = useSelector((state: RootState) => state.auth.user?.role);
 
-  const {
-    data: viewedForumIds = [],
-    isLoading: isLoadingViews,
-    error: viewedForumsError,
-  } = useGetViewedForumIdsByUserQuery(userId ?? "", {
-    skip: !userId,
-  });
-
-  if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
-  if (error || viewedForumsError) return <p>שגיאה בטעינת פורומים</p>;
-
-  const enrichedForums = forums.map((forum) => ({
-    ...forum,
-    wasOpened: viewedForumIds.includes(forum.id),
-  }));
-  const handleEditClick = (forumId: string) => {
-    setEditingForumId(forumId);
-  };
-
+  
   const handleEditCancel = () => {
     setEditingForumId(null);
   };
@@ -61,6 +43,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleDeleteClick = (forumId: string) => {
     setDeleteForumId(forumId);
   };
+  const handleDeleteCencel=()=>{
+    setDeleteForumId(null);
+  }
   const filteredForums = (forums ?? []).filter((forum) =>
     forum.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -69,15 +54,15 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const forumToEdit = forums?.find((f) => f.id === editingForumId) ?? null;
   const forumToDelete = forums?.find((f) => f.id === DeleteForumId) ?? null;
 
-  // const token = localStorage.getItem('token');
-  // let userRole: string | null = null;
-  // let usersId: string | null = null;
+  const token = localStorage.getItem('token');
+  let userrole: string | null = null;
+  let userId: string | null = null;
 
-  // if (token) {
-  //   const decodedToken = jwtDecode<CustomJwtPayload>(token);
-  //   userRole = decodedToken.role;
-  //   usersId = decodedToken.userId;
-  // }
+  if (token) {
+    const decodedToken = jwtDecode<CustomJwtPayload>(token);
+    userrole = decodedToken.role;
+    userId = decodedToken.userId;
+  }
 
    if (userrole === "manager") {
     setisAdmin(true);
@@ -87,8 +72,23 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleViewDetails = (forumId: string) => {
     navigate(`/forums/${forumId}`);
   };
-
+const {
+    data: viewedForumIds = [],
+    isLoading: isLoadingViews,
+    error: viewedForumsError,
+  } = useGetViewedForumIdsByUserQuery(userId ?? "", {
+    skip: !userId,
+  });
   
+if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
+  if (error || viewedForumsError) return <p>שגיאה בטעינת פורומים</p>;
+const enrichedForums = forums.map((forum) => ({
+    ...forum,
+    wasOpened: viewedForumIds.includes(forum.id),
+  }));
+  const handleEditClick = (forumId: string) => {
+    setEditingForumId(forumId);
+  };
 
   return (
     <div>
@@ -117,20 +117,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           backgroundColor: "#f0f0f0",
         }}
       >
-
-        <input
-          type="text"
-          placeholder="חפש פורום..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "0.5rem",
-            marginBottom: "1rem",
-            borderRadius: "8px",
-            border: "1px solid #ccc",
-          }}
-        />
         {filteredForums.map((forum: Forum) => (
 
           <div key={forum.id} style={{ marginBottom: "20px" }}>
@@ -155,7 +141,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           </Modal>
         )}
         {DeleteForumId && (
-          <DeleteForm forum={forumToDelete} currentUserId={userId ?? null} isAdmin={isAdmin} /> 
+          <DeleteForm forum={forumToDelete} currentUserId={userId } isAdmin={isAdmin} onsave={handleDeleteCencel}/> 
         )}
       </div>
     </div>
