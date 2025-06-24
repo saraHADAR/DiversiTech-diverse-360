@@ -2,7 +2,8 @@ import { Forum } from '../models/ForumModel';
 import { supabase } from '../config/supabaseConfig';
 
 export class ForumMessageService {
-  private readonly tableName = 'forum';
+  private readonly tableName = 'forum messages';
+
 
   async addForumMessage(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<Forum> {
     const { data, error } = await supabase

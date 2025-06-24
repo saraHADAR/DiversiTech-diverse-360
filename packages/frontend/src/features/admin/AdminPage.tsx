@@ -30,6 +30,15 @@ const AdminPage = () => {
         >
           קורסים
         </NavLink>
+        <NavLink
+          to="carousels"
+          style={({ isActive }) => ({
+            fontWeight: isActive ? 'bold' : 'normal',
+            
+          })}
+        >
+          קרוסלות
+        </NavLink>
       </nav>
 
 

@@ -1,12 +1,10 @@
 import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
-import { Course } from "../models/CourseModel";
-import multer from "multer";
-
-const upload = multer({ storage: multer.memoryStorage() });
+import { videoService } from "../services/videoService";
+import { Course, CourseVideo } from "../models/CourseModel";
 
 export class CourseController {
-  
+
   async getCourseByCategory(req: Request, res: Response): Promise<void> {
     try {
       const category = req.params.category;
@@ -22,7 +20,7 @@ export class CourseController {
     }
   }
 
-  async getCoursesBySubject(req: Request, res: Response){
+  async getCoursesBySubject(req: Request, res: Response) {
     try {
       const subject = req.params.subject;
       const courses = await courseService.getCoursesBySubject(subject);
@@ -48,7 +46,7 @@ export class CourseController {
     }
   }
 
-  async getCourseBtTitle(req: Request, res: Response): Promise<void>{
+  async getCourseBtTitle(req: Request, res: Response): Promise<void> {
     try {
       const title = req.params.title;
       if (!title) {
@@ -67,7 +65,7 @@ export class CourseController {
     }
   }
 
-  async getAllCourses(req: Request, res: Response): Promise<void>{
+  async getAllCourses(req: Request, res: Response): Promise<void> {
     try {
       const courses: Course[] = await courseService.getAllCourses();
       res.status(200).json(courses);
@@ -77,10 +75,24 @@ export class CourseController {
     }
   }
 
+  async getVideosByCourseId(req: Request, res: Response): Promise<void> {
+    const { course_id } = req.params;
+    try {
+      if (!course_id) {
+        res.status(400).json({ message: 'Missing courseId param' });
+        return;
+      }
+
+      const videos: CourseVideo[] = await videoService.getVideosByCourseId(course_id);
+      res.status(200).json(videos);
+    } catch (error: any) {
+      console.error('Error fetching videos:', error);
+      res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+  }
+
   async updateCourseController(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
-    console.log("req.file:", req.file);
-
     try {
       if (!id || typeof id !== 'string') {
         res.status(400).json({ message: 'Invalid course id' });
@@ -93,22 +105,8 @@ export class CourseController {
         uploadedAt: req.body.uploadedAt ? new Date(req.body.uploadedAt) : undefined,
       };
 
-      let newVideoBuffer: Buffer | undefined = undefined;
-      let originalFileName: string | undefined = undefined;
-
-      if (req.file) {
-        newVideoBuffer = req.file.buffer;
-        originalFileName = req.file.originalname;
-      }
-
-      const updatedCourse: Course[] = await courseService.updateCourse(
-        id,
-        updatedData,
-        newVideoBuffer,
-        originalFileName
-      );
-
-      res.status(200).json(updatedCourse);
+      const updatedCourse: Course = await courseService.updateCourse(id, updatedData);
+      res.status(200).json({ message: 'הקורס עודכן בהצלחה', data: updatedCourse });
     } catch (error: any) {
       console.error('❌ Error updating course:', error);
       res.status(500).json({ message: error.message || 'Internal server error' });
@@ -117,17 +115,13 @@ export class CourseController {
 
   async CreateCourse(req: Request, res: Response): Promise<void> {
     try {
-      console.log("hii");
       const courseData = {
         ...req.body,
         isActive: req.body.isActive === 'true',
-        uploadedAt: req.body.uploadedAt ? new Date(req.body.uploadedAt) : undefined,
+        uploadedAt: req.body.uploadedAt ? new Date(req.body.uploadedAt) : new Date(),
       };
-      const videoFile = req.file?.buffer;
-      const originalFileName = req.file?.originalname;
 
-      const result = await courseService.createCourse(courseData, videoFile, originalFileName);
-
+      const result = await courseService.createCourse(courseData);
       res.status(201).json({ message: 'קורס נוצר בהצלחה', data: result });
     } catch (error: any) {
       console.error('Error creating course:', error);
@@ -135,23 +129,41 @@ export class CourseController {
     }
   }
 
-  async DeleteCourse(req: Request, res: Response) {
+  async DeleteCourse(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
     try {
       if (!id) {
-        return res.status(400).json({ error: 'Missing course id in request params' });
+        res.status(400).json({ error: 'Missing course id in request params' });
+        return;
       }
+
+      // קודם כל מחיקת כל הוידאוים של הקורס
+      await videoService.deleteVideosByCourseId(id);
+      console.log("✔ All videos deleted for course id:", id);
+
+      const remainingVideos = await videoService.getVideosByCourseId(id);
+      console.log('Remaining videos after delete:', remainingVideos);
+
+      if (remainingVideos.length > 0) {
+        throw new Error('Videos still exist after delete');
+      }
+      // ואז מחיקת הקורס עצמו
       const success = await courseService.deleteCourse(id);
       if (!success) {
-        return res.status(404).json({ error: 'Course not found' });
+        res.status(404).json({ error: 'Course not found' });
+        return;
       }
-      return res.status(200).json({ message: 'Course deleted successfully' });
+
+      res.status(200).json({ message: 'Course and its videos deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting course:', error);
-      return res.status(500).json({
+      res.status(500).json({
         error: 'Failed to delete course',
         details: error.message || error.toString()
       });
     }
   }
+
+
+
 }

@@ -6,3 +6,4 @@ export interface ForumMessage {
   sent_at: string; 
   updated_at: string | null; 
 }
+

@@ -46,12 +46,12 @@ export const getInformationCarouselServiceByExactTitle = async (req: Request, re
 };
 
 
-export const updateInformationCarouselPermissions = async (req: Request, res: Response) => {
+export const updateInformationCarousel= async (req: Request, res: Response) => {
   const { id } = req.params;
   const updates = req.body; // מצפה לקבל את כל השדות לעדכון
 
   try {
-    const updatedForum = await informationCarouselService.updateInformationCarouselPermissions(id, updates);
+    const updatedForum = await informationCarouselService.updateInformationCarousel(id, updates);
     res.json(updatedForum);
   } catch (error) {
     res.status(500).json({ error: 'Failed to update Carousel' });

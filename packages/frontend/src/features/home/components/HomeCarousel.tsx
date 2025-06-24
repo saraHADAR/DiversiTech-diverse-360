@@ -121,7 +121,7 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
           <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
             <Button
               variant="contained"
-              onClick={() => navigate(`/info/${currentItem._id}`)}
+              onClick={() => navigate(`/info/${currentItem.id}`)}
               sx={{
                 borderRadius: 50,
                 textTransform: "none",
