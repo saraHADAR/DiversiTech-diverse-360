@@ -28,7 +28,7 @@ export default function MessageInput({ forumId }: { forumId: string }) {
     setMessage("");
     } catch (error: any) {
     console.error("שגיאה בשליחת הודעה:", error);
-    alert("אירעה שגיאה בשליחת ההודעה, נא לנסות שוב.");
+    
   }
 
   };
@@ -51,8 +51,9 @@ export default function MessageInput({ forumId }: { forumId: string }) {
       }}
     >
       {/* שליחה */}
-      <button type="submit" style={{ background: "none", border: "none", cursor: "pointer" }}>
-        <Send size={20} style={{ transform: "rotate(180deg)", color: "#a0a0a0" }} />
+      <button type="submit" disabled={message.trim() === ""} style={{ background: "none", border: "none", cursor: message.trim() === "" ? "not-allowed" : "pointer", }}>
+        <Send size={20} style={{ transform: "rotate(180deg)", color: message.trim() === "" ? "#a0a0a0" : "#444444",
+}} />
       </button>
 
       {/* אייקונים */}

@@ -4,6 +4,7 @@ import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import MessageInput from "../components/messageInput";
 import AddForum from "../components/AddForum";
+import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
   useGetViewedForumIdsByUserQuery,
@@ -13,7 +14,10 @@ import { RootState } from "../../../app/store";
 export default function ForumPage() {
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
-
+const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
+  useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
+    skip: !selectedForum?.id,
+  });
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const { refetch: refetchViewedForums } = useGetViewedForumIdsByUserQuery(
     userId ?? "",
@@ -117,28 +121,33 @@ export default function ForumPage() {
                 <h2>{selectedForum.title}</h2>
                 <p style={{ color: "#666" }}>{selectedForum.description}</p>
 
-                <div style={{ marginTop: "2rem" }}>
-                  {selectedForum.messages?.length === 0 ? (
-                    <p>אין הודעות עדיין בפורום זה</p>
-                  ) : (
-                    selectedForum.messages?.map((msg) => (
-                      <div
-                        key={msg.id}
-                        style={{
-                          marginBottom: "1rem",
-                          borderBottom: "1px solid #ccc",
-                          paddingBottom: "0.5rem",
-                        }}
-                      >
-                        <p>
-                          <strong>{msg.sender.name}</strong> –{" "}
-                          {new Date(msg.createdAt).toLocaleString()}
-                        </p>
-                        <p>{msg.content}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
+              <div style={{ marginTop: "2rem" }}>
+  {isLoadingMessages ? (
+    <p>טוען הודעות...</p>
+  ) : messagesError ? (
+    <p>שגיאה בטעינת ההודעות</p>
+  ) : messages.length === 0 ? (
+    <p>אין הודעות עדיין בפורום זה</p>
+  ) : (
+    messages.map((msg) => (
+      <div
+        key={msg.id}
+        style={{
+          marginBottom: "1rem",
+          borderBottom: "1px solid #ccc",
+          paddingBottom: "0.5rem",
+        }}
+      >
+        <p>
+          <strong>משתמש {msg.sender_id}</strong> –{" "}
+          {new Date(msg.sent_at).toLocaleString()}
+        </p>
+        <p>{msg.content}</p>
+      </div>
+    ))
+  )}
+</div>
+
               </div>
 
               <div style={{ paddingTop: "1rem", borderTop: "1px solid #ccc" }}>
@@ -178,7 +187,7 @@ export default function ForumPage() {
                 maxWidth: "500px",
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
                 animation: "fadeIn 0.3s ease",
-              }}
+              }} 
             >
               <button
                 onClick={() => setShowForm(false)}
