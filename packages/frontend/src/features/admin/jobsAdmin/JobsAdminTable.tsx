@@ -28,17 +28,14 @@ const JobsAdminTable: React.FC = () => {
   const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   const open = Boolean(anchorEl);
-
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>, jobId: string) => {
     setAnchorEl(event.currentTarget);
     setSelectedJobId(jobId);
   };
-
   const handleMenuClose = () => {
     setAnchorEl(null);
     setSelectedJobId(null);
   };
-
   const handleDelete = async () => {
     if (!selectedJobId) return;
     const confirmDelete = window.confirm('האם את בטוחה שברצונך למחוק את המשרה?');
@@ -51,10 +48,8 @@ const JobsAdminTable: React.FC = () => {
       console.error(err);
     }
   };
-
   if (isLoading) return <p>טוען משרות...</p>;
   if (error) return <p>שגיאה בטעינת המשרות</p>;
-
   return (
     <>
       <TableContainer component={Paper} sx={{ mt: 4 }}>
@@ -126,5 +121,4 @@ const JobsAdminTable: React.FC = () => {
     </>
   );
 };
-
 export default JobsAdminTable;

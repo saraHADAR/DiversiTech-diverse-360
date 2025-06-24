@@ -32,11 +32,14 @@ createInfoCarousel: builder.mutation<InfoItem, InfoItem>({
 }),
 
     updateInfoCarousel: builder.mutation<InfoItem, InfoItem>({
-      query: (updateInfoCarousel) => ({
-      url: `api/info-carousel/${updateInfoCarousel.id}/permissions`,
-        method: "PUT",
-        body: updateInfoCarousel,
-      }),
+      query: (infoCarousel) => {
+        if (!infoCarousel.id) throw new Error("Missing _id in infoCarousel");
+        return {
+          url: `api/info-carousel/${infoCarousel.id}`,
+          method: "PUT",
+          body: infoCarousel,
+        };
+      },
       invalidatesTags: ["InfoCarousel"],
     }),
 

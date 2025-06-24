@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Forum } from "./forumTypes"; // שים לב: צריך גם לשנות את שם הקובץ בעתיד
+import { Forum } from "./forumTypes";
 
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -7,6 +7,18 @@ const forumApiSlice = apiSlice.injectEndpoints({
     getAllForums: builder.query<Forum[], void>({
       query: () => "api/forums",
       providesTags: ["Forum"],
+    }),
+
+    getViewedForumIdsByUser: builder.query<string[], string>({
+      query: (userId) => `api/forums/viewed?user_id=${userId}`,
+    }),
+
+    markForumViewed: builder.mutation<void, { forum_id: string; user_id: string }>({
+      query: ({ forum_id, user_id }) => ({
+        url: "/api/forums/mark-viewed",
+        method: "POST",
+        body: { forum_id, user_id },
+      }),
     }),
 
     getForumById: builder.query<Forum, string>({
@@ -19,21 +31,21 @@ const forumApiSlice = apiSlice.injectEndpoints({
       providesTags: ["Forum"],
     }),
 
-createForum: builder.mutation<Forum, Forum>({
-  query: (newForum) => {
-    const {id,created_at,updated_at,...forumToInsert} = newForum;
-    return {
-      url: "api/forums",
-      method: "POST",
-      body: forumToInsert
-    };
-  },
-  invalidatesTags: ["Forum"],
-}),
+    createForum: builder.mutation<Forum, Forum>({
+      query: (newForum) => {
+        const { id, created_at, updated_at, ...forumToInsert } = newForum;
+        return {
+          url: "api/forums",
+          method: "POST",
+          body: forumToInsert
+        };
+      },
+      invalidatesTags: ["Forum"],
+    }),
 
     updateForum: builder.mutation<Forum, Forum>({
       query: (updatedForum) => ({
-      url: `api/forums/${updatedForum.id}/permissions`,
+        url: `api/forums/${updatedForum.id}/permissions`,
         method: "PUT",
         body: updatedForum,
       }),
@@ -52,6 +64,8 @@ createForum: builder.mutation<Forum, Forum>({
 
 export const {
   useGetAllForumsQuery,
+  useGetViewedForumIdsByUserQuery,
+  useMarkForumViewedMutation,
   useGetForumByIdQuery,
   useGetForumByTitleQuery,
   useCreateForumMutation,

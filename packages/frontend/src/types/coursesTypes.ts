@@ -9,15 +9,16 @@ export interface CourseVideo {
   order_in_course: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
 }
 
-
 export interface Course {
   id: string;             // מזהה ייחודי של הקורס (UUID)
   title: string;          // שם הקורס
-  description: string;    // תיאור הקורס
+  description?: string;   // תיאור הקורס (אופציונלי)
   uploadedAt: Date;       // תאריך העלאה
   isActive: boolean;      // האם הקורס פעיל
   subject: string;        // נושא הקורס (למשל: Frontend)
   lecturer: string;       // שם המרצה
+  videoUrl?: string;      // ה-URL לצפייה, מחושב בשרת ומגיע ללקוח (אופציונלי)
+  videoPath?: string;     // הנתיב ב-Supabase Storage, אופציונלי
 }
 
 export interface OPTIONS {
