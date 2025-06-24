@@ -23,7 +23,6 @@ const store = configureStore({
 
     },
     middleware: (getDefaultMiddleware) => {
-
         return getDefaultMiddleware().concat(apiSlice.middleware)
             .concat(authApi.middleware)
             .concat(adminJobsApi.middleware);

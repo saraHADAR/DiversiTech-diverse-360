@@ -1,6 +1,5 @@
 import React from 'react'
-import { Course } from '../coursesTypes';
-import { Button } from '@mui/material';
+import { Course } from '../../../types/coursesTypes';
 import { Link } from 'react-router-dom';
 interface CourseCardProps {
   course: Course;

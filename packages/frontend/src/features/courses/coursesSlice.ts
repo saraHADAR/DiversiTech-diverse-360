@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import { Course } from "./coursesTypes";
+import { Course } from "../../types/coursesTypes";
 export interface CourseState {
   courses: Course[];
 }
