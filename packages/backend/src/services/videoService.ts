@@ -2,7 +2,19 @@ import { CourseVideo } from "../models/CourseModel";
 import { supabase } from '../config/supabaseConfig';
 
 const TABLE_NAME = 'course_videos';
-const STORAGE_BUCKET = 'course-videos'; // שם הבאקט ב-Supabase Storage
+const STORAGE_BUCKETS = {
+  video: 'course-videos',
+  audio: 'course-audios',
+};
+
+const CONTENT_TYPES: Record<string, string> = {
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+  webm: 'video/webm',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  aac: 'audio/aac',
+};
 
 export const videoService = {
   async getVideosByCourseId(course_id: string): Promise<CourseVideo[]> {
@@ -11,7 +23,18 @@ export const videoService = {
       .select('*')
       .eq('course_id', course_id);
     if (error) throw error;
-    return data as CourseVideo[];
+
+    // מיפוי שדות ל-snake_case לפי המודל
+    return (data || []).map((item: any) => ({
+      id: item.id,
+      course_id: item.course_id,
+      title: item.title,
+      description: item.description,
+      video_url: item.video_url,
+      video_path: item.video_path,
+      duration: item.duration,
+      order_in_course: item.order_in_course,
+    })) as CourseVideo[];
   },
 
   async getVideoById(id: string): Promise<CourseVideo | null> {
@@ -38,16 +61,15 @@ export const videoService = {
       .from(TABLE_NAME)
       .select('video_path')
       .eq('course_id', course_id);
-
     if (fetchError) throw fetchError;
 
     for (const video of videos || []) {
       if (video.video_path) {
         const { error: deleteError } = await supabase.storage
-          .from(STORAGE_BUCKET)
+          .from(STORAGE_BUCKETS.video)
           .remove([video.video_path]);
         if (deleteError) {
-          console.error('Error deleting video file from storage:', deleteError);
+          console.error('Error deleting file from storage:', deleteError);
         }
       }
     }
@@ -56,10 +78,9 @@ export const videoService = {
       .from(TABLE_NAME)
       .delete()
       .eq('course_id', course_id);
-
     if (error) throw error;
 
-    console.log('Deleted videos from DB and storage for course:', course_id);
+    console.log('Deleted files from DB and storage for course:', course_id);
     return true;
   },
 
@@ -68,35 +89,32 @@ export const videoService = {
     updatedData: Partial<Pick<CourseVideo, 'title' | 'description'>>,
     newFileBuffer?: Buffer,
     originalFileName?: string,
-    oldFilePath?: string
+    oldFilePath?: string,
+    fileType: 'video' | 'audio' = 'video'
   ): Promise<CourseVideo[]> {
-    // אם יש קובץ חדש, נמחק את הישן מה־Storage
+    // אם יש קובץ חדש, נמחק את הישן מה־Storage ונעלה את החדש
     if (newFileBuffer && originalFileName && oldFilePath) {
+      // מחיקת הקובץ הישן
       const rem = await supabase.storage
-        .from(STORAGE_BUCKET)
+        .from(STORAGE_BUCKETS[fileType])
         .remove([oldFilePath]);
       if (rem.error) throw rem.error;
 
-      // מייצרים נתיב חדש
+      // יצירת נתיב חדש עם סיומת
       const ext = originalFileName.split('.').pop();
       const filePath = `${id}-${Date.now()}.${ext}`;
-      const contentType: Record<string,string> = {
-        mp4: 'video/mp4',
-        mov: 'video/quicktime',
-        webm: 'video/webm'
-      };
-      const ct = contentType[ext!] || 'application/octet-stream';
+      const contentType = CONTENT_TYPES[ext?.toLowerCase() || ''] || 'application/octet-stream';
 
+      // העלאת הקובץ החדש
       const up = await supabase.storage
-        .from(STORAGE_BUCKET)
-        .upload(filePath, newFileBuffer, { contentType: ct, upsert: true });
+        .from(STORAGE_BUCKETS[fileType])
+        .upload(filePath, newFileBuffer, { contentType, upsert: true });
       if (up.error) throw up.error;
 
-      // נעדכן גם את עמודת video_path
+      // עדכון הנתיב בעדכון הנתונים
       (updatedData as any).video_path = filePath;
     }
 
-    // בשלב הזה updatedData מכיל title, description ואולי video_path
     const { data, error } = await supabase
       .from(TABLE_NAME)
       .update(updatedData)
@@ -106,7 +124,7 @@ export const videoService = {
     return data as CourseVideo[];
   },
 
-  async deleteVideo(id: string): Promise<boolean> {
+  async deleteVideo(id: string, fileType: 'video' | 'audio' = 'video'): Promise<boolean> {
     const { data: video, error: fetchError } = await supabase
       .from(TABLE_NAME)
       .select('video_path')
@@ -116,10 +134,10 @@ export const videoService = {
 
     if (video?.video_path) {
       const { error: deleteError } = await supabase.storage
-        .from(STORAGE_BUCKET)
+        .from(STORAGE_BUCKETS[fileType])
         .remove([video.video_path]);
       if (deleteError) {
-        console.error('Error deleting video file from storage:', deleteError);
+        console.error('Error deleting file from storage:', deleteError);
       }
     }
 
