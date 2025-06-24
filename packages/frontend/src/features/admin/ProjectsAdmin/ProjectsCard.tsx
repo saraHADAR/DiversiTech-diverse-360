@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Card,
-  CardMedia,
-  CardContent,
-  Typography,
-  Button,
-  CardActions,
-  Collapse,
-  Box
+  Card, CardMedia, CardContent, Typography,
+  Button, CardActions, Collapse, Box
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -75,7 +69,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpand
             onClick={onExpandToggle}
             endIcon={<ExpandMoreIcon />}
           >
-            פרטים
+            {isExpanded ? 'סגור' : 'פרטים'}
           </Button>
           <Button
             size="small"

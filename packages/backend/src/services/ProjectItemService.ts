@@ -5,19 +5,16 @@ import { v4 as uuid } from 'uuid';
 
 const tableName = 'projectitems';
 
-// סכמת ולידציה ליצירה (בלי imageUrl)
 const ProjectSchema = z.object({
   title: z.string().min(1, "כותרת נדרשת"),
   description: z.string().optional(),
-  linkUrl: z.string().url("כתובת לא חוקית").optional(),
+  linkUrl: z.string().url("כתובת לא חוקית").optional().nullable(),
   isActive: z.boolean(),
 });
 
-// סכמת ולידציה לעדכון
 const ProjectUpdateSchema = ProjectSchema.partial();
 
 export const ProjectService = {
-  // קבלת כל הפרויקטים
   async getAllProjects(): Promise<Project[]> {
     const { data, error } = await supabase
       .from(tableName)
@@ -32,7 +29,6 @@ export const ProjectService = {
     return data || [];
   },
 
-  // מחיקת פרויקט
   async deleteProjectById(id: string): Promise<void> {
     const { error } = await supabase
       .from(tableName)
@@ -45,29 +41,46 @@ export const ProjectService = {
     }
   },
 
-  // עדכון פרויקט
-  async updateProject(id: string, updatedData: Partial<Project>): Promise<Project[]> {
+  async updateProject(id: string, updatedData: any, file?: Express.Multer.File): Promise<Project[]> {
     const validation = ProjectUpdateSchema.safeParse(updatedData);
     if (!validation.success) {
       console.error("❌ שגיאת ולידציה בעדכון:", validation.error.flatten().fieldErrors);
       throw new Error("נתונים לעדכון לא תקינים");
     }
 
+    let imageUrl = updatedData.imageUrl;
+
+    if (file) {
+      const filePath = `images/${Date.now()}_${file.originalname}`;
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, file.buffer, {
+          contentType: file.mimetype,
+        });
+      console.log(`📤 מעלה קובץ (עדכון): ${filePath}`);
+      if (uploadError) {
+        console.error('❌ שגיאה בהעלאת קובץ:', uploadError);
+        throw new Error('שגיאה בהעלאת תמונה');
+      }
+
+      const { data: urlData } = supabase.storage.from('images').getPublicUrl(filePath);
+      imageUrl = urlData.publicUrl;
+    }
+
     const { data, error } = await supabase
       .from(tableName)
-      .update(validation.data)
+      .update({ ...validation.data, imageUrl })
       .eq('id', id)
       .select();
 
     if (error) {
-      console.error('❌ שגיאה בעדכון:', error);
-      throw new Error('שגיאה בעדכון פרויקט');
+      console.error('❌ שגיאה בעדכון פרויקט:', error);
+      throw new Error(error.message);
     }
 
     return data as Project[];
   },
 
-  // יצירת פרויקט חדש עם קובץ תמונה בלבד
   async createProject(body: any, file?: Express.Multer.File): Promise<Project> {
     // ולידציה לנתונים
     const validation = ProjectSchema.safeParse(body);
@@ -94,6 +107,7 @@ export const ProjectService = {
           contentType: file.mimetype,
         });
 
+      console.log(`📤 מעלה קובץ: ${filePath}`);
       if (uploadError) {
         console.error('❌ שגיאה בהעלאת קובץ:', uploadError);
         throw new Error('שגיאה בהעלאת תמונה');
@@ -117,4 +131,5 @@ export const ProjectService = {
     return data?.[0];
   }
 
-};
+}
+

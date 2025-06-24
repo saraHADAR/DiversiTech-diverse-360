@@ -8,7 +8,11 @@ import {
   Typography,
   Box,
   Fade,
-  Paper
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -21,16 +25,16 @@ const DeleteProjectButton: React.FC<Props> = ({ id }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false); // עבור הדיאלוג
 
   const handleDelete = async () => {
     setError(null);
-    const confirmed = window.confirm("האם את בטוחה שברצונך למחוק את הפרויקט?");
-    if (!confirmed) return;
+    setIsDeleting(true);
 
     try {
-      setIsDeleting(true);
       await dispatch(removeProject(id)).unwrap();
       setDeleted(true);
+      setConfirmOpen(false);
     } catch (err: any) {
       console.error("שגיאה במחיקה:", err);
       setError(err?.message || "שגיאה לא ידועה");
@@ -43,17 +47,12 @@ const DeleteProjectButton: React.FC<Props> = ({ id }) => {
     <>
       <Box sx={{ position: "absolute", top: 10, left: 10 }}>
         {deleted ? (
-          <Button
-            size="small"
-            variant="outlined"
-            color="success"
-            disabled
-          >
+          <Button size="small" variant="outlined" color="success" disabled>
             ✅ נמחק
           </Button>
         ) : (
           <Button
-            onClick={handleDelete}
+            onClick={() => setConfirmOpen(true)}
             disabled={isDeleting}
             size="small"
             variant="contained"
@@ -75,6 +74,32 @@ const DeleteProjectButton: React.FC<Props> = ({ id }) => {
           </Button>
         )}
       </Box>
+
+      {/* דיאלוג אישור מחיקה */}
+      <Dialog
+        open={confirmOpen}
+        onClose={() => !isDeleting && setConfirmOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>אישור מחיקה</DialogTitle>
+        <DialogContent>
+          <Typography>האם אתה בטוח שברצונך למחוק את הפרויקט?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)} disabled={isDeleting}>
+            ביטול
+          </Button>
+          <Button
+            onClick={handleDelete}
+            color="error"
+            variant="contained"
+            disabled={isDeleting}
+          >
+            {isDeleting ? "מוחק..." : "מחק"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* הודעת שגיאה במרכז הדף */}
       {error && (

@@ -16,35 +16,31 @@ const ProjectsAdmin: React.FC = () => {
     dispatch(fetchProjects());
   }, [dispatch]);
 
-  const gridStyle: React.CSSProperties = {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '20px',
-    justifyContent: 'center',
-    padding: '20px',
+  // סינון פרויקטים תקינים
+  const validProjects = projects.filter(
+    (project): project is Project => !!project && !!project.id
+  );
+
+  // טיפול בפיצול פתיחת כרטיס
+  const handleExpandToggle = (id: string) => {
+    setExpandedId(prev => (prev === id ? null : id));
   };
 
   const headerStyle: React.CSSProperties = {
     textAlign: 'center',
-    marginTop: '40px',
+    marginTop: 40,
   };
 
-  const buttonStyle: React.CSSProperties = {
-    padding: '10px 20px',
-    borderRadius: '8px',
-    backgroundColor: '#0F4FA8',
-    color: 'white',
-    border: 'none',
-    cursor: 'pointer',
-    marginTop: '16px',
+  const gridStyle: React.CSSProperties = {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 20,
+    justifyContent: 'center',
+    padding: 20,
   };
 
   if (loading) return <p>טוען פרויקטים...</p>;
   if (error) return <p>שגיאה: {error}</p>;
-
-  const validProjects = projects.filter(
-    (project): project is Project => !!project && !!project.id
-  );
 
   return (
     <div>
@@ -52,7 +48,18 @@ const ProjectsAdmin: React.FC = () => {
 
       <div style={headerStyle}>
         <h2>ניהול פרויקטים</h2>
-        <button style={buttonStyle} onClick={() => setShowCreateForm(true)}>
+        <button
+          onClick={() => setShowCreateForm(true)}
+          style={{
+            padding: '10px 20px',
+            borderRadius: 8,
+            backgroundColor: '#0F4FA8',
+            color: 'white',
+            border: 'none',
+            cursor: 'pointer',
+            marginTop: 16,
+          }}
+        >
           הוספת פרויקט
         </button>
       </div>
@@ -64,9 +71,7 @@ const ProjectsAdmin: React.FC = () => {
               key={project.id}
               project={project}
               isExpanded={expandedId === project.id}
-              onExpandToggle={() =>
-                setExpandedId(expandedId === project.id ? null : project.id)
-              }
+              onExpandToggle={() => handleExpandToggle(project.id)}
             />
           ))
         ) : (

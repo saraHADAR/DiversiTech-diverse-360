@@ -6,7 +6,7 @@ import {
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../../app/store';
 import { Project } from './projectTypes';
-import { updateProject } from './projectsSlice';
+import { fetchProjects } from './projectsSlice';
 
 interface Props {
   open: boolean;
@@ -22,27 +22,47 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
 
   const [title, setTitle] = useState(project.title);
   const [description, setDescription] = useState(project.description);
-  const [imageUrl, setImageUrl] = useState(project.imageUrl);
   const [linkUrl, setLinkUrl] = useState(project.linkUrl);
   const [isActive, setIsActive] = useState(project.isActive);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const [successOpen, setSuccessOpen] = useState(false);
+  const [errorText, setErrorText] = useState('');
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setImageFile(file);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isValidUrl(linkUrl) || !isValidUrl(imageUrl)) {
+    if (!linkUrl || !isValidUrl(linkUrl)) {
+      setErrorText('כתובת קישור לא חוקית');
       return;
     }
 
-    const updatedData = { title, description, imageUrl, linkUrl, isActive };
-
     try {
-      await dispatch(updateProject({ id: project.id, updatedData })).unwrap();
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('linkUrl', linkUrl);
+      formData.append('isActive', String(isActive));
+      if (imageFile) formData.append('imageFile', imageFile);
+
+      const res = await fetch(`/api/projects/${project.id}`, {
+        method: 'PUT',
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error('שגיאה בהעלאת תמונה לשרת');
+
+      await dispatch(fetchProjects());
       setSuccessOpen(true);
       onClose();
     } catch (err) {
       console.error('שגיאה בעדכון פרויקט:', err);
+      setErrorText('שגיאה בעדכון פרויקט');
     }
   };
 
@@ -67,14 +87,11 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
               multiline
               required
             />
-            <TextField
-              label="קישור לתמונה (URL)"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              error={imageUrl !== '' && !isValidUrl(imageUrl)}
-              helperText={imageUrl !== '' && !isValidUrl(imageUrl) ? 'קישור לתמונה לא חוקי' : ''}
-              fullWidth
-              required
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              style={{ marginTop: 8 }}
             />
             <TextField
               label="קישור לפרויקט (URL)"
@@ -94,15 +111,11 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
               }
               label="פעיל"
             />
+            {errorText && <span style={{ color: 'red', fontSize: 13 }}>{errorText}</span>}
           </DialogContent>
           <DialogActions>
             <Button onClick={onClose} color="secondary">ביטול</Button>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              disabled={!isValidUrl(linkUrl) || !isValidUrl(imageUrl)}
-            >
+            <Button type="submit" variant="contained" color="primary">
               שמירה
             </Button>
           </DialogActions>
