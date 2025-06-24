@@ -12,7 +12,7 @@ export interface Message {
     name: string;
   };
 }
-export interface Forum{
+export interface Forum {
   id: string;
   title: string;
   description: string;
@@ -20,5 +20,11 @@ export interface Forum{
   created_at: string; // Supabase מחזיר תאריכים כמחרוזות ISO
   updated_at: string;
   Forum_Permissions: ForumPermissions;
-  messages?: Message[]; 
+  messages?: Message[];
+  wasOpened?: boolean;
 };
+export interface ForumView {
+  forum_id: string;
+  user_id: string;
+  viewed_at: string;
+}
