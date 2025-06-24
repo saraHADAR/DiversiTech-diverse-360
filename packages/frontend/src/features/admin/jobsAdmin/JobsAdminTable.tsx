@@ -359,7 +359,7 @@ const JobsAdminTable: React.FC = () => {
 
       <Dialog open={confirmDialogOpen} onClose={() => setConfirmDialogOpen(false)}>
         <DialogTitle>אישור מחיקה</DialogTitle>
-        <DialogContent>האם את בטוחה שברצונך למחוק את המשרה?</DialogContent>
+        <DialogContent>האם אתה בטוח שברצונך למחוק את המשרה?</DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmDialogOpen(false)} color="inherit">
             ביטול
