@@ -1,3 +1,4 @@
+// index.ts
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -13,7 +14,7 @@ import forumMessageRouter from './routes/ForumMessageRoute';
 import resumeRoutes from '../src/routes/ResumeRoute';
 import videoRouter from './routes/videoRoutes';
 
-import app from './app';
+import app from './app'; 
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
@@ -36,4 +37,8 @@ app.use('/api/videos', videoRouter);
 
 app.get('/', (req, res) => {
   res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
+});
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });
