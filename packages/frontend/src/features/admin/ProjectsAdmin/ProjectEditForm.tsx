@@ -1,97 +1,3 @@
-
-// import React, { useState } from 'react';
-// import { Project } from './projectTypes';
-// import { useDispatch } from 'react-redux';
-// import { AppDispatch } from '../../../app/store';
-// import { updateProject } from './projectsSlice';
-
-// interface Props {
-//   open: boolean;
-//   project: Project;
-//   onClose: () => void;
-// }
-
-// const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
-//   const dispatch = useDispatch<AppDispatch>();
-
-//   const [title, setTitle] = useState(project.title);
-//   const [description, setDescription] = useState(project.description);
-//   const [imageUrl, setImageUrl] = useState(project.imageUrl);
-//   const [linkUrl, setLinkUrl] = useState(project.linkUrl);
-//   const [isActive, setIsActive] = useState(project.isActive);
-
-//   if (!open) return null;
-
-//   const handleSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     const updatedData = { title, description, imageUrl, linkUrl, isActive };
-
-//     try {
-//       await dispatch(updateProject({ id: project.id, updatedData })).unwrap();
-//       onClose();
-//     } catch (err) {
-//       console.error('שגיאה בעדכון פרויקט:', err);
-//     }
-//   };
-
-//   const modalStyle: React.CSSProperties = {
-//     position: 'fixed',
-//     top: 0, left: 0,
-//     width: '100vw', height: '100vh',
-//     backgroundColor: 'rgba(0,0,0,0.5)',
-//     display: 'flex',
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//     zIndex: 1000,
-//   };
-
-//   const formStyle: React.CSSProperties = {
-//     backgroundColor: 'white',
-//     padding: '24px',
-//     borderRadius: '12px',
-//     width: '400px',
-//     display: 'flex',
-//     flexDirection: 'column',
-//   };
-
-//   return (
-//     <div style={modalStyle} onClick={onClose}>
-//       <div style={formStyle} onClick={e => e.stopPropagation()}>
-//         <h3>עריכת פרויקט</h3>
-//         <form onSubmit={handleSubmit}>
-//           <label>
-//             שם הפרויקט:
-//             <input value={title} onChange={e => setTitle(e.target.value)} required />
-//           </label>
-//           <label>
-//             תיאור:
-//             <textarea value={description} onChange={e => setDescription(e.target.value)} required />
-//           </label>
-//           <label>
-//             תמונה:
-//             <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} required />
-//           </label>
-//           <label>
-//             קישור:
-//             <input type="text" value={linkUrl} onChange={e => setLinkUrl(e.target.value)} required />
-//           </label>
-//           <label>
-//             פעיל:
-//             <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} />
-//           </label>
-
-//           <div style={{ marginTop: 16 }}>
-//             <button type="submit">שמירה</button>
-//             <button type="button" onClick={onClose} style={{ marginRight: 10 }}>ביטול</button>
-//           </div>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ProjectEditForm;
-
 import React, { useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -100,7 +6,7 @@ import {
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../../app/store';
 import { Project } from './projectTypes';
-import { updateProject } from './projectsSlice';
+import { fetchProjects } from './projectsSlice';
 
 interface Props {
   open: boolean;
@@ -116,27 +22,47 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
 
   const [title, setTitle] = useState(project.title);
   const [description, setDescription] = useState(project.description);
-  const [imageUrl, setImageUrl] = useState(project.imageUrl);
   const [linkUrl, setLinkUrl] = useState(project.linkUrl);
   const [isActive, setIsActive] = useState(project.isActive);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const [successOpen, setSuccessOpen] = useState(false);
+  const [errorText, setErrorText] = useState('');
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setImageFile(file);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isValidUrl(linkUrl) || !isValidUrl(imageUrl)) {
+    if (!linkUrl || !isValidUrl(linkUrl)) {
+      setErrorText('כתובת קישור לא חוקית');
       return;
     }
 
-    const updatedData = { title, description, imageUrl, linkUrl, isActive };
-
     try {
-      await dispatch(updateProject({ id: project.id, updatedData })).unwrap();
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('linkUrl', linkUrl);
+      formData.append('isActive', String(isActive));
+      if (imageFile) formData.append('imageFile', imageFile);
+
+      const res = await fetch(`/api/projects/${project.id}`, {
+        method: 'PUT',
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error('שגיאה בהעלאת תמונה לשרת');
+
+      await dispatch(fetchProjects());
       setSuccessOpen(true);
       onClose();
     } catch (err) {
       console.error('שגיאה בעדכון פרויקט:', err);
+      setErrorText('שגיאה בעדכון פרויקט');
     }
   };
 
@@ -161,14 +87,11 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
               multiline
               required
             />
-            <TextField
-              label="קישור לתמונה (URL)"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              error={imageUrl !== '' && !isValidUrl(imageUrl)}
-              helperText={imageUrl !== '' && !isValidUrl(imageUrl) ? 'קישור לתמונה לא חוקי' : ''}
-              fullWidth
-              required
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              style={{ marginTop: 8 }}
             />
             <TextField
               label="קישור לפרויקט (URL)"
@@ -188,15 +111,11 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
               }
               label="פעיל"
             />
+            {errorText && <span style={{ color: 'red', fontSize: 13 }}>{errorText}</span>}
           </DialogContent>
           <DialogActions>
             <Button onClick={onClose} color="secondary">ביטול</Button>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              disabled={!isValidUrl(linkUrl) || !isValidUrl(imageUrl)}
-            >
+            <Button type="submit" variant="contained" color="primary">
               שמירה
             </Button>
           </DialogActions>
