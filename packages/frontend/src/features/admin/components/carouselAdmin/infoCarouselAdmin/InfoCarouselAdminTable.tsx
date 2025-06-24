@@ -13,6 +13,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useGetAllInfoCarouselQuery, useDeleteInfoCarouselMutation } from '../../../../home/infoCarouselApi';
 import { InfoItem } from '../../../../home/homeTypes';
 import EditInfoCarouselForm from './EditInfoCarouselForm';
+import AddInfoCarouselForm from './AddInfoCarouselForm';
 
 const InfoCarouselAdminTable: React.FC = () => {
   const {
@@ -78,8 +79,8 @@ const InfoCarouselAdminTable: React.FC = () => {
                   <MoreVertIcon />
                 </IconButton>
               </TableCell>
-              <TableCell align="center">{InfoItem.title.slice(0, 50)}...</TableCell>
-              <TableCell align="center">{InfoItem.description?.slice(0, 50)}...</TableCell>
+              <TableCell align="center">{InfoItem.title.slice(0, 50)}</TableCell>
+              <TableCell align="center">{InfoItem.description?.slice(0, 50)}</TableCell>
               <TableCell align="center">{<CardMedia
                 component="img"
                 height="200"
@@ -115,9 +116,15 @@ const InfoCarouselAdminTable: React.FC = () => {
 
       {editingInfoItem && (
         <EditInfoCarouselForm
-            infoItem={editingInfoItem}
-    onClose={() => setEditingInfoItem(null)}
-    onSuccess={() => setEditingInfoItem(null)}
+        infoItem={editingInfoItem}
+        onClose={() => setEditingInfoItem(null)}
+        onSuccess={() => setEditingInfoItem(null)}
+        />
+      )}
+      {openModel && (
+        <AddInfoCarouselForm
+          onClose={() => setOpenModel(false)}
+          onSuccess={() => setOpenModel(false)}
         />
       )}
     </>

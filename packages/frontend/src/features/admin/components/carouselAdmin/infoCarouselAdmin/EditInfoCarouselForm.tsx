@@ -218,28 +218,25 @@ const uploadImageToSupabase = async (file: File): Promise<string | null> => {
   const { data, error } = await supabase.storage
     .from('images')
     .upload(fileName, file);
-
   if (error) {
     console.error('שגיאה בהעלאת קובץ ל-Supabase:', error);
     return null;
   }
-
   const { data: publicUrl } = supabase.storage
     .from('images')
     .getPublicUrl(fileName);
 
   return publicUrl?.publicUrl || null;
 };
+
   const onSubmit = async (data: InfoCarouselSchemaType) => {
     try {
       let imageURL = infoItem?.imageURL || '';
-
       if (selectedImageFile) {
         const uploadedUrl = await uploadImageToSupabase(selectedImageFile);
         if (!uploadedUrl) throw new Error('העלאת התמונה נכשלה');
         imageURL = uploadedUrl;
       }
-
       const payload: InfoItem = {
         id: infoItem?.id || '',
         title: data.title,
@@ -249,13 +246,11 @@ const uploadImageToSupabase = async (file: File): Promise<string | null> => {
         created_at: infoItem?.created_at,
         updated_at: new Date().toISOString()
       };
-
       if (infoItem) {
         await updateInfo(payload).unwrap();
       } else {
         await addInfo(payload).unwrap();
       }
-
       onSuccess();
     } catch (err) {
       alert('שגיאה בשמירה');
