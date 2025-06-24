@@ -14,7 +14,6 @@ import resumeRoutes from '../src/routes/ResumeRoute';
 import videoRouter from './routes/videoRoutes';
 
 import app from './app';
-import { databaseService } from './services/databaseService';
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
