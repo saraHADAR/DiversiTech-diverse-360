@@ -67,7 +67,7 @@ export class CourseController {
 
   async getAllCourses(req: Request, res: Response): Promise<void> {
     try {
-      const courses: Course[] = await courseService.getAllCourses(); 
+      const courses: Course[] = await courseService.getAllCourses();
       res.status(200).json(courses);
     } catch (err: any) {
       console.error("Error fetching all courses:", err);
@@ -136,12 +136,25 @@ export class CourseController {
         res.status(400).json({ error: 'Missing course id in request params' });
         return;
       }
+
+      // קודם כל מחיקת כל הוידאוים של הקורס
+      await videoService.deleteVideosByCourseId(id);
+      console.log("✔ All videos deleted for course id:", id);
+
+      const remainingVideos = await videoService.getVideosByCourseId(id);
+      console.log('Remaining videos after delete:', remainingVideos);
+
+      if (remainingVideos.length > 0) {
+        throw new Error('Videos still exist after delete');
+      }
+      // ואז מחיקת הקורס עצמו
       const success = await courseService.deleteCourse(id);
       if (!success) {
         res.status(404).json({ error: 'Course not found' });
         return;
       }
-      res.status(200).json({ message: 'Course deleted successfully' });
+
+      res.status(200).json({ message: 'Course and its videos deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting course:', error);
       res.status(500).json({
@@ -150,4 +163,7 @@ export class CourseController {
       });
     }
   }
+
+
+
 }

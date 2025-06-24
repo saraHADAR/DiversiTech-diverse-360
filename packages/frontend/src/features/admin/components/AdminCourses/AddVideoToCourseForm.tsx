@@ -56,7 +56,7 @@ const AddVideoToCourseForm: React.FC<Props> = ({ course_id, courseName, onSucces
       setSubmitSuccess(true);
 
       if (onSuccess) {
-        setTimeout(() => onSuccess(), 1500); // נותן זמן להראות הודעת הצלחה
+        setTimeout(() => onSuccess(), 1500); 
       }
     } catch (err: any) {
       console.error("שגיאה בהוספת וידאו:", err);

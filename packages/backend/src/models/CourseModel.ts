@@ -8,8 +8,6 @@ export interface CourseVideo {
   duration: number;         // משך הסרטון בשניות
   orderInCourse: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
 }
-
-
 export interface Course {
   id: string;             // מזהה ייחודי של הקורס (UUID)
   title: string;          // שם הקורס

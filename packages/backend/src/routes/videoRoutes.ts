@@ -15,7 +15,7 @@ const storage = multer.diskStorage({
     cb(null, uniqueSuffix + path.extname(file.originalname));
   }
 });
-const upload = multer();
+const upload = multer({ storage }); // 👈 כאן הבעיה תוקנה
 
 videoRouter.get('/by-course/:course_id', videoController.getVideosByCourseId);
 videoRouter.post('/', upload.single('video'), videoController.createVideo);
