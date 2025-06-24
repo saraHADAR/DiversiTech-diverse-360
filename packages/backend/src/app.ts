@@ -10,6 +10,8 @@ import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 import informationCarouselRoute from './routes/InfoCarouselRoute';
 import projectCarouselRoute from './routes/ProjectCarouselRoute';
+import dotenv from 'dotenv';
+dotenv.config({ path: './.env' }); // או התאמה לנתיב יחסי נכון לפרויקט
 
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
