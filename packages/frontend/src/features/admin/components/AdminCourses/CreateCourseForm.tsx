@@ -1,3 +1,4 @@
+// CreateCourseForm.tsx - טופס יצירת קורס משופר (ללא וידאו חובה)
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useCreateCourseMutation } from "../../../courses/coursesApi";
@@ -11,9 +12,14 @@ import {
   Typography,
   Box,
   Alert,
+  FormHelperText,
 } from "@mui/material";
 
-const CreateCourseForm: React.FC = () => {
+type Props = {
+  onSuccess?: () => void;
+};
+
+const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
   const {
     control,
     handleSubmit,
@@ -41,6 +47,8 @@ const CreateCourseForm: React.FC = () => {
       formData.append("subject", data.subject);
       formData.append("lecturer", data.lecturer);
       formData.append("isActive", String(data.isActive));
+      
+      // וידאו הוא אופציונלי כעת
       if (data.videoFile && data.videoFile.length > 0) {
         formData.append("video", data.videoFile[0]);
       }
@@ -48,6 +56,10 @@ const CreateCourseForm: React.FC = () => {
       await createCourse(formData).unwrap();
       reset();
       setSubmitSuccess(true);
+
+      if (onSuccess) {
+        onSuccess();
+      }
     } catch (err) {
       console.error("שגיאה ביצירת קורס:", err);
       setSubmitError("שגיאה ביצירת קורס. אנא נסה שוב.");
@@ -75,6 +87,7 @@ const CreateCourseForm: React.FC = () => {
             error={!!errors.title}
             helperText={errors.title?.message}
             fullWidth
+            required
           />
         )}
       />
@@ -105,6 +118,7 @@ const CreateCourseForm: React.FC = () => {
             helperText={errors.uploadedAt?.message}
             InputLabelProps={{ shrink: true }}
             fullWidth
+            required
           />
         )}
       />
@@ -119,6 +133,7 @@ const CreateCourseForm: React.FC = () => {
             error={!!errors.subject}
             helperText={errors.subject?.message}
             fullWidth
+            required
           />
         )}
       />
@@ -133,6 +148,7 @@ const CreateCourseForm: React.FC = () => {
             error={!!errors.lecturer}
             helperText={errors.lecturer?.message}
             fullWidth
+            required
           />
         )}
       />
@@ -148,22 +164,30 @@ const CreateCourseForm: React.FC = () => {
         )}
       />
 
-      <Controller
-        name="videoFile"
-        control={control}
-        render={({ field }) => (
-          <input
-            type="file"
-            accept="video/*"
-            onChange={(e) => field.onChange(e.target.files)}
-          />
-        )}
-      />
-      {errors.videoFile && (
-        <Typography variant="body2" color="error">
-          {(errors.videoFile as any)?.message}
+      <Box>
+        <Typography variant="body1" gutterBottom>
+          וידאו (אופציונלי):
         </Typography>
-      )}
+        <Controller
+          name="videoFile"
+          control={control}
+          render={({ field }) => (
+            <input
+              type="file"
+              accept="video/*"
+              onChange={(e) => field.onChange(e.target.files)}
+            />
+          )}
+        />
+        <FormHelperText>
+          ניתן להוסיף וידאו גם לאחר יצירת הקורס
+        </FormHelperText>
+        {errors.videoFile && (
+          <Typography variant="body2" color="error">
+            {(errors.videoFile as any)?.message}
+          </Typography>
+        )}
+      </Box>
 
       {submitError && <Alert severity="error">{submitError}</Alert>}
       {submitSuccess && <Alert severity="success">קורס נוצר בהצלחה!</Alert>}

@@ -51,7 +51,7 @@ const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
       <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
         <Card
           sx={{
-            width: "100%",
+            width: "90%",
             maxWidth: 650,
             mx: "auto",
             borderRadius: 5,
@@ -67,7 +67,7 @@ const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
         >
           <CardMedia
             component="img"
-            height="220"
+            height="200"
             image={currentProject.imageURL || fallbackImage}
             alt={currentProject.projectName}
             sx={{

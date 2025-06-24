@@ -47,7 +47,7 @@ export class InformationCarouselService {
   }
 
 
-  async updateInformationCarouselPermissions(id: string, updates: Partial<InformationCarouselModel>): Promise<InformationCarouselModel> {
+  async updateInformationCarousel(id: string, updates: Partial<InformationCarouselModel>): Promise<InformationCarouselModel> {
     const { data, error } = await supabase
       .from(this.tableName)
       .update(updates)

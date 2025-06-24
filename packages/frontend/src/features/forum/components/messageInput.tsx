@@ -1,14 +1,36 @@
 import { useState } from "react";
 import { Send, Mic, Upload, Smile, Underline, Image as GifIcon } from "lucide-react";
+import {useAddForumMessageMutation} from "../../forumMessage/forumMessageApi"
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../../app/store'
 
 export default function MessageInput({ forumId }: { forumId: string }) {
   const [message, setMessage] = useState("");
+  const [addForumMessage]=useAddForumMessageMutation();
+  const user = useSelector((state: RootState) => state.auth.user);
+  const sender_id = user?.id;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit =async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
-    console.log("שליחה:", message);
+      if (!user?.id) {
+    console.error("אין משתמש מחובר - אי אפשר לשלוח הודעה");
+    return;
+  }
+
+    try {
+    await addForumMessage({
+      forum_id: forumId,
+      sender_id: user!.id,
+      content: message
+    }).unwrap();
+
     setMessage("");
+    } catch (error: any) {
+    console.error("שגיאה בשליחת הודעה:", error);
+    alert("אירעה שגיאה בשליחת ההודעה, נא לנסות שוב.");
+  }
+
   };
 
   return (

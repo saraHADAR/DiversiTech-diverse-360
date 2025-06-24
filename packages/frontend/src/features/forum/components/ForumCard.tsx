@@ -6,8 +6,8 @@ interface ForumCardProps {
   onEditClick: () => void;
   onViewDetails: (id: string) => void;
   onClick?: () => void;
+  onDeleteClick: () => void;
 }
-
 const shortenText = (text: string) => {
   return text.length > 16 ? text.slice(0, 16) + "..." : text;
 };
@@ -15,8 +15,9 @@ const shortenText = (text: string) => {
 const ForumCard: React.FC<ForumCardProps> = ({
   forum,
   onEditClick,
-  onViewDetails,
   onClick,
+  onDeleteClick,
+  onViewDetails,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -73,7 +74,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
     dropdownItemBase: {
       padding: "8px 12px",
       display: "block",
-      width: "100%",
+      width: "81%",
       background: "none",
       border: "none",
       textAlign: "right" as const,
@@ -166,13 +167,16 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // TODO: להוסיף מחיקה בפועל
+                  setIsDropdownOpen(false);
+                  onDeleteClick();
+                  debugger
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
                 🗑️ מחק
               </button>
+
             </div>
           )}
         </div>

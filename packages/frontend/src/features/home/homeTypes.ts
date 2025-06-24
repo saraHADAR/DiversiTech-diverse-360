@@ -1,16 +1,15 @@
 export interface InfoItem {
-  _id: string;
+  id: string;
   created_at?: string; // שדה תאריך אוטומטי
-  updated_at?: string;
+  updated_at?:string; 
   title: string;
+  description:string;
   imageURL: string;
   referenceLinkURL: string;
-    description?: string; 
-
 }
 
 export interface ProjectItem {
-  _id: string; 
+  id: string; 
   created_at?: string; // שדה תאריך אוטומטי
   updated_at?: string;
   projectName: string;

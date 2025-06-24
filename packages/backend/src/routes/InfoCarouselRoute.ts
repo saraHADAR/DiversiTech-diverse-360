@@ -4,7 +4,7 @@ import {
   addInformationCarousel,
   deleteInformationCarousel,
   getInformationCarouselServiceByExactTitle,
-  updateInformationCarouselPermissions
+  updateInformationCarousel
 } from '../controllers/InformationCarouselController';
 
 const router: Router = express.Router();
@@ -13,6 +13,6 @@ router.get('/', getAllInformationCarouselSortedByActivity);
 router.post('/', addInformationCarousel);
 router.delete('/:id', deleteInformationCarousel);
 router.get('/title/:title', getInformationCarouselServiceByExactTitle);
-router.put('/:id/permissions', updateInformationCarouselPermissions);
+router.put('/:id', updateInformationCarousel);
 
 export default router;

@@ -8,8 +8,13 @@
   --border-radius: 8px;
   --font-family: 'Heebo', sans-serif;
 }
+h5{
+    font-family: var(--font-family);
+
+}
 
 body {
+  
   margin: 0;
   font-family: var(--font-family);
   background-color: var(--color-background);
@@ -46,4 +51,22 @@ button {
 
 button:hover {
   background-color: #b31065;
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animated-title {
+  animation: fadeInUp 1s ease forwards;
+  opacity: 0;
+
+  font-family: "Heebo", sans-serif !important;
+
 }
