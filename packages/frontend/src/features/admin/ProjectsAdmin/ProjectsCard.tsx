@@ -15,26 +15,28 @@ import ProjectEditForm from './ProjectEditForm';
 interface ProjectCardProps {
   project: Project;
   isExpanded: boolean;
-  onExpand: () => void;
+  onExpandToggle: () => void;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpand }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpandToggle }) => {
   const [editMode, setEditMode] = useState(false);
 
   return (
-    <>
-      <Card sx={{
-        width: 340,
-        borderRadius: 4,
-        boxShadow: 6,
-        overflow: 'hidden',
-        position: 'relative',
-        transition: 'transform 0.3s, box-shadow 0.3s',
-        '&:hover': {
-          transform: 'scale(1.015)',
-          boxShadow: 10
-        }
-      }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Card
+        sx={{
+          width: 340,
+          borderRadius: 4,
+          boxShadow: 6,
+          overflow: 'hidden',
+          position: 'relative',
+          transition: 'transform 0.3s, box-shadow 0.3s',
+          '&:hover': {
+            transform: 'scale(1.015)',
+            boxShadow: 10
+          }
+        }}
+      >
         <DeleteProjectButton id={project.id} />
 
         <CardMedia
@@ -45,13 +47,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpand
           sx={{ objectFit: 'cover' }}
         />
 
-        <Box sx={{
-          backgroundColor: 'rgba(15, 79, 168, 0.9)',
-          color: '#fff',
-          py: 1,
-          px: 2,
-          textAlign: 'center'
-        }}>
+        <Box
+          sx={{
+            backgroundColor: 'rgba(15, 79, 168, 0.9)',
+            color: '#fff',
+            py: 1,
+            px: 2,
+            textAlign: 'center'
+          }}
+        >
           <Typography variant="h6" fontWeight="bold" noWrap>
             {project.title}
           </Typography>
@@ -62,7 +66,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpand
             size="small"
             variant="outlined"
             color="primary"
-            onClick={onExpand}
+            onClick={onExpandToggle}
             endIcon={<ExpandMoreIcon />}
           >
             {isExpanded ? 'סגור' : 'פרטים'}
@@ -101,8 +105,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, isExpanded, onExpand
         project={project}
         onClose={() => setEditMode(false)}
       />
-    </>
+    </Box>
   );
 };
 
 export default ProjectCard;
+
+

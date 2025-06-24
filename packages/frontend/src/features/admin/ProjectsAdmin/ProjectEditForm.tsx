@@ -132,8 +132,10 @@ const ProjectEditForm: React.FC<Props> = ({ open, project, onClose }) => {
           הפרויקט עודכן בהצלחה!
         </Alert>
       </Snackbar>
+
     </>
   );
 };
 
 export default ProjectEditForm;
+
