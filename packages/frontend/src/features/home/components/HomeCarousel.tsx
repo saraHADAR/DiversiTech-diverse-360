@@ -16,7 +16,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
-import { InfoItem } from "../homeTypes"; // או מה שצריך לפי הנתיב שלך
+import { InfoItem } from "../homeTypes";
 
 
 interface HomeCarouselProps {
@@ -63,8 +63,8 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
       >
         <Card
           sx={{
-            width: "100%",
-            maxWidth: 650,
+            width: "90%",
+            maxWidth: 550,
             mx: "auto",
             borderRadius: 5,
             backgroundColor: "#ffffff",
@@ -79,7 +79,7 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
         >
           <CardMedia
             component="img"
-            height="220"
+            height="200"
             image={currentItem.imageURL || fallbackImage}
             alt={currentItem.title}
             sx={{
