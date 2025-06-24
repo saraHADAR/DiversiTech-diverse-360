@@ -74,7 +74,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
     dropdownItemBase: {
       padding: "8px 12px",
       display: "block",
-      width: "100%",
+      width: "81%",
       background: "none",
       border: "none",
       textAlign: "right" as const,
