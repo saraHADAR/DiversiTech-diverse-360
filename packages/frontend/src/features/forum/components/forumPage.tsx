@@ -6,6 +6,7 @@ import AddForum from "../components/AddForum";
 import { useEffect } from "react";
 
 export default function ForumPage() {
+  
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
 
