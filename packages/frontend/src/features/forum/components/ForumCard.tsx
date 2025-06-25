@@ -7,7 +7,10 @@ interface ForumCardProps {
   onViewDetails: (id: string) => void;
   onClick?: () => void;
   onDeleteClick: () => void;
+  isDropdownOpen: boolean; 
+  onDropdownToggle: () => void; 
 }
+
 const shortenText = (text: string) => {
   return text.length > 16 ? text.slice(0, 16) + "..." : text;
 };
@@ -18,8 +21,9 @@ const ForumCard: React.FC<ForumCardProps> = ({
   onClick,
   onDeleteClick,
   onViewDetails,
+  isDropdownOpen,
+  onDropdownToggle,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
   const [isHovered2, setIsHovered2] = useState(false);
@@ -121,7 +125,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
             style={styles.menuButton}
             onClick={(e) => {
               e.stopPropagation();
-              setIsDropdownOpen(!isDropdownOpen);
+              onDropdownToggle(); 
             }}
           >
             ⋮
@@ -135,7 +139,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsDropdownOpen(false);
+                  onDropdownToggle(); 
                   onEditClick();
                 }}
                 onMouseEnter={() => setIsHovered1(true)}
@@ -151,7 +155,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsDropdownOpen(false);
+                  onDropdownToggle(); 
                   setShowPopup(true);
                 }}
                 onMouseEnter={() => setIsHovered2(true)}
@@ -167,25 +171,18 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsDropdownOpen(false);
+                  onDropdownToggle();
                   onDeleteClick();
-                  debugger
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
                 🗑️ מחק
               </button>
-
             </div>
           )}
         </div>
       </div>
-{/* 
-      <p style={styles.description}>{forum.description}</p>
-      <p>נוצר ע״י: {forum.created_by_user_id}</p>
-      <p>נוצר בתאריך: {new Date(forum.created_at).toLocaleString()}</p>
-      <p>עודכן בתאריך: {new Date(forum.updated_at).toLocaleString()}</p> */}
 
       {showPopup && (
         <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
