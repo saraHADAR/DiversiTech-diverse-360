@@ -15,14 +15,21 @@ export interface LogInValues{
 }
 
 export interface User {
+  
   id: string;
   firstName: string;
   lastName: string;
-  password: string;         // הוספתי פה שדה סיסמה חובה
+  password: string;     
   email: string;
   phone?: string;
   role: 'student' | 'manager';
   group?: string;
   createdAt: string;
-  isActive: boolean;
+}
+// authTypes.ts
+
+export interface AuthUser {
+  uid: string;
+  email: string;
+  displayName: string;
 }

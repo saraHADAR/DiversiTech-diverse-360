@@ -1,0 +1,9 @@
+export interface ForumMessage {
+  id: string;
+  forum_id: string;
+  sender_id: string;
+  content: string;
+  sent_at: string; 
+  updated_at: string | null; 
+}
+

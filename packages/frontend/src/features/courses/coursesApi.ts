@@ -1,45 +1,46 @@
 import apiSlice from "../../app/apiSlice";
-import { Course } from "./coursesTypes";
+import { Course, NewCourse } from "../../types/coursesTypes";
 const courseApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllCourses: builder.query<Course[], void>({
-            query: () => "/courses",
+            query: () => "/api/courses",
             providesTags: ["Course"],
         }),
         getCourseByTitle: builder.query<Course, string>({
-            query: (title) => `/courses/${title}`,
+            query: (title) => `/api/courses/${title}`,
             providesTags: ["Course"],
         }),
         getCoursesBySubject: builder.query<Course[], string>({
-            query: (subject) => `/courses/subject/${subject}`,
+            query: (subject) => `/api/courses/subject/${subject}`,
             providesTags: ["Course"]
         }),
         getCoursesByLecturer: builder.query<Course[], string>({
-            query: (lecturer) => `/courses/lecturer/${lecturer}`,
+            query: (lecturer) => `/api/courses/lecturer/${lecturer}`,
             providesTags: ["Course"]
         }),
 
-        createCourse: builder.mutation<string, Course>({
-            query: (newCourse) => ({
-                url: "/courses",
-                method: "POST",
-                body: newCourse,
+
+        createCourse: builder.mutation({
+            query: (formData: FormData) => ({
+                url: '/api/courses',
+                method: 'POST',
+                body: formData,
             }),
             invalidatesTags: ["Course"],
         }),
 
-        updateCourse: builder.mutation<Course, Course>({
-            query: (updateCourse) => ({
-                url: `/courses/${updateCourse.id}`,
+        updateCourse: builder.mutation<Course, FormData>({
+            query: (formData) => ({
+                url: `/api/courses/${formData.get("id")}`, 
                 method: "PUT",
-                body: updateCourse,
+                body: formData,
             }),
             invalidatesTags: ["Course"],
         }),
 
         deleteCourse: builder.mutation<void, string>({
             query: (id) => ({
-                url: `/courses/${id}`,
+                url: `/api/courses/${id}`,
                 method: "DELETE",
             }),
             invalidatesTags: ["Course"],

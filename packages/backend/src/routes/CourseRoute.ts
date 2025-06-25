@@ -1,18 +1,18 @@
+import { Router } from "express";
+import { CourseController } from "../controllers/CourseController";
+import multer from "multer";
 
-import { Router } from "express"
-import { CourseController } from "../controllers/CourseController"
+const courseRouter: Router = Router();
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
+const courseController = new CourseController();
 
-// const router: Router = express.Router();//?????
-const router: Router = Router()
-console.log("-------------------");
+courseRouter.get('/', courseController.getAllCourses);
+courseRouter.get('/subject/:subject', courseController.getCoursesBySubject);
+courseRouter.get('/lecturer/:lecturer', courseController.getCoursesByLecturer);
+courseRouter.get('/:title', courseController.getCourseBtTitle);
+courseRouter.put('/:id', upload.single('video'), courseController.updateCourseController);
+courseRouter.post('/', upload.single('video'), courseController.CreateCourse);
+courseRouter.delete('/:id', courseController.DeleteCourse);
 
-const courseController = new CourseController(); 
-router.get('/', courseController.getAllCourses)
-router.get('/subject/:subject',courseController.getCoursesBySubject )
-router.get('/lecturer/:lecturer', courseController.getCoursesByLecturer)
-router.get('/:title', courseController.getCourseBtTitle)
-router.put('/:id', courseController.updateCourseController);
-router.post('/', courseController.CreateCourse);
-router.delete('/:id', courseController.DeleteCourse)
-export default router
-
+export default courseRouter;

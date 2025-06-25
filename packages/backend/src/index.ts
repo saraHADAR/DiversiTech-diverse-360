@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 
 import forumRoute from './routes/ForumRoute';
 import CourseRoute from '../src/routes/CourseRoute'; // 👈 תוודאי שזה השם הנכון
@@ -11,46 +11,41 @@ import jobRoutes from './routes/JobRoute';
 import userRouter from './routes/UserRoute';
 import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
-import { databaseService } from './services/databaseService';
+// import { databaseService } from './services/databaseService';
 import projectRoutes from './routes/ProjectItemRoute';
 
 // import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
+import forumMessageRouter from './routes/ForumMessageRoute';
+import videoRouter from './routes/videoRoutes';
 
-const app = express();
+import app from './app'; 
+
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+dotenv.config();
 
-// Middleware
 app.use(cors({
   origin: CORS_ORIGIN,
   credentials: true
 }));
 app.use(express.json());
 
-// Routes
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', coursesRouter);
+app.use('/courses', coursesRouter); 
 app.use('/files', ResumeRoute);
 app.use('/api/forums', forumRoute);
+app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
 app.use('/courses', coursesRouter);
 app.use('/api/projects', projectRoutes);
+app.use('/resumes', ResumeRoute);
+app.use('/api/videos', videoRouter);
 
-// Start Server
+app.get('/', (req, res) => {
+  res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
+});
+
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🌐 CORS enabled for: ${CORS_ORIGIN}`);
-
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-    console.log('🗄️ Initializing database...');
-    try {
-      databaseService.canInitialize();
-      console.log('✅ Database initialized successfully');
-    } catch (error) {
-      console.error('❌ Database initialization failed');
-    }
-  } else {
-    console.log('📝 Using mock data - Supabase not configured');
-  }
 });
