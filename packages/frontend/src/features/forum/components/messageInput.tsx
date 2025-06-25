@@ -48,6 +48,13 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
       style={{
+    display: 'flex',
+    alignItems: 'center',         
+      }}
+    >
+<div 
+     style={{
+      width:"90%",
         bottom: "1rem",
         display: "flex",
         alignItems: "center",
@@ -58,25 +65,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
         border: "1px solid #ddd",
         gap: "0.75rem",
       }}
-    >
-      <button
-        type="submit"
-        disabled={message.trim() === ""}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: message.trim() === "" ? "not-allowed" : "pointer",
-        }}
-      >
-        <Send
-          size={20}
-          style={{
-            transform: "rotate(180deg)",
-            color: message.trim() === "" ? "#a0a0a0" : "#444444",
-          }}
-        />
-      </button>
-
+>
       <Mic size={18} />
       <Upload size={18} />
       <Smile size={18} />
@@ -97,6 +86,24 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
           height: "20px",
         }}
       />
+</div>
+            <button
+        type="submit"
+        disabled={message.trim() === ""}
+        style={{
+          background: "none",
+          border: "none",
+          cursor: message.trim() === "" ? "not-allowed" : "pointer",
+        }}
+      >
+        <Send
+          size={20}
+          style={{
+            transform: "rotate(180deg)",
+            color: message.trim() === "" ? "#a0a0a0" : "#444444",
+          }}
+        />
+      </button>
     </form>
   );
 }
