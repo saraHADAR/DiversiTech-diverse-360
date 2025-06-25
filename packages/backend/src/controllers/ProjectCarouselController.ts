@@ -37,7 +37,7 @@ export const getProjectCarouselByProjectName = async (req: Request, res: Respons
   try {
     const forum = await projectCarouselService.getProjectCarouselByProjectName(title);
     if (!forum) {
-      return res.status(404).json({ error: 'Forum not found' });
+      return res.status(404).json({ error: 'project not found' });
     }
     res.json(forum);
   } catch (error) {
