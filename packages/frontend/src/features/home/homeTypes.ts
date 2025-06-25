@@ -15,8 +15,7 @@ export interface ProjectItem {
   projectName: string;
   imageURL: string;
   referenceLinkURL: string;
-      description?: string; 
-
+  description?: string; 
 }
 
 
