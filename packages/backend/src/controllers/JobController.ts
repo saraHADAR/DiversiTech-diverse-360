@@ -27,26 +27,45 @@ export class JobController {
     }
 
     // עדכון משרה לפי ID
-    async updateJob(req: Request, res: Response): Promise<void> {
-    const { id } = req.params;
-    const updatedData = req.body;
+     async updateJob(req: Request, res: Response): Promise<void> {
+        const { id } = req.params;
+        const updatedData = req.body;
 
-    try {
-        if (!id || typeof id !== 'string') {
-            res.status(400).json({ message: 'Invalid job id' });
-            return;
+        try {
+            if (!id || typeof id !== 'string') {
+                res.status(400).json({ message: 'Invalid job id' });
+                return;
+            }
+            if ('isActive' in updatedData) {
+                updatedData.is_active = updatedData.isActive;
+                delete updatedData.isActive;
+            }
+        const updatedJob: Job = await jobService.updateJob(id, updatedData);
+
+res.status(200).json({
+    message: 'המשרה עודכנה בהצלחה',
+    data: updatedJob
+});
+
+
+            if (!updatedJob || updatedJob== null) {
+                res.status(404).json({ message: `משרה עם מזהה ${id} לא נמצאה` });
+                return;
+            }
+
+            // res.status(200).json({
+            //     message: 'המשרה עודכנה בהצלחה',
+            //     data: updatedJob
+            // });
+        } catch (error: any) {
+            if (error.message && error.message.includes('לא נמצאה')) {
+                res.status(404).json({ message: error.message });
+            } else {
+                console.error('Error updating job:', error);
+                res.status(500).json({ message: error.message || 'Internal server error' });
+            }
         }
- if ('isActive' in updatedData) {
-    updatedData.is_active = updatedData.isActive;
-    delete updatedData.isActive;
-  }
-        const updatedJob: Job[] = await jobService.updateJob(id, updatedData);
-        res.status(200).json(updatedJob);
-    } catch (error: any) {
-        console.error('Error updating job:', error);
-        res.status(500).json({ message: error.message || 'Internal server error' });
     }
-   }; 
 //  יצירת משרה חדשה
 async createJob (req: Request, res: Response): Promise<void> {
   const parsed = jobSchema.safeParse(req.body);

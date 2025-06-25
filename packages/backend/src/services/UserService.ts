@@ -50,7 +50,6 @@ export const userService = {
     password: newUser.password,
     phone: newUser.phone,
     role: newUser.role,
-    group: newUser.group,
     created_at: newUser.createdAt.toISOString(),
   };
 
