@@ -10,7 +10,7 @@ const logoCarouselApiSlice = apiSlice.injectEndpoints({
     }),
 
     getLogoCarouselById: builder.query<LogoItem, string>({
-      query: (id) => `api/logo-carousel/${id}`,
+      query: (id) => `api/logo-carousel/id/${id}`,
       providesTags: ["LogoCarousel"],
     }),
     getLogoCarouselByName: builder.query<LogoItem, string>({
@@ -32,7 +32,7 @@ const logoCarouselApiSlice = apiSlice.injectEndpoints({
 
     deleteLogoCarousel: builder.mutation<void, string>({
       query: (id) => ({
-        url: `api/logo-carousel/${id}`,
+        url: `api/logo-carousel/id/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["LogoCarousel"],

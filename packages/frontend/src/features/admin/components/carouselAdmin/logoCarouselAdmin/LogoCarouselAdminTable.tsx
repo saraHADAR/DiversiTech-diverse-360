@@ -31,7 +31,7 @@ const LogoCarouselAdminTable: React.FC = () => {
   const [editingLogoItem, setEditingLogoItem] = useState<LogoItem | null>(null);
   const [openModel,setOpenModel]=useState(false)
   const [textToSearch,setTextToSearch]=useState("")
-  const [sortField, setSortField] = useState<'name' | 'created_at'>('name');
+  const [sortField, setSortField] = useState<'name' | 'created_at' | 'updated_at'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
 
@@ -98,8 +98,9 @@ const LogoCarouselAdminTable: React.FC = () => {
           onChange={(e) => setSortField(e.target.value as any)}
           size="small"
         >
-          <MenuItem value="title">כותרת</MenuItem>
+          <MenuItem value="name">שם</MenuItem>
           <MenuItem value="created_at">תאריך יצירה</MenuItem>
+          <MenuItem value="updated_at">תאריך עדכון</MenuItem>
         </Select>
         <Select
           value={sortOrder}
