@@ -16,6 +16,7 @@ import AdminPage from './features/admin/AdminPage';
 import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 import VideoReveal from './features/courses/components/fileActions';
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
+import JobWebsite from './features/jobs/components/JobWebsite';
 
 function App() {
   const { isLoggedIn } = useSelector((state: RootState) => state.auth);
@@ -47,7 +48,8 @@ function App() {
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal  />} />
             <Route path="/jobs" element={<JobPage />} />
-             <Route path="/forums/:id" element={<ForumDetailsPage />} />
+            <Route path="/forums/:id" element={<ForumDetailsPage />} />
+            <Route path="/JobWebsite/:id" element={<JobWebsite />} />
 
            <Route path="/admin" element={<AdminPage />}>
               <Route index element={<div></div>} />

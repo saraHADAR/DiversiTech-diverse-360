@@ -1,21 +1,19 @@
 import pdfParse from 'pdf-parse';
+import mammoth from 'mammoth';
 
-/**
- * מפענח טקסט מקובץ קורות חיים מסוג PDF.
- *
- * מקבל buffer (קובץ PDF) ומחזיר את הטקסט הגולמי שנמצא בתוכו.
- * אם הקובץ אינו PDF, תיזרק שגיאה.
- *
- * @param buffer - תוכן הקובץ בפורמט Buffer (לדוגמה מתוך Multer).
- * @returns הטקסט הגולמי שנמצא בקובץ ה-PDF.
- */
 export const parseResumeText = async (buffer: Buffer): Promise<string> => {
-  // בדיקה בסיסית אם הקובץ באמת PDF (מבוסס על חתימה של קובצי PDF: %PDF)
   const isPDF = buffer.slice(0, 4).toString() === '%PDF';
-  if (!isPDF) {
-    throw new Error('הקובץ שסופק אינו קובץ PDF תקין');
+  const isDocx = buffer.slice(0, 2).toString() === 'PK'; 
+
+  if (isPDF) {
+    const data = await pdfParse(buffer);
+    return data.text;
   }
 
-  const data = await pdfParse(buffer);
-  return data.text;
+  if (isDocx) {
+    const result = await mammoth.extractRawText({ buffer });
+    return result.value;
+  }
+
+  throw new Error('סוג הקובץ לא נתמך. יש לשלוח קובץ PDF או DOCX בלבד.');
 };
