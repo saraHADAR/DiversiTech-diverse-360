@@ -20,7 +20,7 @@ interface DisplayAllProjectCarousel {
   userAcademicCycleId: string;
 }
 
-const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
+const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
   onSelectProjectCarousel,
   userAcademicCycleId,
 }) => {
@@ -129,4 +129,4 @@ const ProjectList: React.FC<DisplayAllProjectCarousel> = ({
   );
 };
 
-export default ProjectList;
+export default TipsCarousel;
