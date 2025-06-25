@@ -93,8 +93,6 @@ export class UserController {
       email,
       password,
       phone,
-      role,
-      group,
       createdAt= new Date().toISOString(),
     } = req.body;
 
@@ -105,15 +103,13 @@ export class UserController {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // שליחת שדות בפורמט snake_case
     await userService.createUser({
   firstName,
   lastName,
   email,
   password: hashedPassword,
   phone,
-  role,
-  group,
+   role: 'student',
   createdAt: new Date()
 });
 
