@@ -51,8 +51,8 @@ export const updateProjectCarouselPermissions = async (req: Request, res: Respon
   const updates = req.body; // מצפה לקבל את כל השדות לעדכון
 
   try {
-    const updatedForum = await projectCarouselService.updateProjectCarouselPermissions(id, updates);
-    res.json(updatedForum);
+    const updatedProject = await projectCarouselService.updateProjectCarouselPermissions(id, updates);
+    res.json(updatedProject);
   } catch (error) {
     res.status(500).json({ error: 'Failed to update Carousel' });
   }
