@@ -10,7 +10,9 @@ import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 import resumeRoutes from '../src/routes/ResumeRoute';
 import videoRouter from './routes/videoRoutes';
-import app from './app'; // מייבא את ה־Express app
+import commentsRoute from './routes/CommentRout'
+import app from './app'; 
+
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 app.use(cors({
@@ -27,6 +29,7 @@ app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
 app.use('/resumes', resumeRoutes);
 app.use('/api/videos', videoRouter);
+app.use('/api/comments',commentsRoute)
 app.get('/', (req, res) => {
   res.send(':tada: השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
 });
