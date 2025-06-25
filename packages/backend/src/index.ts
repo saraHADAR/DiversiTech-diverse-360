@@ -11,7 +11,7 @@ import coursesRouter from './routes/CourseRoute';
 import ResumeRoute from './routes/ResumeRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 import videoRouter from './routes/videoRoutes';
-
+import commentsRoute from './routes/CommentRout'
 import app from './app'; 
 
 const PORT = process.env.PORT || 3001;
@@ -33,7 +33,7 @@ app.use('/api/messages', forumMessageRouter);
 app.use('/api/users', userRouter);
 app.use('/resumes', ResumeRoute);
 app.use('/api/videos', videoRouter);
-
+app.use('/api/comments',commentsRoute)
 app.get('/', (req, res) => {
   res.send('🎉 השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
 });
