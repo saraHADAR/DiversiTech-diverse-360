@@ -42,6 +42,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       console.error("שגיאה בשליחת הודעה:", error);
     }
   };
+ 
 
   return (
     <form
@@ -96,7 +97,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
           direction: "rtl",
           resize:"none",
           fontFamily:"Arial",
-          height:"20px"
+          height:"20px",
           
         }}
       />
