@@ -21,7 +21,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
   if (error) return <p>שגיאה בטעינת ההודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", maxHeight:"105vh" }}>
+    <div style={{ display: "flex", flexDirection: "column", height:"105vh" }}>
       <div style={{ flexGrow: 1, marginBottom: "1rem" ,overflowY:"auto"}}>
         <h2>{forum.title}</h2>
         <p>{forum.description}</p>
