@@ -11,6 +11,7 @@ import {
 import { RootState } from "../../../app/store";
 
 export default function ForumPage() {
+  
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
 

@@ -6,6 +6,9 @@ interface ForumCardProps {
   onEditClick: () => void;
   onViewDetails: (id: string) => void;
   onClick?: () => void;
+  onDeleteClick: () => void;
+  isDropdownOpen: boolean; 
+  onDropdownToggle: () => void; 
 }
 
 const shortenText = (text: string) => {
@@ -15,10 +18,12 @@ const shortenText = (text: string) => {
 const ForumCard: React.FC<ForumCardProps> = ({
   forum,
   onEditClick,
-  onViewDetails,
   onClick,
+  onDeleteClick,
+  onViewDetails,
+  isDropdownOpen,
+  onDropdownToggle,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
   const [isHovered2, setIsHovered2] = useState(false);
@@ -73,7 +78,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
     dropdownItemBase: {
       padding: "8px 12px",
       display: "block",
-      width: "100%",
+      width: "81%",
       background: "none",
       border: "none",
       textAlign: "right" as const,
@@ -120,7 +125,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
             style={styles.menuButton}
             onClick={(e) => {
               e.stopPropagation();
-              setIsDropdownOpen(!isDropdownOpen);
+              onDropdownToggle(); 
             }}
           >
             ⋮
@@ -134,7 +139,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsDropdownOpen(false);
+                  onDropdownToggle(); 
                   onEditClick();
                 }}
                 onMouseEnter={() => setIsHovered1(true)}
@@ -150,7 +155,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsDropdownOpen(false);
+                  onDropdownToggle(); 
                   setShowPopup(true);
                 }}
                 onMouseEnter={() => setIsHovered2(true)}
@@ -166,7 +171,8 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // TODO: להוסיף מחיקה בפועל
+                  onDropdownToggle();
+                  onDeleteClick();
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -177,11 +183,6 @@ const ForumCard: React.FC<ForumCardProps> = ({
           )}
         </div>
       </div>
-{/* 
-      <p style={styles.description}>{forum.description}</p>
-      <p>נוצר ע״י: {forum.created_by_user_id}</p>
-      <p>נוצר בתאריך: {new Date(forum.created_at).toLocaleString()}</p>
-      <p>עודכן בתאריך: {new Date(forum.updated_at).toLocaleString()}</p> */}
 
       {showPopup && (
         <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>

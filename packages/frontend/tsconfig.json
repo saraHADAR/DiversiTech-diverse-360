@@ -23,5 +23,7 @@
     "strict": true,
     "types": ["jest", "node"]
   },
-  "include": ["src", "jest.setup.ts"]
+
+  "include": ["src", "src/types", "jest.setup.ts"]
+
 }
