@@ -41,6 +41,7 @@
     "@mui/material": "^7.1.1",
     "@reduxjs/toolkit": "^2.8.2",
     "@supabase/supabase-js": "^2.50.0",
+    "cors": "^2.8.5",
     "emoji-picker-react": "^4.12.2",
     "firebase-admin": "^13.4.0",
     "jwt-decode": "^4.0.0",
