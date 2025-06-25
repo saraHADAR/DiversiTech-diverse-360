@@ -26,9 +26,11 @@ export const deleteForum = async (req: Request, res: Response) => {
     await forumService.deleteForum(req.params.id);
     res.status(204).send();
   } catch (error) {
+    console.error('Error deleting forum:', error);
     res.status(500).json({ error: 'Failed to delete forum' });
   }
 };
+
 
 
 export const getForumByExactTitle = async (req: Request, res: Response) => {
@@ -64,8 +66,9 @@ export const markViewed = async (req: Request, res: Response) => {
     await forumService.markForumAsViewed(forum_id, user_id);
     res.status(200).json({ success: true });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
+  console.error("שגיאה בסימונון פורום כנצפה:", error);
+  res.status(500).json({ error: error.message });
+}
 };
 
 

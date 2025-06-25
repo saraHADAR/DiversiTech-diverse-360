@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   useGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
@@ -40,14 +40,10 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleDeleteClick = (forumId: string) => {
     setDeleteForumId(forumId);
   };
-  const handleDeleteCencel=()=>{
+  const handleDeleteCencel = () => {
     setDeleteForumId(null);
   }
-  const filteredForums = (forums ?? []).filter((forum) =>
-    forum.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
- 
   const forumToEdit = forums?.find((f) => f.id === editingForumId) ?? null;
   const forumToDelete = forums?.find((f) => f.id === deleteForumId) ?? null;
 
@@ -61,32 +57,34 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId = decodedToken.userId;
   }
 
-   useEffect(() => {
   if (userRole === "manager") {
     setIsAdmin(true);
-  } else {
-    setIsAdmin(false); 
   }
-}, [userRole]);
 
 
   const handleViewDetails = (forumId: string) => {
     navigate(`/forums/${forumId}`);
   };
-const {
+  const {
     data: viewedForumIds = [],
     isLoading: isLoadingViews,
     error: viewedForumsError,
   } = useGetViewedForumIdsByUserQuery(userId ?? "", {
     skip: !userId,
   });
-  
-if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
+
+  if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
   if (error || viewedForumsError) return <p>שגיאה בטעינת פורומים</p>;
-const enrichedForums = forums.map((forum) => ({
+
+  const enrichedForums = forums.map((forum) => ({
     ...forum,
     wasOpened: viewedForumIds.includes(forum.id),
   }));
+
+  const filteredForums = enrichedForums.filter((forum) =>
+    forum.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   const handleEditClick = (forumId: string) => {
     setEditingForumId(forumId);
   };
@@ -114,9 +112,7 @@ const enrichedForums = forums.map((forum) => ({
 
       <div
         style={{
-
-          maxHeight: "600px", // את יכולה לשנות לפי הצורך
-
+          maxHeight: "500px",
           overflowY: "auto",
           border: "1px solid #ccc",
           padding: "10px",
