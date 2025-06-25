@@ -5,8 +5,8 @@ const commentApiSlice = apiSlice.injectEndpoints({
             query: () => "/api/comments",
             providesTags: ["Comment"],
         }),
-        getCommentByCourseId: builder.query<Comment, string>({
-            query: (title) => `/api/comments/${title}`,
+        getCommentsByCourseId: builder.query<Comment[], string>({
+            query: (courseId) => `/api/comments/by-course/${courseId}`,
             providesTags: ["Comment"],
         }),
         createComment: builder.mutation({
@@ -19,7 +19,7 @@ const commentApiSlice = apiSlice.injectEndpoints({
         }),
         updateComment: builder.mutation<Comment, FormData>({
             query: (formData) => ({
-                url: `/api/comments/${formData.get("id")}`, 
+                url: `/api/comments/${formData.get("id")}`,
                 method: "PUT",
                 body: formData,
             }),
@@ -39,7 +39,7 @@ const commentApiSlice = apiSlice.injectEndpoints({
 
 export const {
     useGetAllCommentsQuery,
-    useGetCommentByCourseIdQuery,
+    useGetCommentsByCourseIdQuery,
     useCreateCommentMutation,
     useUpdateCommentMutation,
     useDeleteCommentMutation,
