@@ -46,6 +46,30 @@ export class LogoCarouselService {
     return data || null;
   }
 
+    async getLogoCarouselByName(name: string): Promise<LogoCarouselModel | null> {
+      const { data, error } = await supabase
+        .from(this.tableName)
+        .select('*')
+        .eq('name', name)
+        .single();
+  
+      if (error && error.code !== 'PGRST116') throw error;
+      return data || null;
+    }
+
+    async updateLogoCarousel(id: string, updates: Partial<LogoCarouselModel>): Promise<LogoCarouselModel> {
+        const { data, error } = await supabase
+          .from(this.tableName)
+          .update(updates)
+          .eq('id', id)
+          .select()
+          .single();
+    
+        if (error) throw error;
+        return data;
+      }
+  
+
 }
 
 export const logoCarouselService = new LogoCarouselService();

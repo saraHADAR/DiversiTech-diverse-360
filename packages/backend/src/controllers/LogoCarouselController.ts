@@ -45,3 +45,30 @@ export const getLogoCarouselById = async (req: Request, res: Response) => {
   }
 };
 
+export const getLogoCarouselByName = async (req: Request, res: Response) => {
+  const { name } = req.params;
+  try {
+    const forum = await logoCarouselService.getLogoCarouselByName(name);
+    if (!forum) {
+      return res.status(404).json({ error: 'project not found' });
+    }
+    res.json(forum);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to get Carousel by name' });
+  }
+  
+};
+
+export const updateLogoCarousel= async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const updates = req.body; // מצפה לקבל את כל השדות לעדכון
+
+  try {
+    const updatedLogo = await logoCarouselService.updateLogoCarousel(id, updates);
+    res.json(updatedLogo);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update Carousel' });
+  }
+};
+
+
