@@ -114,7 +114,9 @@ const enrichedForums = forums.map((forum) => ({
 
       <div
         style={{
-          maxHeight: "500px",
+
+          maxHeight: "600px", // את יכולה לשנות לפי הצורך
+
           overflowY: "auto",
           border: "1px solid #ccc",
           padding: "10px",
