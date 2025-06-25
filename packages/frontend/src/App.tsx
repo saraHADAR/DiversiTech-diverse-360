@@ -57,7 +57,7 @@ function App() {
             </nav>
           </header>
 
-          <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+          <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/signup" element={<SignUpPage />} />
