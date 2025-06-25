@@ -5,7 +5,7 @@ const forumMessageApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
 
     getAllForumMessagesByForumId: builder.query<ForumMessage[], string>({
-      query: (forum_id) => `/api/messages/messages/${forum_id}`,
+      query: (forum_id) => `/api/messages/${forum_id}`,
       providesTags: ["ForumMessage"],
     }),
 
