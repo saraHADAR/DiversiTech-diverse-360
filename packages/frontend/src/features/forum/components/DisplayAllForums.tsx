@@ -20,22 +20,19 @@ interface CustomJwtPayload {
   role: string;
   userId: string;
 }
+
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
 }) => {
-  const [isAdmin, setisAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { data: forums = [], isLoading, error } = useGetAllForumsQuery();
   const [editingForumId, setEditingForumId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-   const [DeleteForumId, setDeleteForumId] = useState<string | null>(null);
+  const [deleteForumId, setDeleteForumId] = useState<string | null>(null);
+  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
   const navigate = useNavigate();
 
-
-  // const userId = useSelector((state: RootState) => state.auth.user?.id);
-  // const userrole = useSelector((state: RootState) => state.auth.user?.role);
-
-  
   const handleEditCancel = () => {
     setEditingForumId(null);
   };
@@ -52,21 +49,21 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
  
   const forumToEdit = forums?.find((f) => f.id === editingForumId) ?? null;
-  const forumToDelete = forums?.find((f) => f.id === DeleteForumId) ?? null;
+  const forumToDelete = forums?.find((f) => f.id === deleteForumId) ?? null;
 
   const token = localStorage.getItem('token');
-  let userrole: string | null = null;
+  let userRole: string | null = null;
   let userId: string | null = null;
 
   if (token) {
     const decodedToken = jwtDecode<CustomJwtPayload>(token);
-    userrole = decodedToken.role;
+    userRole = decodedToken.role;
     userId = decodedToken.userId;
   }
 
-   if (userrole === "manager") {
-    setisAdmin(true);
-   }
+  if (userRole === "manager") {
+    setIsAdmin(true);
+  }
 
 
   const handleViewDetails = (forumId: string) => {
@@ -90,6 +87,10 @@ const enrichedForums = forums.map((forum) => ({
     setEditingForumId(forumId);
   };
 
+  const handleDropdownToggle = (index: number) => {
+    setOpenDropdownIndex(openDropdownIndex === index ? null : index);
+  };
+
   return (
     <div>
       <input
@@ -109,7 +110,7 @@ const enrichedForums = forums.map((forum) => ({
 
       <div
         style={{
-          maxHeight: "500px", // את יכולה לשנות לפי הצורך
+          maxHeight: "500px",
           overflowY: "auto",
           border: "1px solid #ccc",
           padding: "10px",
@@ -117,8 +118,7 @@ const enrichedForums = forums.map((forum) => ({
           backgroundColor: "#f0f0f0",
         }}
       >
-        {filteredForums.map((forum: Forum) => (
-
+        {filteredForums.map((forum: Forum, index) => (
           <div key={forum.id} style={{ marginBottom: "20px" }}>
             <ForumCard
               forum={forum}
@@ -126,6 +126,8 @@ const enrichedForums = forums.map((forum) => ({
               onClick={() => onSelectForum(forum)}
               onDeleteClick={() => handleDeleteClick(forum.id)}
               onViewDetails={handleViewDetails}
+              isDropdownOpen={openDropdownIndex === index}
+              onDropdownToggle={() => handleDropdownToggle(index)}
             />
           </div>
         ))}
@@ -140,8 +142,8 @@ const enrichedForums = forums.map((forum) => ({
             />
           </Modal>
         )}
-        {DeleteForumId && (
-          <DeleteForm forum={forumToDelete} currentUserId={userId } isAdmin={isAdmin} onsave={handleDeleteCencel}/> 
+        {deleteForumId && (
+          <DeleteForm forum={forumToDelete} currentUserId={userId} isAdmin={isAdmin} onsave={handleDeleteCencel} />
         )}
       </div>
     </div>
