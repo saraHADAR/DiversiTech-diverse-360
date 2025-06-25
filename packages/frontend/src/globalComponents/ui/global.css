@@ -1,0 +1,72 @@
+
+:root {
+  --color-primary: #DE1380;
+  --color-secondary: #000000;
+  --color-background: #FFFFFF;
+  --color-text: #000000;
+  --color-button: #DE1380;
+  --border-radius: 8px;
+  --font-family: 'Heebo', sans-serif;
+}
+h5{
+    font-family: var(--font-family);
+
+}
+
+body {
+  
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  direction: rtl; 
+  text-align: center; 
+}
+a,
+a:visited,
+a:active {
+  color: white;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #DE1380;
+}
+
+
+button {
+  all: unset; /* מאפס הכל כולל צבע ברירת מחדל */
+  background-color: #DE1380;
+  /* color: white; */
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+  display: inline-block;
+  text-align: center;
+}
+
+
+button:hover {
+  background-color: #b31065;
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animated-title {
+  animation: fadeInUp 1s ease forwards;
+  opacity: 0;
+
+  font-family: "Heebo", sans-serif !important;
+
+}

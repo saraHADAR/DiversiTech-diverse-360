@@ -1,28 +1,41 @@
-
-
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { SignUpFormValues, User } from './authTypes';
-
-
-
+import { SignUpFormValues, User, LogInValues } from './authTypes';
 
 export const authApi = createApi({
   reducerPath: "authApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:3001/api" }),
+  baseQuery: fetchBaseQuery({ 
+    baseUrl: "http://localhost:3001/api",
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as any).auth.token;
+      if (token) {
+        headers.set('authorization', `Bearer ${token}`);
+      }
+      return headers;
+    },
+  }),
   tagTypes: ["User"],
   endpoints: (builder) => ({
     register: builder.mutation<
-  { success: boolean; message: string; data: User },
-  SignUpFormValues
->({
-  query: (newUser) => ({
-    url: "users",
-    method: "POST",
-    body: newUser,
-  }),
-}),
-
+      { success: boolean; message: string; data: User },
+      SignUpFormValues
+    >({
+      query: (newUser) => ({
+        url: "users",
+        method: "POST",
+        body: newUser,
+      }),
+    }),
+    login: builder.mutation<
+      { success: boolean; message: string; data: { user: User; token: string } },
+      LogInValues
+    >({
+      query: (credentials) => ({
+        url: "auth/login",
+        method: "POST",
+        body: credentials,
+      }),
+    }),
   }),
 });
 
-export const { useRegisterMutation } = authApi;
+export const { useRegisterMutation, useLoginMutation } = authApi;
