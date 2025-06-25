@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
@@ -61,9 +61,13 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId = decodedToken.userId;
   }
 
+   useEffect(() => {
   if (userRole === "manager") {
     setIsAdmin(true);
+  } else {
+    setIsAdmin(false); 
   }
+}, [userRole]);
 
 
   const handleViewDetails = (forumId: string) => {
@@ -110,7 +114,9 @@ const enrichedForums = forums.map((forum) => ({
 
       <div
         style={{
-          maxHeight: "500px",
+
+          maxHeight: "600px", // את יכולה לשנות לפי הצורך
+
           overflowY: "auto",
           border: "1px solid #ccc",
           padding: "10px",

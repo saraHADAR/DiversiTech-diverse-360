@@ -11,7 +11,7 @@ const JobsAdminPage: React.FC = () => {
 
   return (
     <div style={{ direction: "rtl", padding: "20px" }}>
-      <h1>🔧 ניהול משרות</h1>
+      <h1>ניהול משרות</h1>
       <button onClick={handleOpenModal} style={{ marginBottom: "20px" }}>
         הוספת משרה
       </button>
