@@ -15,10 +15,16 @@ export interface ProjectItem {
   projectName: string;
   imageURL: string;
   referenceLinkURL: string;
-      description?: string; 
-
+  description?: string; 
 }
 
+export interface LogoItem {
+  id: string; 
+  created_at?: string; // שדה תאריך אוטומטי
+  updated_at?: string; // שדה תאריך אוטומטי
+  name: string;
+  imageURL: string;
+}
 
 
 

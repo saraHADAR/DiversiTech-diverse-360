@@ -1,50 +1,90 @@
 import React from "react";
-import { Stack, Box } from "@mui/material";
+import { Stack, Box, Typography } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import HomeCarousel from "../home/components/HomeCarousel";
-import ProjectList from "../home/components/ProjectList";
-
+import ProjectCarousel from "./components/ProjectCarousel";
 import "../../globalComponents/ui/global.css";
+import LogoCarousel from "./components/LogoCarousel";
 
 const HomePage: React.FC = () => {
-  // Dummy handler and id for now
-  const handleInfoSelect = () => {};
-  const handleProjectSelect = () => {};
+  const navigate = useNavigate();
   const userAcademicCycleId = "12345";
 
+  const handleInfoSelect = () => {};
+  const handleProjectSelect = () => {};
+  const handleLogoClick = (projectId: string) => {
+    navigate(`/projects/${projectId}`);
+  };
+
   return (
-    <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif" }}>
-      <Box display="flex" justifyContent="center">
-        <img
-          src="/logo.png"
-          alt="לוגו Diverse360"
-          style={{ maxHeight: "120px", objectFit: "contain" }}
-        />
-      </Box>
+   <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif", marginTop: "-20px" }}>
+  <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
+    <img
+      src="/logo.png"
+      alt="לוגו Diverse360"
+      style={{ maxHeight: "120px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
+    />
+  </Box>
+      <br />
 
-      <h1 style={{ color: "var(--color-primary)" }}>
-        ברוכה הבאה לפלטפורמה של בוגרות סמינר!
-      </h1>
-      <p style={{ fontSize: "1.1rem" }}>
-        כאן תמצאי ידע, קהילה, כלים וטכנולוגיה שיעזרו לך להצליח בעולם הפיתוח.
-      </p>
+  <h1 style={{ color: "var(--color-primary)", marginTop: 0, marginBottom: 0 }}>
+    ברוכים הבאים ל-DiversiTech טכנולוגיה!
+  </h1>
+    
 
-      <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
-        <Box flex={1} minWidth={300}>
-          <HomeCarousel onSelectinfoCarousel={handleInfoSelect} userAcademicCycleId={userAcademicCycleId} />
-        </Box>
+  <p style={{ fontSize: "1.1rem", marginTop:8 }}>
+    DiversiTech טכנולוגיה היא חברת תוכנה ייחודית הפועלת כבית לפיתוח, הדרכה ופרויקטים מתקדמים עבור לקוחות מהשוק העסקי, הציבורי והחברתי.
+    <br />
+    כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח והטכנולוגיה.
+  </p>
+    <br />
 
-        <Box flex={1} minWidth={300}>
-          <ProjectList onSelectProjectCarousel={handleProjectSelect} userAcademicCycleId={userAcademicCycleId} />
-        </Box>
-      </Box>
-    </Stack>
+  <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
+    <Box flex={1} minWidth={300}>
+      <Typography
+        variant="h5"
+        className="animated-title"
+        sx={{ fontWeight: "bold", mb: 0 }} 
+      >
+        מה חדש בדייברסיטק?
+      </Typography>
+      <HomeCarousel
+        onSelectinfoCarousel={handleInfoSelect}
+        userAcademicCycleId={userAcademicCycleId}
+      />
+    </Box>
+
+    <Box flex={1} minWidth={300}>
+      <Typography
+        variant="h5"
+        className="animated-title"
+        sx={{ fontWeight: "bold", mb: 0 }} // פה גם הורדתי את המרווח התחתון
+      >
+        טיפים טכנולוגיים לג'וניורים
+      </Typography>
+      <ProjectCarousel
+        onSelectProjectCarousel={handleProjectSelect}
+        userAcademicCycleId={userAcademicCycleId}
+      />
+    </Box>
+  </Box>
+
+  {/* קרוסלת לוגואים ממורכזת */}
+  <Box
+    sx={{
+      display: "flex",
+      justifyContent: "center",
+      width: "100%",
+      mt: 6,
+    }}
+  >
+    <Box sx={{ width: "100%", maxWidth: 1000 }}>
+      <LogoCarousel onLogoClick={handleLogoClick} />
+    </Box>
+  </Box>
+</Stack>
+
   );
 };
 
 export default HomePage;
-
-
-
-
-
-

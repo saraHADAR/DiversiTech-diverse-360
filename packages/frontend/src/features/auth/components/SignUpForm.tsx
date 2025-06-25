@@ -11,8 +11,9 @@ import {
 
 
 const signUpSchema = z.object({
-  firstName: z.string().min(2, 'שם פרטי חובה'),
-  lastName: z.string().min(2, 'שם משפחה חובה'),
+ firstName: z.string().min(2, 'שם פרטי חובה').regex(/^[A-Za-zא-ת]+$/, 'שם פרטי חייב להכיל אותיות בלבד'),
+lastName: z.string().min(2, 'שם משפחה חובה').regex(/^[A-Za-zא-ת]+$/, 'שם משפחה חייב להכיל אותיות בלבד'),
+// id: z.string().regex(/^\d{9}$/, 'תעודת זהות חייבת להכיל בדיוק 9 ספרות'),
   email: z.string().email('כתובת אימייל לא תקינה'),
 password: z.string()
   .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
@@ -20,9 +21,9 @@ password: z.string()
   .regex(/[a-z]/, 'הסיסמה חייבת לכלול לפחות אות קטנה אחת')
   .regex(/[0-9]/, 'הסיסמה חייבת לכלול לפחות ספרה אחת')
   .regex(/[\W_]/, 'הסיסמה חייבת לכלול לפחות תו מיוחד אחד'),
-  phone: z.string().optional(),
-  role: z.enum(['student', 'manager']),
-  group: z.string().optional(),
+phone: z.string().regex(/^\d{10}$/, 'מספר טלפון חייב להכיל 10 ספרות בדיוק'),
+  // role: z.enum(['student']),
+  // group: z.string().optional(),
 });
 
 interface SignUpProps {
@@ -99,7 +100,18 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
           />
           {errors.lastName && <FormHelperText>{errors.lastName.message}</FormHelperText>}
         </FormControl>
+{/* <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
+  <InputLabel htmlFor="id">תעודת זהות</InputLabel>
+  <OutlinedInput
+    id="ID"
+    type="text"
+    {...register('id')}
+    label="תעודת זהות"
+    disabled={isLoading}
+  />
 
+
+</FormControl> */}
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.email}>
           <InputLabel htmlFor="email">אימייל</InputLabel>
           <OutlinedInput
@@ -125,17 +137,17 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
-          <InputLabel htmlFor="phone">טלפון (אופציונלי)</InputLabel>
+          <InputLabel htmlFor="phone">טלפון</InputLabel>
           <OutlinedInput
             id="phone"
             type="tel"
             {...register('phone')}
-            label="טלפון (אופציונלי)"
+            label="טלפון"
             disabled={isLoading}
           />
         </FormControl>
 
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.role}>
+        {/* <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.role}>
           <InputLabel htmlFor="role">תפקיד</InputLabel>
           <Select
             id="role"
@@ -147,9 +159,9 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
             <MenuItem value="manager">מנהל</MenuItem>
           </Select>
           {errors.role && <FormHelperText>{errors.role.message}</FormHelperText>}
-        </FormControl>
+        </FormControl> */}
 
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
+        {/* <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
           <InputLabel htmlFor="group">קבוצה (אופציונלי)</InputLabel>
           <OutlinedInput
             id="group"
@@ -158,7 +170,7 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
             label="קבוצה (אופציונלי)"
             disabled={isLoading}
           />
-        </FormControl>
+        </FormControl> */}
 
         <Button
           type="submit"
