@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Send, Mic, Upload, Smile, Underline, Image as GifIcon } from "lucide-react";
+import { Send, Mic, Upload, Smile, Underline } from "lucide-react";
 import { useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
-
 
 interface MessageInputProps {
   forumId: string;
@@ -15,14 +14,8 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
   const [addForumMessage] = useAddForumMessageMutation();
   const user = useSelector((state: RootState) => state.auth.user);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-
-    if (!user?.id) {
-      console.error("אין משתמש מחובר - אי אפשר לשלוח הודעה");
-      return;
-    }
+  const sendMessage = async () => {
+    if (!message.trim() || !user?.id) return;
 
     try {
       await addForumMessage({
@@ -32,22 +25,36 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       }).unwrap();
 
       setMessage("");
-
-      
-      if (onMessageSent) {
-        onMessageSent();
-      }
-
+      onMessageSent?.();
     } catch (error: any) {
       console.error("שגיאה בשליחת הודעה:", error);
     }
   };
- 
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
 
   return (
     <form
       onSubmit={handleSubmit}
+      onKeyDown={handleKeyDown}
       style={{
+    display: 'flex',
+    alignItems: 'center',         
+      }}
+    >
+<div 
+     style={{
+      width:"90%",
         bottom: "1rem",
         display: "flex",
         alignItems: "center",
@@ -58,9 +65,29 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
         border: "1px solid #ddd",
         gap: "0.75rem",
       }}
-    >
+>
+      <Mic size={18} />
+      <Upload size={18} />
+      <Smile size={18} />
+      <Underline size={18} />
 
-      <button
+      <textarea
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        style={{
+          flex: 1,
+          border: "none",
+          outline: "none",
+          fontSize: "1rem",
+          background: "transparent",
+          direction: "rtl",
+          resize: "none",
+          fontFamily: "Arial",
+          height: "20px",
+        }}
+      />
+</div>
+            <button
         type="submit"
         disabled={message.trim() === ""}
         style={{
@@ -76,31 +103,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
             color: message.trim() === "" ? "#a0a0a0" : "#444444",
           }}
         />
-
       </button>
-
-      <Mic size={18} />
-      <Upload size={18}/>
-      <Smile size={18} />
-      <Underline size={18} />
-
-      <textarea
-        
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        style={{
-          flex: 1,
-          border: "none",
-          outline: "none",
-          fontSize: "1rem",
-          background: "transparent",
-          direction: "rtl",
-          resize:"none",
-          fontFamily:"Arial",
-          height:"20px",
-          
-        }}
-      />
     </form>
   );
 }
