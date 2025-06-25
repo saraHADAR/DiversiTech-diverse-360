@@ -10,6 +10,7 @@ import {
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
+     import ForumMessages from "../../forumMessage/forumMessage";
 
 export default function ForumPage() {
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
@@ -115,48 +116,15 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
             overflow: "hidden",
           }}
         >
-          {selectedForum ? (
-            <>
-              <div style={{ flexGrow: 1, overflowY: "auto" }}>
-                <h2>{selectedForum.title}</h2>
-                <p style={{ color: "#666" }}>{selectedForum.description}</p>
+   
 
-              <div style={{ marginTop: "2rem" }}>
-  {isLoadingMessages ? (
-    <p>טוען הודעות...</p>
-  ) : messagesError ? (
-    <p>שגיאה בטעינת ההודעות</p>
-  ) : messages.length === 0 ? (
-    <p>אין הודעות עדיין בפורום זה</p>
-  ) : (
-    messages.map((msg) => (
-      <div
-        key={msg.id}
-        style={{
-          marginBottom: "1rem",
-          borderBottom: "1px solid #ccc",
-          paddingBottom: "0.5rem",
-        }}
-      >
-        <p>
-          <strong>משתמש {msg.sender_id}</strong> –{" "}
-          {new Date(msg.sent_at).toLocaleString()}
-        </p>
-        <p>{msg.content}</p>
-      </div>
-    ))
-  )}
-</div>
 
-              </div>
+{selectedForum ? (
+    <ForumMessages forum={selectedForum} />
+) : (
+    <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
+)}
 
-              <div style={{ paddingTop: "1rem", borderTop: "1px solid #ccc" }}>
-                <MessageInput forumId={selectedForum.id} />
-              </div>
-            </>
-          ) : (
-            <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
-          )}
         </div>
 
         {/* פופאפ יצירת פורום */}
