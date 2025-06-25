@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Course } from "../../../types/coursesTypes";
 import ReactPlayer from "react-player";
 import { useState } from "react";
@@ -6,6 +6,7 @@ import { useGetVideosByCourseIdQuery } from "../../admin/videosApiSlice";
 
 const VideoReveal = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const course = location.state?.course as Course;
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,8 +35,34 @@ const VideoReveal = () => {
         maxWidth: "900px",
         margin: "auto",
         direction: "rtl",
+        position: "relative",
       }}
     >
+      {/* כפתור חזרה למעלה בצד ימין */}
+      <div
+        style={{
+          position: "fixed",
+          top: "110px",
+          right: "20px",
+          zIndex: 1000,
+        }}
+      >
+        <button
+          onClick={() => navigate(-1)} // או navigate("/courses")
+          style={{
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            borderRadius: "8px",
+            cursor: "pointer",
+            fontSize: "1rem",
+            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.2)",
+            transition: "background-color 0.3s ease",
+          }}
+        >
+          ← חזור לקורסים
+        </button>
+      </div>
       <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>
         {course.title}
       </h2>
@@ -145,3 +172,4 @@ const VideoReveal = () => {
 };
 
 export default VideoReveal;
+
