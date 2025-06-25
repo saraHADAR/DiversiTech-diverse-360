@@ -2,12 +2,12 @@
 export interface SignUpFormValues {
   firstName: string;
   lastName: string;
-  id: string;
+  // id: string;
   email: string;
   password: string;
   phone: string;
-  role: 'student' | 'manager';
-  group?: string;
+  // role: 'student' ;
+  // group?: string;
 }
 
 export interface LogInValues{
@@ -24,8 +24,8 @@ export interface User {
   email: string;
   phone?: string;
   role: 'student' | 'manager';
-  group?: string;
   createdAt: Date;
+
 }
 // authTypes.ts
 

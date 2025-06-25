@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
@@ -64,9 +64,13 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId = decodedToken.userId;
   }
 
-   if (userrole === "manager") {
+   useEffect(() => {
+  if (userrole === "manager") {
     setisAdmin(true);
-   }
+  } else {
+    setisAdmin(false); 
+  }
+}, [userrole]);
 
 
   const handleViewDetails = (forumId: string) => {
