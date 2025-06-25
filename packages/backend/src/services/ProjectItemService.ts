@@ -1,6 +1,6 @@
 import { supabase } from '../config/supabaseConfig';
 import { Project } from '../models/ProjectItemModel';
-import { z } from 'zod';
+import { datetimeRegex, z } from 'zod';
 import { v4 as uuid } from 'uuid';
 
 const tableName = 'projectitems';
@@ -120,7 +120,7 @@ export const ProjectService = {
     // הכנסת פרויקט חדש לטבלה
     const { data, error } = await supabase
       .from(tableName)
-      .insert([{ id: uuid(), title, description, linkUrl, isActive, imageUrl }])
+      .insert([{ id: uuid(), title, description, linkUrl,createdAt: new Date(), isActive, imageUrl }])
       .select();
 
     if (error) {
