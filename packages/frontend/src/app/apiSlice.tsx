@@ -18,7 +18,8 @@ const apiSlice = createApi({
     "ProjectCarousel",
     "LogoCarousel",
     "CourseVideo",
-  ],
+    "Comment"
+    ],
 
   endpoints: (builder) => ({}),
 });
