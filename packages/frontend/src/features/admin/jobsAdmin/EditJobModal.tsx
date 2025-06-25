@@ -68,7 +68,7 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
     try {
       const updatedData = {
         ...data,
-        is_active: data.isActive, // המפתח שנדרש ל-DB
+       
       };
       delete (updatedData as any).isActive;
 
