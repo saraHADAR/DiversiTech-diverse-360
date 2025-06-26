@@ -24,8 +24,9 @@ const AdminPage = () => {
         <NavLink
           to="courses"
           style={({ isActive }) => ({
-            fontWeight: isActive ? 'bold' : 'normal',color:'black'
-            
+            fontWeight: isActive ? 'bold' : 'normal',color:'black',
+                        marginLeft: 15
+
           })}
         >
           קורסים
@@ -33,7 +34,7 @@ const AdminPage = () => {
         <NavLink
           to="carousels"
           style={({ isActive }) => ({
-            fontWeight: isActive ? 'bold' : 'normal',
+            fontWeight: isActive ? 'bold' : 'normal',color:'black'
             
           })}
         >
