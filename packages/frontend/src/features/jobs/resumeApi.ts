@@ -23,13 +23,24 @@ const resumeApi = apiSlice.injectEndpoints({
         body: formData,
       }),
     }),
+
+    generateCoverLetter: builder.mutation<{ content: string }, FormData>({
+      query: (formData) => ({
+        url: "/generate-cover-letter",
+        method: "POST",
+        body: formData,
+      }),
+    }),
+
   }),
+
 });
 
 export const {
   useUploadResumeMutation,
   useGetResumesByJobQuery,
   useAnalyzeResumeMutation,
+  useGenerateCoverLetterMutation,
 } = resumeApi;
 
 export default resumeApi;

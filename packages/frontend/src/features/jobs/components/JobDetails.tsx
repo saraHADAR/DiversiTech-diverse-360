@@ -5,11 +5,13 @@ import {
   useUploadResumeMutation,
   useGetResumesByJobQuery,
   useAnalyzeResumeMutation,
+  useGenerateCoverLetterMutation, 
 } from "../resumeApi";
 import Layout from "../../../globalComponents/ui/Layout";
 import Input from "../../../globalComponents/ui/Input";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
 import Card from "../../../globalComponents/ui/Card";
+import CoverLetterModal from "../components/CoverLetterModal"; 
 
 const JobDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +23,11 @@ const JobDetails = () => {
 
   const [uploadResume] = useUploadResumeMutation();
   const [analyzeResume, { isLoading: isAnalyzing }] = useAnalyzeResumeMutation();
+  const [generateCoverLetter] = useGenerateCoverLetterMutation();
+  const [coverLetter, setCoverLetter] = useState<string | null>(null); 
+  const [isCoverLetterOpen, setIsCoverLetterOpen] = useState(false); 
+  const [isSubmittingCoverLetter, setIsSubmittingCoverLetter] = useState(false);
+
   const { data: resumes = [], refetch } = useGetResumesByJobQuery(id ?? "", { skip: !id });
 
   const handleApply = async () => {
@@ -64,6 +71,28 @@ const JobDetails = () => {
     }
   };
 
+  const handleGenerateCoverLetter = async () => {
+    if (!file || !id) {
+      setApplicationError("יש לבחור קובץ ומשרה.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("jobId", id);
+
+    try {
+      setIsSubmittingCoverLetter(true);
+      const result = await generateCoverLetter(formData).unwrap();
+      setCoverLetter(result.content);
+      setIsCoverLetterOpen(true);
+    } catch {
+      setApplicationError("שגיאה ביצירת מכתב מקדים");
+    } finally {
+      setIsSubmittingCoverLetter(false);
+    }
+  };
+
   if (isLoading) return <div>טוען...</div>;
   if (error) return <div>שגיאה בשליפת משרה</div>;
   if (!job) return <div>לא נמצאה משרה</div>;
@@ -100,6 +129,12 @@ const JobDetails = () => {
               {isAnalyzing ? "מנתח..." : "נתח קורות חיים עם AI"}
             </PrimaryButton>
           </div>
+
+          <div style={{ marginTop: '1rem' }}>
+            <PrimaryButton onClick={handleGenerateCoverLetter} >
+              {isSubmittingCoverLetter ? "מייצר..." : "צור מכתב מקדים עם AI"}
+            </PrimaryButton>
+          </div>
         </div>
 
         {analysisResult && (
@@ -111,6 +146,15 @@ const JobDetails = () => {
           </div>
         )}
       </Card>
+
+      {isCoverLetterOpen && coverLetter && (
+        <CoverLetterModal
+          content={coverLetter}
+          onClose={() => setIsCoverLetterOpen(false)}
+          onChange={(newContent) => setCoverLetter(newContent)}
+          jobTitle={job.title}
+        />
+      )}
     </Layout>
   );
 };
