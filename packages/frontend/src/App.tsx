@@ -19,16 +19,13 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
-<<<<<<< HEAD
-import JobWebsite from './features/jobs/components/JobWebsite';
-=======
 import CarouselAdmin from './features/admin/components/CarouselAdmin';
 import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme'; 
 import { useNavigate } from 'react-router-dom';
->>>>>>> d8d2078d775cf1ac477af54ab33251b3252437e3
+import JobWebsite from 'features/jobs/components/JobWebsite';
 
 function App() {
 const navigate = useNavigate();
@@ -38,36 +35,7 @@ const navigate = useNavigate();
 
   const handleLogout = () => {
     dispatch(logout());
-<<<<<<< HEAD
-  };
-  return (
-    <Router>
-      <div className="App">
-        <header className="App-header">
-          <nav>
-            {isLoggedIn ? (
-              <>
-                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>  |  <Link to="/admin">Admin </Link>  | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
-              </>
-            ) : (
-              <Link to="/login">Log In</Link>
-            )}
-          </nav>
-        </header>
-        <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/login" element={<LogInPage />} />
-            <Route path="/ForumPage" element={<CreateForumPage />} />
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route path="/courses/:title" element={<VideoReveal  />} />
-            <Route path="/jobs" element={<JobPage />} />
-            <Route path="/forums/:id" element={<ForumDetailsPage />} />
-            <Route path="/JobWebsite/:id" element={<JobWebsite />} />
-=======
     navigate('/');
->>>>>>> d8d2078d775cf1ac477af54ab33251b3252437e3
 
   };
 
@@ -107,6 +75,7 @@ const navigate = useNavigate();
               <Route path="/jobs" element={<JobPage />} />
               <Route path="/projects/:id" element={<ProjectPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/JobWebsite/:id" element={<JobWebsite />} />
 
              {user?.role === "manager" && (
   <Route path="/admin" element={<AdminPage />}>
