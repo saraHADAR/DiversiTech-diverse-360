@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState ,useRef} from "react";
 import { Send, Mic, Upload, Smile, Underline } from "lucide-react";
 import { useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
 import { useSelector } from "react-redux";
@@ -11,6 +11,8 @@ interface MessageInputProps {
 
 export default function MessageInput({ forumId, onMessageSent }: MessageInputProps) {
   const [message, setMessage] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+const [filePreview, setFilePreview] = useState<string | null>(null);
   const [addForumMessage] = useAddForumMessageMutation();
   const user = useSelector((state: RootState) => state.auth.user);
 
@@ -42,6 +44,26 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       sendMessage();
     }
   };
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+const handleUploadClick = () => {
+  fileInputRef.current?.click();
+};
+
+const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  setSelectedFile(file);
+
+  if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
+    const url = URL.createObjectURL(file);
+    setFilePreview(url);
+  } else {
+    setFilePreview(null); // אין תצוגה מקדימה למסמכים, רק מציגים שם
+  }
+};
+
 
   return (
     <form
@@ -67,7 +89,16 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       }}
 >
       <Mic size={18} />
-      <Upload size={18} />
+     <>
+  <Upload size={18} style={{ cursor: "pointer" }} onClick={handleUploadClick} />
+  <input
+    type="file"
+    ref={fileInputRef}
+    onChange={handleFileChange}
+    style={{ display: "none" }}
+  />
+</>
+
       <Smile size={18} />
       <Underline size={18} />
 
@@ -87,6 +118,61 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
         }}
       />
 </div>
+ {selectedFile && (
+  <div style={{ position: "relative", marginTop: "0.5rem", display: "inline-block" }}>
+    
+    {selectedFile.type.startsWith("image/") && filePreview && (
+      <img
+        src={filePreview}
+        alt="תמונה שנבחרה"
+        style={{ maxWidth: "200px", maxHeight: "200px", borderRadius: "8px" }}
+      />
+    )}
+
+    {selectedFile.type.startsWith("video/") && filePreview && (
+      <video
+        src={filePreview}
+        controls
+        style={{ maxWidth: "200px", maxHeight: "200px", borderRadius: "8px" }}
+      />
+    )}
+
+    {!selectedFile.type.startsWith("image/") && !selectedFile.type.startsWith("video/") && (
+      <div style={{ padding: "0.5rem", border: "1px solid #ddd", borderRadius: "8px", background: "#f8f8f8" }}>
+        {selectedFile.name}
+      </div>
+    )}
+
+    {/* כפתור X להסרת הקובץ */}
+    <button
+      type="button"
+      onClick={() => {
+        setSelectedFile(null);
+        setFilePreview(null);
+      }}
+      style={{
+        position: "absolute",
+        top: "5px",
+        left: "5px",
+        background: "rgba(200, 200, 200, 0.5)",
+        color: "black",
+        border: "none",
+        borderRadius: "50%",
+        width: "20px",
+        height: "20px",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "12px",
+      }}
+    >
+      ×
+    </button>
+  </div>
+)}
+
+
             <button
         type="submit"
         disabled={message.trim() === ""}
