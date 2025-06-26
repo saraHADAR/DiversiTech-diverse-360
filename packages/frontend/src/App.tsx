@@ -24,24 +24,29 @@ import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme'; 
+import { useNavigate } from 'react-router-dom';
 
 function App() {
-  const { isLoggedIn } = useSelector((state: RootState) => state.auth);
+const navigate = useNavigate();
+
+  const { isLoggedIn ,user} = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
 
   const handleLogout = () => {
     dispatch(logout());
+    navigate('/');
+
   };
 
   return (
     <ThemeProvider theme={theme}>
-      <Router>
         <div className="App">
           <header className="App-header">
             <nav>
               {isLoggedIn ? (
                 <>
-                  <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> | <Link to="/admin">Admin</Link> |{' '}
+                  <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link> 
+                  | {user?.role === 'manager' && ( <><Link to="/admin">Admin</Link></>)} 
                   <button
                     onClick={handleLogout}
                     style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}
@@ -70,12 +75,15 @@ function App() {
               <Route path="/projects/:id" element={<ProjectPage />} />
               <Route path="/about" element={<AboutPage />} />
 
-              <Route path="/admin" element={<AdminPage />}>
-                <Route index element={<div></div>} />
-                <Route path="jobs" element={<JobsAdminPage />} />
-                <Route path="courses" element={<CoursesAdmin />} />
-                <Route path="carousels" element={<CarouselAdmin />} />
-              </Route>
+             {user?.role === "manager" && (
+  <Route path="/admin" element={<AdminPage />}>
+    <Route index element={<div></div>} />
+    <Route path="jobs" element={<JobsAdminPage />} />
+    <Route path="courses" element={<CoursesAdmin />} />
+    <Route path="carousels" element={<CarouselAdmin />} />
+  </Route>
+)}
+
             </Routes>
           </main>
 
@@ -84,7 +92,6 @@ function App() {
           </footer>
         </div>
         <ToastContainer />
-      </Router>
     </ThemeProvider>
   );
 }

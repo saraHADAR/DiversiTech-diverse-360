@@ -28,13 +28,18 @@ export class ForumService {
     return data;
   }
 
-  async deleteForum(id: string): Promise<void> {
-    const { error } = await supabase
-      .from(this.tableName)
-      .delete()
-      .eq('id', id);
-    if (error) throw error;
+async deleteForum(id: string): Promise<void> {
+  const { error } = await supabase
+    .from(this.tableName)
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error('Supabase delete error:', error);
+    throw error;
   }
+}
+
 
 
   async getForumByExactTitle(title: string): Promise<Forum | null> {

@@ -163,33 +163,35 @@ const JobsAdminTable: React.FC = () => {
 
   return (
     <>
-      <TableContainer component={Paper} sx={{ mt: 4 }}>
+
+      <TableContainer component={Paper} sx={{ mt: 4 }} dir="rtl">
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell align="center" sx={{ fontWeight: 'bold' }}>פעולות</TableCell>
-              <TableCell align="center" sx={{ fontWeight: 'bold' }}>דרישות</TableCell>
-              <TableCell align="center" sx={{ fontWeight: 'bold' }}>תיאור</TableCell>
-              <TableCell align="center" sx={{ fontWeight: 'bold' }}>מיקום</TableCell>
               <TableCell align="center" sx={{ fontWeight: 'bold' }}>שם משרה</TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>מיקום</TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>תיאור</TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>דרישות</TableCell>
+              <TableCell align="center" sx={{ fontWeight: 'bold' }}>פעולות</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {jobs.map((job: Job) => (
               <TableRow key={job.id}>
+                <TableCell align="center">{job.title}</TableCell>
+                <TableCell align="center">{job.location}</TableCell>
+                <TableCell align="center">{job.description?.slice(0, 50)}...</TableCell>
+                <TableCell align="center">{job.requirements?.slice(0, 50)}...</TableCell>
                 <TableCell align="center">
                   <IconButton onClick={(e) => handleMenuOpen(e, job.id)}>
                     <MoreVertIcon />
                   </IconButton>
                 </TableCell>
-                <TableCell align="center">{job.requirements?.slice(0, 50)}...</TableCell>
-                <TableCell align="center">{job.description?.slice(0, 50)}...</TableCell>
-                <TableCell align="center">{job.location}</TableCell>
-                <TableCell align="center">{job.title}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+
 
         <Menu
           anchorEl={anchorEl}
