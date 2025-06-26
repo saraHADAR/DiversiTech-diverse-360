@@ -56,7 +56,8 @@ export class UserController {
       const users = await userService.getAllUsers();
       res.json({ success: true, data: users });
     } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ success: false, message: error instanceof Error ? 
+        error.message : "Unknown error" });
     }
   }
 
@@ -109,7 +110,7 @@ export class UserController {
   email,
   password: hashedPassword,
   phone,
-   role: 'student',
+   role: 'student', // Default role, can be changed later
   createdAt: new Date()
 });
 
@@ -146,7 +147,8 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, message: "User deleted" });
     } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ success: false, message: error instanceof Error 
+        ? error.message : "Unknown error" });
     }
   }
 }

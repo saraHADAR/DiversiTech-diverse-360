@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
@@ -57,10 +57,11 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId = decodedToken.userId;
   }
 
+  useEffect(() => {
   if (userRole === "manager") {
     setIsAdmin(true);
   }
-
+}, [userRole]);
 
   const handleViewDetails = (forumId: string) => {
     navigate(`/forums/${forumId}`);
