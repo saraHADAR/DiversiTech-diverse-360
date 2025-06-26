@@ -1,96 +1,175 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Course } from "../../../types/coursesTypes";
+import ReactPlayer from "react-player";
+import { useState } from "react";
+import { useGetVideosByCourseIdQuery } from "../../admin/videosApiSlice";
 
 const VideoReveal = () => {
   const location = useLocation();
-  const course = location.state?.course as Course | undefined;
+  const navigate = useNavigate();
+  const course = location.state?.course as Course;
 
-  const getVideoEmbedElement = (url: string) => {
-    if (!url) return null;
-    try {
-      const parsedUrl = new URL(url);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const { data: videos, isLoading, isError } = useGetVideosByCourseIdQuery(course.id);
 
-      // YouTube
-      if (url.includes("youtube.com/watch") || url.includes("youtu.be")) {
-        let videoId = "";
-        if (url.includes("youtube.com/watch")) {
-          videoId = parsedUrl.searchParams.get("v") || "";
-        } else {
-          videoId = parsedUrl.pathname.split("/").pop() || "";
-        }
+  if (isLoading) return <div>טוען...</div>;
+  if (isError || !videos || videos.length === 0) return <div>לא נמצאו סרטונים.</div>;
 
-        if (videoId)
-          return (
-            <iframe
-              width="560"
-              height="315"
-              src={`https://www.youtube.com/embed/${videoId}`}
-              title="YouTube video"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          );
-      }
-
-      // Vimeo
-      if (url.includes("vimeo.com")) {
-        const videoId = parsedUrl.pathname.split("/").pop();
-        if (videoId)
-          return (
-            <iframe
-              src={`https://player.vimeo.com/video/${videoId}`}
-              width="70vw"
-              height="450vh"
-              frameBorder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              title="Vimeo video"
-            ></iframe>
-          );
-      }
-
-      // Direct MP4 or WEBM
-      if (url.endsWith(".mp4") || url.endsWith(".webm")) {
-        return (
-          <video width="70vw"
-              height="450vh"
-               controls>
-            <source src={url} type={`video/${url.endsWith(".mp4") ? "mp4" : "webm"}`} />
-            הדפדפן שלך לא תומך בניגון וידאו.
-          </video>
-        );
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
+  const goToPrevious = () => {
+    setCurrentIndex((prev) => Math.max(prev - 1, 0));
   };
 
-  if (!course) return <p>🚫 לא התקבל קורס להצגה.</p>;
+  const goToNext = () => {
+    setCurrentIndex((prev) => Math.min(prev + 1, videos!.length - 1));
+  };
 
-  // const videoElement = getVideoEmbedElement(course.videoUrl);
+  const goToIndex = (index: number) => {
+    setCurrentIndex(index);
+  };
 
   return (
     <div
       style={{
         padding: "2rem",
-        fontFamily: "sans-serif",
-        textAlign: "center",
+        fontFamily: "Arial, sans-serif",
+        maxWidth: "900px",
+        margin: "auto",
+        direction: "rtl",
+        position: "relative",
       }}
     >
-      <h2>{course.title}</h2>
-      <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
-        {/* {videoElement ? (
-          videoElement
-        ) : ( */}
-          <p>❌ לא ניתן להציג את הסרטון. פורמט לא נתמך.</p>
-        {/* )} */}
+      {/* כפתור חזרה למעלה בצד ימין */}
+      <div
+        style={{
+          position: "fixed",
+          top: "110px",
+          right: "20px",
+          zIndex: 1000,
+        }}
+      >
+        <button
+          onClick={() => navigate(-1)} // או navigate("/courses")
+          style={{
+            color: "white",
+            border: "none",
+            padding: "10px 20px",
+            borderRadius: "8px",
+            cursor: "pointer",
+            fontSize: "1rem",
+            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.2)",
+            transition: "background-color 0.3s ease",
+          }}
+        >
+          ← חזור לקורסים
+        </button>
       </div>
-      <p>{course.description}</p>
+      <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>
+        {course.title}
+      </h2>
+
+      <div
+        style={{
+          transition: "all 0.5s ease",
+          overflow: "hidden",
+          borderRadius: "12px",
+        }}
+      >
+        <ReactPlayer
+          key={videos![currentIndex].id}
+          url={videos![currentIndex].video_url}
+          controls
+          width="100%"
+          height="500px"
+        />
+      </div>
+
+      <div
+        style={{
+          marginTop: "1rem",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "1rem",
+        }}
+      >
+        <button
+          onClick={goToPrevious}
+          disabled={currentIndex === 0}
+          style={{
+            border: "1px solid #ccc",
+            background: "none",
+            padding: "0.5rem 1rem",
+            borderRadius: "8px",
+            cursor: currentIndex === 0 ? "not-allowed" : "pointer",
+            opacity: currentIndex === 0 ? 0.5 : 1,
+            transition: "background-color 0.3s",
+          }}
+        >
+          הקודם
+        </button>
+
+        <span style={{ fontWeight: "bold", color: "#555" }}>
+          סרטון {currentIndex + 1} מתוך {videos!.length}
+        </span>
+
+        <button
+          onClick={goToNext}
+          disabled={currentIndex === videos!.length - 1}
+          style={{
+            border: "1px solid #ccc",
+            background: "none",
+            padding: "0.5rem 1rem",
+            borderRadius: "8px",
+            cursor: currentIndex === videos!.length - 1 ? "not-allowed" : "pointer",
+            opacity: currentIndex === videos!.length - 1 ? 0.5 : 1,
+            transition: "background-color 0.3s",
+          }}
+        >
+          הבא
+        </button>
+      </div>
+
+      {/* תמונות ממוזערות */}
+      <div
+        style={{
+          marginTop: "1.5rem",
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "10px",
+        }}
+      >
+        {videos!.map((video, index) => (
+          <img
+            key={video.id}
+            // src={video.}
+            alt={`Video ${index + 1}`}
+            onClick={() => goToIndex(index)}
+            style={{
+              width: "120px",
+              height: "70px",
+              objectFit: "cover",
+              border: index === currentIndex ? "3px solid #000" : "1px solid #ccc",
+              cursor: "pointer",
+              borderRadius: "6px",
+              transition: "transform 0.2s",
+            }}
+            onMouseOver={(e) => {
+              (e.currentTarget as HTMLImageElement).style.transform = "scale(1.05)";
+            }}
+            onMouseOut={(e) => {
+              (e.currentTarget as HTMLImageElement).style.transform = "scale(1)";
+            }}
+          />
+        ))}
+      </div>
+
+      <p style={{ marginTop: "2rem", fontSize: "1.1rem", color: "#444", lineHeight: "1.6" }}>
+        {course.description}
+      </p>
     </div>
   );
 };
 
 export default VideoReveal;
+

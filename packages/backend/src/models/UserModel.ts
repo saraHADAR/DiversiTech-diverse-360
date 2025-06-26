@@ -3,10 +3,9 @@ export interface User {
   firstName: string
   lastName: string
   email: string
-  password: string         // הוספתי פה שדה סיסמה חובה
+  password: string       
   phone?: string
-  role: 'student' | 'manager'
-  group?: string
+  role: 'student'|'manager',
   createdAt: Date
 }
 

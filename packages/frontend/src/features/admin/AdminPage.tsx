@@ -15,19 +15,30 @@ const AdminPage = () => {
           to="jobs"
           style={({ isActive }) => ({
             fontWeight: isActive ? 'bold' : 'normal',
-            marginRight: 10,
+            marginLeft: 15, color:'black'
           })}
         >
           משרות
         </NavLink>
+      
         <NavLink
           to="courses"
           style={({ isActive }) => ({
-            fontWeight: isActive ? 'bold' : 'normal',
-            
+            fontWeight: isActive ? 'bold' : 'normal',color:'black',
+                        marginLeft: 15
+
           })}
         >
           קורסים
+        </NavLink>
+        <NavLink
+          to="carousels"
+          style={({ isActive }) => ({
+            fontWeight: isActive ? 'bold' : 'normal',color:'black'
+            
+          })}
+        >
+          קרוסלות
         </NavLink>
       </nav>
 

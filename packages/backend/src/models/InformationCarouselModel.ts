@@ -4,7 +4,7 @@ export interface InformationCarouselModel {
     updated_at?:string;
     title: string;
     description: string;
-    imageURL: string ;
+    imageURL?: string ;
     referenceLinkURL: string;
   }
   

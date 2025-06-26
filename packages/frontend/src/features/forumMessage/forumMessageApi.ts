@@ -5,18 +5,18 @@ const forumMessageApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
 
     getAllForumMessagesByForumId: builder.query<ForumMessage[], string>({
-      query: (forum_id) => `api/forum-messages/messages/${forum_id}`,
+      query: (forum_id) => `/api/messages/${forum_id}`,
       providesTags: ["ForumMessage"],
     }),
 
     getForumMessageById: builder.query<ForumMessage, string>({
-      query: (id) => `api/forum-messages/message/${id}`,
+      query: (id) => `/api/messages/message/${id}`,
       providesTags: ["ForumMessage"],
     }),
 
     addForumMessage: builder.mutation<ForumMessage, Omit<ForumMessage, 'id' | 'sent_at' | 'updated_at'>>({
       query: (newMessage) => ({
-        url: "api/forum-messages",
+        url: "/api/messages",
         method: "POST",
         body: newMessage,
       }),
@@ -25,7 +25,7 @@ const forumMessageApiSlice = apiSlice.injectEndpoints({
 
     updateForumMessage: builder.mutation<ForumMessage, Partial<Omit<ForumMessage, 'id'>> & { id: string }>({
       query: ({ id, ...patch }) => ({
-        url: `api/forum-messages/update/${id}`,
+        url: `/api/messages/update/${id}`,
         method: "PUT",
         body: patch,
       }),
@@ -34,7 +34,7 @@ const forumMessageApiSlice = apiSlice.injectEndpoints({
 
     deleteForumMessage: builder.mutation<void, string>({
       query: (id) => ({
-        url: `api/forum-messages/${id}`,
+        url: `/api/messages/${id}`,
         method: "DELETE",
       }),
       invalidatesTags: ["ForumMessage"],
