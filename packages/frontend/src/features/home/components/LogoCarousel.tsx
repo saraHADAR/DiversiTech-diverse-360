@@ -11,12 +11,11 @@ interface ProjectCarouselProps {
   onLogoClick: (projectId: string) => void;
 }
 
-const responsive = {
-  desktop: { breakpoint: { max: 3000, min: 1024 }, items: 6 },
-  tablet: { breakpoint: { max: 1024, min: 600 }, items: 4 },
-  mobile: { breakpoint: { max: 600, min: 0 }, items: 3 },
-};
-
+    const responsive = {
+    desktop: { breakpoint: { max: 3000, min: 1024 }, items: 6 },
+    tablet: { breakpoint: { max: 1024, min: 600 }, items: 4 },
+    mobile: { breakpoint: { max: 600, min: 0 }, items: 3 },
+    };
 const CustomLeftArrow = ({ onClick }: { onClick?: () => void }) => (
   <IconButton
     onClick={onClick}
@@ -74,7 +73,8 @@ const LogoCarousel: React.FC<ProjectCarouselProps> = ({ onLogoClick }) => {
     return <Typography align="center" color="error">שגיאה בטעינת הקרוסלה</Typography>;
 
   return (
-    <Box
+    <Fade in timeout={700}>
+      <Box
       sx={{
         maxWidth: 1100,
         margin: "auto",
@@ -108,6 +108,8 @@ const LogoCarousel: React.FC<ProjectCarouselProps> = ({ onLogoClick }) => {
             <Avatar
               src={logo.imageURL}
               alt={logo.name}
+              src={logo.imageURL}
+              alt={logo.name}
               sx={{
                 width: 110,
                 height: 110,
@@ -124,6 +126,7 @@ const LogoCarousel: React.FC<ProjectCarouselProps> = ({ onLogoClick }) => {
         ))}
       </Marquee>
     </Box>
+    </Fade>
   );
 };
 

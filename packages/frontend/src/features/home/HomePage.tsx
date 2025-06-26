@@ -12,6 +12,7 @@ const HomePage: React.FC = () => {
 
   const handleInfoSelect = () => {};
   const handleProjectSelect = () => {};
+  const handleLogoSelect = () => {};
   const handleLogoClick = (projectId: string) => {
     navigate(`/projects/${projectId}`);
   };
@@ -78,7 +79,9 @@ const HomePage: React.FC = () => {
     }}
   >
     <Box sx={{ width: "100%", maxWidth: 1000 }}>
-      <LogoCarousel onLogoClick={handleLogoClick} />
+      <LogoCarousel onLogoClick={handleLogoClick}
+        onSelectLogoCarousel={handleLogoSelect}
+        userAcademicCycleId={userAcademicCycleId} />
     </Box>
   </Box>
 </Stack>
