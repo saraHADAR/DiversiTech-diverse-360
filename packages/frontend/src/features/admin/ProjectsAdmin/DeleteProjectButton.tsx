@@ -3,16 +3,9 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../app/store";
 import { removeProject } from "./projectsSlice";
 import {
-  Button,
-  CircularProgress,
-  Typography,
-  Box,
-  Fade,
-  Paper,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions
+  Button, CircularProgress, Typography, Box,
+  Fade, Paper, Dialog, DialogTitle, DialogContent,
+  DialogContentText, DialogActions
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -23,18 +16,17 @@ interface Props {
 const DeleteProjectButton: React.FC<Props> = ({ id }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isDeleting, setIsDeleting] = useState(false);
-  const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false); // עבור הדיאלוג
+  const [openDialog, setOpenDialog] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   const handleDelete = async () => {
     setError(null);
-    setIsDeleting(true);
-
     try {
+      setIsDeleting(true);
       await dispatch(removeProject(id)).unwrap();
       setDeleted(true);
-      setConfirmOpen(false);
+      setOpenDialog(false);
     } catch (err: any) {
       console.error("שגיאה במחיקה:", err);
       setError(err?.message || "שגיאה לא ידועה");
@@ -45,63 +37,45 @@ const DeleteProjectButton: React.FC<Props> = ({ id }) => {
 
   return (
     <>
-      <Box sx={{ position: "absolute", top: 10, left: 10 }}>
-        {deleted ? (
-          <Button size="small" variant="outlined" color="success" disabled>
-            ✅ נמחק
-          </Button>
-        ) : (
-          <Button
-            onClick={() => setConfirmOpen(true)}
-            disabled={isDeleting}
-            size="small"
-            variant="contained"
-            color="error"
-            startIcon={
-              isDeleting ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <DeleteIcon />
-              )
-            }
-            sx={{
-              fontSize: "0.75rem",
-              padding: "4px 10px",
-              textTransform: "none",
-            }}
-          >
-            {isDeleting ? "מוחק..." : "מחק"}
-          </Button>
-        )}
-      </Box>
-
-      {/* דיאלוג אישור מחיקה */}
-      <Dialog
-        open={confirmOpen}
-        onClose={() => !isDeleting && setConfirmOpen(false)}
-        maxWidth="xs"
-        fullWidth
+      <Button
+        variant="outlined"
+        color="error"
+        size="small"
+        startIcon={<DeleteIcon />}
+        onClick={() => setOpenDialog(true)}
+        disabled={deleted}
       >
-        <DialogTitle>אישור מחיקה</DialogTitle>
+        {deleted ? "נמחק" : "מחק"}
+      </Button>
+
+      <Dialog
+        open={openDialog}
+        onClose={() => setOpenDialog(false)}
+        aria-labelledby="confirm-delete-dialog-title"
+        aria-describedby="confirm-delete-dialog-description"
+      >
+        <DialogTitle id="confirm-delete-dialog-title">אישור מחיקה</DialogTitle>
         <DialogContent>
-          <Typography>האם אתה בטוח שברצונך למחוק את הפרויקט?</Typography>
+          <DialogContentText id="confirm-delete-dialog-description" dir="rtl">
+            האם אתה בטוח שברצונך למחוק את הפרויקט הזה?
+          </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmOpen(false)} disabled={isDeleting}>
+          <Button onClick={() => setOpenDialog(false)} color="primary">
             ביטול
           </Button>
           <Button
             onClick={handleDelete}
             color="error"
-            variant="contained"
+            autoFocus
             disabled={isDeleting}
+            startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : null}
           >
             {isDeleting ? "מוחק..." : "מחק"}
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* הודעת שגיאה במרכז הדף */}
       {error && (
         <Fade in>
           <Box
