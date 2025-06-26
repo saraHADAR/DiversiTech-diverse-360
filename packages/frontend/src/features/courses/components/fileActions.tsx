@@ -316,7 +316,7 @@ const VideoReveal = () => {
 
                   }}
                 >
-                 <Avatar name="Tzipi" size={60} />
+                 <Avatar name={user?.first_name!} size={60} />
                 </div>
                 <span style={{ marginRight: "1vw" }}>{comment.text}</span>
               </div>
