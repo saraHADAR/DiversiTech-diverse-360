@@ -10,7 +10,7 @@ import {
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-     import ForumMessages from "../../forumMessage/forumMessage";
+import ForumMessages from "../../forumMessage/forumMessage";
 
 export default function ForumPage() {
   
@@ -121,7 +121,7 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
 
 
 {selectedForum ? (
-    <ForumMessages forum={selectedForum} />
+     <ForumMessages forum={selectedForum} />
 ) : (
     <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
