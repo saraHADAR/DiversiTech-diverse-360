@@ -39,6 +39,12 @@ const AdminPage = () => {
         >
           קרוסלות
         </NavLink>
+
+         <NavLink
+          to="projects"
+        >
+          פרויקטים
+        </NavLink>
       </nav>
 
 

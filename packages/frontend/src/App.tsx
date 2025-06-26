@@ -193,6 +193,7 @@ function App() {
   <Route path="jobs" element={<JobsAdminPage />} />
   <Route path="courses" element={<CoursesAdmin />} />
   <Route path="carousels" element={<CarouselAdmin />} />
+   <Route path="projects" element={<ProjectsAdmin />} />
 
 </Route>
              <Route path="/forums/:id" element={<ForumDetailsPage />} />

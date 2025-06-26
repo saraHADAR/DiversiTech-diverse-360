@@ -82,7 +82,6 @@ export const ProjectService = {
   },
 
   async createProject(body: any, file?: Express.Multer.File): Promise<Project> {
-    // ולידציה לנתונים
     const validation = ProjectSchema.safeParse(body);
     if (!validation.success) {
       console.error('❌ שגיאת ולידציה:', validation.error.flatten().fieldErrors);
@@ -92,15 +91,8 @@ export const ProjectService = {
     const { title, description, linkUrl, isActive } = validation.data;
 
     let imageUrl = '';
-
-    // טיפול בקובץ
     if (file) {
-      // ניקוי שם קובץ – החלפת תווים לא תקינים (עברית, רווחים, סימנים)
-      const safeName = file.originalname.replace(/[^\w.-]/gi, '_');
-      const filePath = `images/${Date.now()}_${safeName}`;
-
-      console.log(`📤 מעלה קובץ: ${filePath}`);
-
+      const filePath = `images/${Date.now()}_${file.originalname}`;
       const { error: uploadError } = await supabase.storage
         .from('images')
         .upload(filePath, file.buffer, {
@@ -117,7 +109,6 @@ export const ProjectService = {
       imageUrl = urlData.publicUrl;
     }
 
-    // הכנסת פרויקט חדש לטבלה
     const { data, error } = await supabase
       .from(tableName)
       .insert([{ id: uuid(), title, description, linkUrl,createdAt: new Date(), isActive, imageUrl }])
@@ -132,4 +123,3 @@ export const ProjectService = {
   }
 
 }
-
