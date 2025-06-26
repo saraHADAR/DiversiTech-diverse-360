@@ -6,9 +6,12 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { ProjectItem, LogoItem } from "../homeTypes";
 import { useNavigate } from "react-router-dom";
 import { useGetAllLogoCarouselQuery } from "../logoCarouselApi";
+import Fade from '@mui/material/Fade';
 
 interface ProjectCarouselProps {
   onLogoClick: (projectId: string) => void;
+  onSelectLogoCarousel: () => void;
+  userAcademicCycleId: string;
 }
 
     const responsive = {
@@ -59,6 +62,15 @@ const LogoCarousel: React.FC<ProjectCarouselProps> = ({ onLogoClick }) => {
   const theme = useTheme();
   const { data: logoItems = [], isLoading, error } = useGetAllLogoCarouselQuery();
   const [index, setIndex] = useState(0);
+  const [waveTime, setWaveTime] = useState(0);
+
+  // Wave animation timer
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setWaveTime((prev) => prev + 0.007); // Even slower wave
+    }, 16); // ~60fps
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (logoItems.length === 0) return;
@@ -83,47 +95,57 @@ const LogoCarousel: React.FC<ProjectCarouselProps> = ({ onLogoClick }) => {
         minHeight: 180,
         overflowX: "hidden",
         overflowY: "hidden",
+        backgroundColor: "transparent",
       }}
     >
       <Marquee
         direction="right"
-        speed={40}
-        gradient={false}
+        speed={30}
+        gradient={true}
+        gradientWidth={80}
         pauseOnHover={true}
         style={{ width: "100%" }}
       >
-        {logoItems.map((logo: LogoItem) => (
-          <Box
-            key={logo.id}
-            onClick={() => onLogoClick(logo.id)}
-            sx={{
-              cursor: "pointer",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              px: 2,
-              py: 2,
-            }}
-          >
-            <Avatar
-              src={logo.imageURL}
-              alt={logo.name}
-              src={logo.imageURL}
-              alt={logo.name}
+        {logoItems.map((logo: LogoItem, i: number) => {
+          // Wave effect: each logo gets a different phase
+          const amplitude = 7; // much gentler wave
+          const frequency = 0.6; // wave density
+          const y = Math.sin(waveTime + i * frequency) * amplitude;
+          const scale = 1 + 0.07 * Math.sin(waveTime + i * frequency);
+          return (
+            <Box
+              key={logo.id}
+              onClick={() => onLogoClick(logo.id)}
               sx={{
-                width: 110,
-                height: 110,
-                transition: "transform 0.4s cubic-bezier(.4,2,.6,1), filter 0.3s",
-                backgroundColor: "#fff",
+                cursor: "pointer",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                px: 2,
+                py: 2,
+                transition: "transform 0.8s cubic-bezier(.4,2,.6,1), filter 0.3s",
+                transform: `translateY(${y}px) scale(${scale})`,
                 willChange: "transform, filter",
-                "&:hover": {
-                  transform: "scale(1.18)",
-                  filter: "brightness(1.13)",
-                },
               }}
-            />
-          </Box>
-        ))}
+            >
+              <Avatar
+                src={logo.imageURL}
+                alt={logo.name}
+                sx={{
+                  width: 110,
+                  height: 110,
+                  transition: "transform 0.8s cubic-bezier(.4,2,.6,1), filter 0.3s",
+                  backgroundColor: "#fff",
+                  willChange: "transform, filter",
+                  "&:hover": {
+                    transform: "scale(1.18)",
+                    filter: "brightness(1.13)",
+                  },
+                }}
+              />
+            </Box>
+          );
+        })}
       </Marquee>
     </Box>
     </Fade>
