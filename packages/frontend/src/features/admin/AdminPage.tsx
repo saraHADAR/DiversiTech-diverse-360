@@ -1,111 +1,56 @@
-import React from 'react'
+import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-
-const linkBaseStyle = {
-  fontWeight: 'normal',
-  color: '#18181b',
-  textShadow: 'none',
-  padding: '0 18px',
-  borderRadius: 8,
-  background: 'none',
-  transition: 'all 0.2s',
-  textDecoration: 'none',
-  cursor: 'pointer',
-};
+import { navStyle, getLinkStyle } from '../../styles/courses/admin/AdminPage.styles';
 
 const AdminPage = () => {
+  // פונקציות לטיפול ב־hover שמעדכנות את הצבעים
+  const handleMouseOver = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!e.currentTarget.classList.contains('active')) {
+      e.currentTarget.style.color = '#ff4e8e';
+      (e.currentTarget.style as any).WebkitTextFillColor = '#ff4e8e';
+      e.currentTarget.style.background = 'none';
+      e.currentTarget.style.textDecoration = 'none';
+    }
+  };
+
+  const handleMouseOut = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!e.currentTarget.classList.contains('active')) {
+      e.currentTarget.style.color = '#18181b';
+      (e.currentTarget.style as any).WebkitTextFillColor = '#18181b';
+      e.currentTarget.style.background = 'none';
+      e.currentTarget.style.textDecoration = 'none';
+    }
+  };
+
   return (
     <div>
-      <nav style={{ marginBottom: 40, display: 'flex', justifyContent: 'center', gap: 30, fontSize: 22 }}>
+      <nav style={navStyle}>
         <NavLink
           to="jobs"
-          style={({ isActive }) => ({
-            ...linkBaseStyle,
-            fontWeight: isActive ? 'bold' : 'normal',
-            color: isActive ? '#ff4e8e' : '#18181b',
-            textShadow: isActive ? '0 0 8px #ff4e8e99' : linkBaseStyle.textShadow,
-            background: 'none',
-            webkitTextFillColor: isActive ? '#ff4e8e' : '#18181b',
-          })}
-          onMouseOver={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#ff4e8e';
-              (e.currentTarget.style as any).webkitTextFillColor = '#ff4e8e';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
-          onMouseOut={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#18181b';
-              (e.currentTarget.style as any).webkitTextFillColor = '#18181b';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
         >
           משרות
         </NavLink>
         <NavLink
           to="courses"
-          style={({ isActive }) => ({
-            ...linkBaseStyle,
-            fontWeight: isActive ? 'bold' : 'normal',
-            color: isActive ? '#ff4e8e' : '#18181b',
-            textShadow: isActive ? '0 0 8px #ff4e8e99' : linkBaseStyle.textShadow,
-            background: 'none',
-            webkitTextFillColor: isActive ? '#ff4e8e' : '#18181b',
-          })}
-          onMouseOver={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#ff4e8e';
-              (e.currentTarget.style as any).webkitTextFillColor = '#ff4e8e';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
-          onMouseOut={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#18181b';
-              (e.currentTarget.style as any).webkitTextFillColor = '#18181b';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
         >
           קורסים
         </NavLink>
         <NavLink
           to="carousels"
-          style={({ isActive }) => ({
-            ...linkBaseStyle,
-            fontWeight: isActive ? 'bold' : 'normal',
-            color: isActive ? '#ff4e8e' : '#18181b',
-            textShadow: isActive ? '0 0 8px #ff4e8e99' : linkBaseStyle.textShadow,
-            background: 'none',
-            webkitTextFillColor: isActive ? '#ff4e8e' : '#18181b',
-          })}
-          onMouseOver={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#ff4e8e';
-              (e.currentTarget.style as any).webkitTextFillColor = '#ff4e8e';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
-          onMouseOut={e => {
-            if (!e.currentTarget.classList.contains('active')) {
-              e.currentTarget.style.color = '#18181b';
-              (e.currentTarget.style as any).webkitTextFillColor = '#18181b';
-              e.currentTarget.style.background = 'none';
-              e.currentTarget.style.textDecoration = 'none';
-            }
-          }}
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
         >
           קרוסלות
         </NavLink>
       </nav>
-      <Outlet /> {/* כאן יוצגו הרכיבים של jobs/courses */}
+      <Outlet />
     </div>
   );
 };

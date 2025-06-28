@@ -32,9 +32,7 @@ const DeleteCourseButton: React.FC<Props> = ({ id, sx, icon }) => {
       }
     }
   };
-
   if (deleted) return <span>נמחק</span>;
-
   return (
     <>
       {icon ? (
