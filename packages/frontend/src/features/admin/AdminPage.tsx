@@ -51,7 +51,7 @@ const AdminPage = () => {
         </NavLink>
 
          <NavLink
-          to="projects"
+          to="projectsAdmin"
         >
           פרויקטים
         </NavLink>

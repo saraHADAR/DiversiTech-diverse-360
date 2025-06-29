@@ -216,7 +216,7 @@ function App() {
                 <Route path="jobs" element={<JobsAdminPage />} />
                 <Route path="courses" element={<CoursesAdmin />} />
                 <Route path="carousels" element={<CarouselAdmin />} />
-                <Route path="/projectsAdmin" element={<ProjectsAdmin />} />
+                <Route path="projectsAdmin" element={<ProjectsAdmin />} />
 
               </Route>
             )}
