@@ -12,6 +12,7 @@ import Modal from "./Modal";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../app/store";
 import { useNavigate } from "react-router-dom";
+import { useGetAllUsersQuery } from "features/users/usersApi";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
@@ -58,10 +59,15 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   }
 
   useEffect(() => {
-  if (userRole === "manager") {
-    setIsAdmin(true);
-  }
-}, [userRole]);
+    if (userRole === "manager") {
+      setIsAdmin(true);
+    }
+  }, [userRole]);
+  const { data: users = [] } = useGetAllUsersQuery();///זה השליפה של כל השמות
+  const getCreatForumName = (creatorId: string): string => {
+  const user = users.find((u) => u.id === creatorId);
+  return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+};
 
   const handleViewDetails = (forumId: string) => {
     navigate(`/forums/${forumId}`);
@@ -131,6 +137,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onViewDetails={handleViewDetails}
               isDropdownOpen={openDropdownIndex === index}
               onDropdownToggle={() => handleDropdownToggle(index)}
+              getCreatForumName={getCreatForumName}
             />
           </div>
         ))}
@@ -142,7 +149,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onCancel={handleEditCancel}
               onSave={handleEditCancel}
               userAcademicCycleId={userAcademicCycleId}
-              currentUserId={userId} 
+              currentUserId={userId}
               isAdmin={isAdmin}
             />
           </Modal>
