@@ -1,11 +1,16 @@
 import React, { useState } from "react";
 import { useDeleteCourseMutation } from "../../../courses/coursesApi";
+import { IconButton, Button, SxProps,Theme } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 type Props = {
   id: string;
+  icon?: boolean;
+  sx?: SxProps<Theme>; // 👈 חובה להוסיף את זה
 };
 
-const DeleteCourseButton: React.FC<Props> = ({ id }) => {
+
+const DeleteCourseButton: React.FC<Props> = ({ id, sx, icon }) => {
   const [deleteCourse, { isLoading, error }] = useDeleteCourseMutation();
   const [deleted, setDeleted] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -18,7 +23,6 @@ const DeleteCourseButton: React.FC<Props> = ({ id }) => {
       await deleteCourse(id).unwrap();
       setDeleted(true);
     } catch (err: any) {
-      // בדיקה אם יש הודעת שגיאה מהשרת
       if (err?.data?.message) {
         setApiError(err.data.message);
       } else if (err.message) {
@@ -28,18 +32,20 @@ const DeleteCourseButton: React.FC<Props> = ({ id }) => {
       }
     }
   };
-
   if (deleted) return <span>נמחק</span>;
-
   return (
     <>
-      <button onClick={handleDelete} disabled={isLoading}>
-        {isLoading ? "מוחק..." : "מחק"}
-      </button>
+      {icon ? (
+        <IconButton onClick={handleDelete} sx={sx} disabled={isLoading}>
+          <DeleteIcon />
+        </IconButton>
+      ) : (
+        <Button onClick={handleDelete} sx={sx} disabled={isLoading}>
+          {isLoading ? "מוחק..." : "מחק"}
+        </Button>
+      )}
       {(apiError || error) && (
-        <p style={{ color: "red" }}>
-          {apiError || "שגיאה במחיקה"}
-        </p>
+        <p style={{ color: "red" }}>{apiError || "שגיאה במחיקה"}</p>
       )}
     </>
   );

@@ -62,7 +62,7 @@
 //           </header>
 
 // <<<<<<< HEAD
-         
+
 //           <Link to="/">Home</Link> |
 //           <Link to="/signup">Sign Up</Link> |
 //           <Link to="/login">Log In</Link>| 
@@ -71,7 +71,7 @@
 //           <Link to="/jobs">jobs</Link> |
 //           <Link to="/projects">ניהול פרויקטים</Link>
 
-       
+
 // =======
 //           <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
 //             <Routes>
@@ -152,63 +152,84 @@ import JobsAdminPage from './features/admin/jobsAdmin/JobsAdminPage';
 import VideoReveal from './features/courses/components/fileActions';
 import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin';
 import CarouselAdmin from './features/admin/components/CarouselAdmin';
+import ProjectPage from './features/home/components/ProjectPage';
+import AboutPage from './features/about/AboutPage';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from './globalComponents/ui/muiTheme';
+import { useNavigate } from 'react-router-dom';
+import JobWebsite from 'features/jobs/components/JobWebsite';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
-  const { isLoggedIn } = useSelector((state: RootState) => state.auth);
+  const navigate = useNavigate();
+
+  const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
 
   const handleLogout = () => {
     dispatch(logout());
+    navigate('/');
+
   };
   return (
-    <Router>
+    <ThemeProvider theme={theme}>
       <div className="App">
         <header className="App-header">
           <nav>
             {isLoggedIn ? (
               <>
-                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>  |  <Link to="/admin">Admin </Link>  | <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}>התנתק</button>
+                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
+                | {user?.role === 'manager' && (<><Link to="/admin">Admin</Link></>)}
+                <button
+                  onClick={handleLogout}
+                  style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}
+                >
+                  התנתק
+                </button>
               </>
             ) : (
-              <Link to="/login">Log In</Link>
+              <>
+                <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
+              </>
             )}
           </nav>
         </header>
-        <main style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+
+        <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/login" element={<LogInPage />} />
             <Route path="/ForumPage" element={<CreateForumPage />} />
+            <Route path="/forums/:id" element={<ForumDetailsPage />} />
             <Route path="/courses" element={<CoursesPage />} />
-            {/* <Route path="/courses/:title" element={<VideoReveal  />} /> */}
+            <Route path="/courses/:title" element={<VideoReveal />} />
             <Route path="/jobs" element={<JobPage />} />
-            <Route path="/projectsAdmin" element={<ProjectsAdmin />} />
+            <Route path="/projects/:id" element={<ProjectPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/JobWebsite/:id" element={<JobWebsite />} />
 
-            <Route path="/projects" element={<ProjectsAdmin />} />
-            {/* <Route path="/projects/create" element={<ProjectsCreateForm />} /> */}
 
-           <Route path="/admin" element={<AdminPage />}>
-<Route index element={<div></div>} />
-  <Route path="jobs" element={<JobsAdminPage />} />
-  <Route path="courses" element={<CoursesAdmin />} />
-  <Route path="carousels" element={<CarouselAdmin />} />
-   <Route path="projects" element={<ProjectsAdmin />} />
+            {user?.role === "manager" && (
+              <Route path="/admin" element={<AdminPage />}>
+                <Route index element={<div></div>} />
+                <Route path="jobs" element={<JobsAdminPage />} />
+                <Route path="courses" element={<CoursesAdmin />} />
+                <Route path="carousels" element={<CarouselAdmin />} />
+                <Route path="/projectsAdmin" element={<ProjectsAdmin />} />
 
-</Route>
-             <Route path="/forums/:id" element={<ForumDetailsPage />} />
-           <Route path="/admin" element={<AdminPage />}>
-              <Route index element={<div></div>} />
-              <Route path="jobs" element={<JobsAdminPage />} />
-              <Route path="courses" element={<CoursesAdmin />} />
-            </Route>
+              </Route>
+            )}
+
           </Routes>
         </main>
+
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
       </div>
-    </Router>
+      <ToastContainer />
+    </ThemeProvider>
   );
 }
 

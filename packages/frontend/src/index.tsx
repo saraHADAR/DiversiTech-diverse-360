@@ -7,6 +7,7 @@ import { Provider } from 'react-redux';
 import store from './app/store';
 import './globalComponents/ui/global.css';
 import HostagesTickerEmbed from './features/HostagesTickerEmbed';
+import { BrowserRouter } from 'react-router-dom';
 
 
 const root = ReactDOM.createRoot(
@@ -16,14 +17,14 @@ const root = ReactDOM.createRoot(
 
 root.render(
 
-  <Provider store={store}>
   <React.StrictMode>
     <Provider store={store}>
+      <BrowserRouter> 
       <HostagesTickerEmbed/>
       <App />
+      </BrowserRouter>
     </Provider>
   </React.StrictMode>
-  </Provider>
 );
 
 reportWebVitals();

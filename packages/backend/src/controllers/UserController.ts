@@ -56,7 +56,8 @@ export class UserController {
       const users = await userService.getAllUsers();
       res.json({ success: true, data: users });
     } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ success: false, message: error instanceof Error ? 
+        error.message : "Unknown error" });
     }
   }
 
@@ -93,8 +94,6 @@ export class UserController {
       email,
       password,
       phone,
-      role,
-      group,
       createdAt= new Date().toISOString(),
     } = req.body;
 
@@ -105,15 +104,13 @@ export class UserController {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // שליחת שדות בפורמט snake_case
     await userService.createUser({
   firstName,
   lastName,
   email,
   password: hashedPassword,
   phone,
-  role,
-  group,
+   role: 'student', // Default role, can be changed later
   createdAt: new Date()
 });
 
@@ -150,7 +147,8 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, message: "User deleted" });
     } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ success: false, message: error instanceof Error 
+        ? error.message : "Unknown error" });
     }
   }
 }
