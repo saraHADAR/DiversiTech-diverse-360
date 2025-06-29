@@ -4,8 +4,14 @@ const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: fetchBaseQuery({
     baseUrl: "http://localhost:3001/",
+    prepareHeaders: (headers) => {
+      const token = localStorage.getItem("token");
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
   }),
-
   tagTypes: [
     "Job",
     "Resume",
@@ -16,10 +22,13 @@ const apiSlice = createApi({
     "ForumMessage",
     "InfoCarousel",
     "ProjectCarousel",
+    "LogoCarousel",
     "CourseVideo",
+    "Comments",
+    "forumView"
   ],
-
   endpoints: (builder) => ({}),
 });
+
 
 export default apiSlice;
