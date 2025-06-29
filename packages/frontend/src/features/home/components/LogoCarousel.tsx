@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Marquee from "react-fast-marquee";
 import { Box, Avatar, Typography, useTheme } from "@mui/material";
+
 import { LogoItem } from "../homeTypes";
 import { useNavigate } from "react-router-dom";
 import { useGetAllLogoCarouselQuery } from "../logoCarouselApi";
