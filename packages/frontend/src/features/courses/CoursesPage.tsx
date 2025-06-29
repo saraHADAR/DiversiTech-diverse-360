@@ -29,14 +29,12 @@ const CoursesPage = () => {
 
   const handleSearch = () => {
     const searchWords = query.trim().toLowerCase().split(" ");
-
     const filtered = AllCourses?.filter((item) =>
       searchWords.some(
         (word) =>
           item.title.toLowerCase().includes(word) ||
           item.description?.toLowerCase().includes(word) ||
           item.subject.toLowerCase().includes(word)
-
       )
     );
     setResults(filtered ?? []);
@@ -88,38 +86,81 @@ const CoursesPage = () => {
 
   return (
     <div style={{ direction: "rtl" }}>
-      {/* שורת חיפוש בראש העמוד */}
-      <div style={{ display: "flex", gap: "0.5rem", padding: "1rem", alignItems: "center", justifyContent: "center", }}>
-        <Button onClick={handleSearch} variant="outlined" color="success">
-          <SearchIcon sx={{ marginLeft: "0.5vw" }} /> חיפוש</Button>
-        <TextField type="text" value={query} placeholder="חפש קורס לפי מילת מפתח..."
-          onChange={(e) => handleChange(e.target.value)} sx={{ width: "50%" }} />
-        <Button onClick={handleReset} variant="outlined" color="success">
-          <RestartAltIcon sx={{ marginLeft: "0.5vw" }} /> אפס</Button>
+      {/* שורת חיפוש עם רקע תמונה */}
+      <div
+        style={{
+          backgroundImage: 'url("/images/code.jpg")',
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          padding: "2rem 1rem",
+          borderBottom: "4px solid #ccc",
+          height:"50vh"
+        }}
+      >
+        {/* כותרת כללית */}
+        <div style={{ textAlign: "center", marginBottom: "1rem" }}>
+          <h1 style={{ marginBottom: "0.5rem", color: "white" }}>ספריית קורסים והדרכות</h1>
+          <h3 style={{ color: "white", fontWeight: "normal" }}>
+            לימוד עצמאי, מתי שנח לך
+          </h3>
+        </div>
+
+        {/* שורת חיפוש */}
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "1rem" , marginTop:"10vh"}}>
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "30px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0.2rem 1rem",
+              width: "50%",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+            }}
+          >
+            <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
+            <TextField
+              type="text"
+              value={query}
+              placeholder="חפש קורס לפי מילת מפתח..."
+              onChange={(e) => handleChange(e.target.value)}
+              variant="standard"
+              fullWidth
+              InputProps={{ disableUnderline: true }}
+             
+            />
+          </div>
+          <Button
+            variant="contained"
+            
+            onClick={handleSearch}
+              sx={{ borderRadius: "30px", padding: "0.5rem 2rem", backgroundColor: "blue" }}
+          >
+            חיפוש
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleReset}
+            sx={{ borderRadius: "30px", padding: "0.5rem 2rem", backgroundColor: "blue" }}
+          >
+            אפס
+          </Button>
+        </div>
       </div>
 
-
- <div style={{ textAlign: "center", paddingTop: "1rem" }}>
-  <h1 style={{ marginBottom: "0.5rem" }}>ספריית קורסים והדרכות</h1> {/* Header */}
-  <h3 style={{ color: "#666", fontWeight: "normal" }}>
-    לימוד עצמאי, מתי שנח לך{/* Subtitle */}
-  </h3>
-</div>
-      {/* תוכן עמוד: סינון בצד שמאל, קורסים בצד ימין */}
+      {/* גוף העמוד: סינון וקורסים */}
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
-        {/* צד שמאל - פאנל סינון */}
+        {/* צד שמאל – סינון */}
         <div style={{ width: "20%", padding: "1rem", boxSizing: "border-box", marginTop: "2vh" }}>
-          {/* סינון לפי נושא */}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי נושא</p>
             </AccordionSummary>
-            <AccordionDetails
-              style={{ display: "flex", flexDirection: "column", gap: "0.5rem", }}
-            >
+            <AccordionDetails style={{ display: "flex", flexDirection: "column", gap: "0.5rem", textAlign:"right" }}>
               {Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
                 (category) => (
-                  <label key={category} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <label key={category}>
                     <input
                       type="checkbox"
                       checked={selectedCategories.includes(category)}
@@ -138,21 +179,14 @@ const CoursesPage = () => {
             </AccordionDetails>
           </Accordion>
 
-          {/* סינון לפי מרצה */}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי מרצה</p>
             </AccordionSummary>
-            <AccordionDetails
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.5rem",
-              }}
-            >
+            <AccordionDetails style={{ display: "flex", flexDirection: "column", gap: "0.5rem",textAlign:"right"  }}>
               {Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
                 (lecturer) => (
-                  <label key={lecturer} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <label key={lecturer}>
                     <input
                       type="checkbox"
                       checked={selectedLecturers.includes(lecturer)}
@@ -171,14 +205,11 @@ const CoursesPage = () => {
             </AccordionDetails>
           </Accordion>
 
-          {/* סינון לפי תאריך */}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי תאריך</p>
             </AccordionSummary>
-            <AccordionDetails
-              style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
-            >
+            <AccordionDetails>
               <TextField
                 label="הצג קורסים מתאריך זה"
                 type="date"
@@ -194,38 +225,36 @@ const CoursesPage = () => {
             </AccordionDetails>
           </Accordion>
 
-          <button 
-          style={{width: "80%"}}
+          <Button
+            fullWidth
             onClick={() => {
               setSelectedLecturers([]);
               setSelectedCategories([]);
               setSortByDate("");
               applyFilters([], [], "");
             }}
+            sx={{ marginTop: "1rem" }}
           >
             איפוס
-          </button>
+          </Button>
         </div>
 
-        {/* צד ימין - קורסים */}
-        <div style={{ width: "85%", padding: "1rem", boxSizing: "border-box", display: "block", textAlign: "center" }} >
+        {/* צד ימין – רשימת הקורסים */}
+        <div style={{ width: "75%", padding: "1rem", display: "flex", justifyContent: "space-around", flexWrap: "wrap"  }}>
           {status.status === "ALL"
             ? AllCourses?.map((course) => (
-              <div key={course.id} style={{ marginBottom: "1rem" }}>
-                <CourseCard course={course} />
-              </div>
-            ))
-            : results.length > 0
-              ? results.map((course) => (
-                <div key={course.id} style={{ marginBottom: "1rem" }}>
+                <div key={course.id} style={{marginBottom: "18vh"}}>
                   <CourseCard course={course} />
                 </div>
               ))
-              : (
-                <p style={{ textAlign: "center", marginTop: "20px" }}>
-                  לא נמצאו קורסים התואמים לחיפוש.
-                </p>
-              )}
+            : results.length > 0
+              ? results.map((course) => (
+                  <div key={course.id} style={{ marginBottom: "1rem" }}>
+                    <CourseCard course={course} />
+                  </div>
+                ))
+              : <p style={{ textAlign: "center", marginTop: "20px" }}>לא נמצאו קורסים התואמים לחיפוש.</p>
+          }
         </div>
       </div>
     </div>
