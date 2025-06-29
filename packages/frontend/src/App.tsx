@@ -25,6 +25,7 @@ import AboutPage from './features/about/AboutPage';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme'; 
 import { useNavigate } from 'react-router-dom';
+import JobWebsite from 'features/jobs/components/JobWebsite';
 
 function App() {
 const navigate = useNavigate();
@@ -74,6 +75,7 @@ const navigate = useNavigate();
               <Route path="/jobs" element={<JobPage />} />
               <Route path="/projects/:id" element={<ProjectPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/JobWebsite/:id" element={<JobWebsite />} />
 
              {user?.role === "manager" && (
   <Route path="/admin" element={<AdminPage />}>
