@@ -33,8 +33,15 @@ export const analyzeResume = async (text: string): Promise<string | undefined> =
 
     return choice;
 
-  } catch (err: any) {
-    console.error("❌ Error during OpenAI call:", err);
-    throw err; 
+  }catch (err: any) {
+  if (err.response) {
+    console.error("❌ OpenAI API error:", {
+      status: err.response.status,
+      data: err.response.data
+    });
+  } else {
+    console.error("❌ General error:", err.message || err);
   }
+  throw err;
+}
 };
