@@ -9,8 +9,7 @@ import {
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-// import JoinVideoButton from "./StartVideoCallButton";
-// import StartVideoCallButton from "./StartVideoCallButton";
+
 
 export default function ForumPage() {
 
@@ -142,24 +141,7 @@ export default function ForumPage() {
                     ))
                   )}
                 </div>
-              </div>
-
-              {/* <div style={{ paddingTop: "1rem", borderTop: "1px solid #ccc" }}> */}
-              {/* כפתור שיחת וידאו מעל שורת ההקלדה */}
-              {/* <div style={{ marginBottom: "0.5rem", textAlign: "left" }}>
-                  <JoinVideoButton forumId={selectedForum.id} /> */}
-              {/* </div>
-                <MessageInput forumId={selectedForum.id} />
-              </div> */}
-              {/* {selectedForum && (
-                <>
-                  <h2>{selectedForum.title}</h2>
-                  <p>{selectedForum.description}</p>
-
-                  <StartVideoCallButton forumId={selectedForum.id} />
-                </>
-              )} */}
-
+              </div>         
             </>
           ) : (
             <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
