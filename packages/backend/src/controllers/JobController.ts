@@ -37,7 +37,7 @@ export class JobController {
                 return;
             }
             if ('isActive' in updatedData) {
-                updatedData.is_active = updatedData.isActive;
+                updatedData.iActive = updatedData.isActive;
                 delete updatedData.isActive;
             }
         const updatedJob: Job = await jobService.updateJob(id, updatedData);
@@ -84,8 +84,8 @@ async createJob (req: Request, res: Response): Promise<void> {
     description,
     location,
     requirements,
-    created_at: new Date(),
-    is_active: true,
+    createdAt: new Date(),
+    isActive: true,
   };
 
   const { data, error } = await supabase.from('jobs').insert([newJob]);

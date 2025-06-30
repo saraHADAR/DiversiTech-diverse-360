@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateJobMutation } from "../../../features/jobs/jobsApi";
+import { Job } from "../../../types/jobsTypes";
 
 const jobSchema = z.object({
   title: z.string().min(2, "חובה להזין שם משרה"),
@@ -15,9 +16,10 @@ type JobFormData = z.infer<typeof jobSchema>;
 
 interface CreateJobModalProps {
   onClose?: () => void;
+  onJobCreated?: (newJob: Job) => void; // ← חדש
 }
 
-const CreateJobModal: React.FC<CreateJobModalProps> = ({ onClose }) => {
+const CreateJobModal: React.FC<CreateJobModalProps> = ({ onClose,onJobCreated  }) => {
   const {
     register,
     handleSubmit,
@@ -31,15 +33,17 @@ const CreateJobModal: React.FC<CreateJobModalProps> = ({ onClose }) => {
 
   const onSubmit = async (data: JobFormData) => {
     try {
-      await createJob(data).unwrap();
+      const newJob = await createJob(data).unwrap(); // ← מחזיר את המשרה שנוצרה
+      onJobCreated?.(newJob); // ← שולח למעלה
       alert("המשרה נוספה בהצלחה!");
       reset();
-      onClose?.(); // סגירה
+      onClose?.();
     } catch (error) {
       console.error("שגיאה בהוספת משרה:", error);
       alert("אירעה שגיאה בעת שליחת הטופס");
     }
   };
+  
 
   return (
     <div

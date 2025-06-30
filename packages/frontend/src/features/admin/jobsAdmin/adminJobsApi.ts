@@ -4,7 +4,7 @@ import { Job } from '../../../../src/types/jobsTypes';
 
 export const adminJobsApi = createApi({
     reducerPath: 'adminJobsApi',
-    baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3001' }), // שימי לב לכתובת
+    baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3001' }), 
     tagTypes: ['AdminJob'],
     endpoints: (builder) => ({
 
