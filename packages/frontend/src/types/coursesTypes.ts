@@ -18,7 +18,8 @@ export interface Course {
   subject: string;        
   lecturer: string;       
   videoUrl?: string;      
-  videoPath?: string;     
+  videoPath?: string;   
+  imageUrl: string  
 }
 
 export interface OPTIONS {

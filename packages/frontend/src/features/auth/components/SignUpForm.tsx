@@ -2,33 +2,65 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SignUpFormValues } from '../authTypes';
-import { useEffect } from 'react';
-
+import { useEffect, useState } from 'react';
 import {
-  Button, FormControl, InputLabel, OutlinedInput, FormHelperText,
-  Typography, Box, CircularProgress, Select, MenuItem
+  IconButton,
+  InputAdornment,
+  Button,
+  FormControl,
+  OutlinedInput,
+  FormHelperText,
+  Typography,
+  Box,
+  CircularProgress,
 } from '@mui/material';
-
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const signUpSchema = z.object({
- firstName: z.string().min(2, 'שם פרטי חובה').regex(/^[A-Za-zא-ת]+$/, 'שם פרטי חייב להכיל אותיות בלבד'),
-lastName: z.string().min(2, 'שם משפחה חובה').regex(/^[A-Za-zא-ת]+$/, 'שם משפחה חייב להכיל אותיות בלבד'),
+  firstName: z.string().min(2, 'שם פרטי חובה').regex(/^[A-Za-zא-ת]+$/, 'שם פרטי חייב להכיל אותיות בלבד'),
+  lastName: z.string().min(2, 'שם משפחה חובה').regex(/^[A-Za-zא-ת]+$/, 'שם משפחה חייב להכיל אותיות בלבד'),
   email: z.string().email('כתובת אימייל לא תקינה'),
-password: z.string()
-  .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
-  .regex(/[A-Z]/, 'הסיסמה חייבת לכלול לפחות אות גדולה אחת')
-  .regex(/[a-z]/, 'הסיסמה חייבת לכלול לפחות אות קטנה אחת')
-  .regex(/[0-9]/, 'הסיסמה חייבת לכלול לפחות ספרה אחת')
-  .regex(/[\W_]/, 'הסיסמה חייבת לכלול לפחות תו מיוחד אחד'),
-phone: z.string().regex(/^\d{10}$/, 'מספר טלפון חייב להכיל 10 ספרות בדיוק'),
+  password: z.string()
+    .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
+    .regex(/[A-Z]/, 'הסיסמה חייבת לכלול לפחות אות גדולה אחת')
+    .regex(/[a-z]/, 'הסיסמה חייבת לכלול לפחות אות קטנה אחת')
+    .regex(/[0-9]/, 'הסיסמה חייבת לכלול לפחות ספרה אחת')
+    .regex(/[\W_]/, 'הסיסמה חייבת לכלול לפחות תו מיוחד אחד'),
+  phone: z.string().regex(/^\d{10}$/, 'מספר טלפון חייב להכיל 10 ספרות בדיוק'),
 });
 
 interface SignUpProps {
   onSubmit: (data: SignUpFormValues) => void;
-
   isLoading?: boolean;
   googleUser?: any;
 }
+
+const outlinedInputSx = {
+  textAlign: 'right',
+  borderRadius: '20px',
+  height: '48px',
+  fontSize: '1rem',
+  paddingRight: '14px', // קצת רווח מהצד
+  display: 'flex',
+  alignItems: 'center',
+  '& .MuiOutlinedInput-input': { // מיישר גם את הטקסט בתוך ה input
+    padding: 0,
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    boxSizing: 'border-box',
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#442063',
+  },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#442063',
+    borderWidth: 2,
+  },
+};
+
+
 
 export default function SignUp({ onSubmit, isLoading = false, googleUser }: SignUpProps) {
   const {
@@ -37,7 +69,6 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
     formState: { errors },
     setValue
   } = useForm<SignUpFormValues>({
-
     resolver: zodResolver(signUpSchema),
   });
 
@@ -49,21 +80,31 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
     }
   }, [googleUser, setValue]);
 
-  return (
+  const [showPassword, setShowPassword] = useState(false);
 
+  const handleClickShowPassword = () => {
+    setShowPassword(prev => !prev);
+  };
+
+  return (
     <Box sx={{
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-
- 
       gap: 2,
-      padding: 3,
-      maxWidth: '400px',
+      
+      maxWidth: '350px',
       margin: '0 auto'
     }}>
+      <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
+        <img
+          src="/logo.png"
+          alt="לוגו Diverse360"
+          style={{ maxHeight: "80px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
+        />
+      </Box>
       <Typography variant="h4" component="h1" gutterBottom>
-        {googleUser ? 'השלם את ההרשמה' : 'הצטרפות'}
+        הרשמה
       </Typography>
 
       {googleUser && (
@@ -74,93 +115,95 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ width: '100%' }}>
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.firstName}>
-          <InputLabel htmlFor="firstName">שם פרטי</InputLabel>
           <OutlinedInput
             id="firstName"
             type="text"
             {...register('firstName')}
-            label="שם פרטי"
+            placeholder="שם פרטי"
             disabled={isLoading}
+            sx={outlinedInputSx}
           />
           {errors.firstName && <FormHelperText>{errors.firstName.message}</FormHelperText>}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.lastName}>
-          <InputLabel htmlFor="lastName">שם משפחה</InputLabel>
           <OutlinedInput
             id="lastName"
             type="text"
             {...register('lastName')}
-            label="שם משפחה"
+            placeholder="שם משפחה"
             disabled={isLoading}
+            sx={outlinedInputSx}
           />
           {errors.lastName && <FormHelperText>{errors.lastName.message}</FormHelperText>}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.email}>
-          <InputLabel htmlFor="email">דואר אלקטרוני</InputLabel>
           <OutlinedInput
             id="email"
-            type="email"
+            type="text"
             {...register('email')}
-            label="אימייל"
-            disabled={isLoading || !!googleUser}
+            placeholder="דואר אלקטרוני"
+            disabled={isLoading}
+            sx={outlinedInputSx}
           />
           {errors.email && <FormHelperText>{errors.email.message}</FormHelperText>}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.password}>
-          <InputLabel htmlFor="password">סיסמה</InputLabel>
           <OutlinedInput
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             {...register('password')}
-            label="סיסמה"
+            placeholder="סיסמה"
             disabled={isLoading}
+            sx={outlinedInputSx}
+            endAdornment={
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label="הצג/הסתר סיסמה"
+                  onClick={handleClickShowPassword}
+                  edge="end"
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            }
           />
           {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
-          <InputLabel htmlFor="phone">טלפון</InputLabel>
           <OutlinedInput
             id="phone"
-            type="tel"
+            type="text"
             {...register('phone')}
-            label="טלפון"
+            placeholder="טלפון"
             disabled={isLoading}
+            sx={outlinedInputSx}
           />
         </FormControl>
-        <Button
-          type="submit"
-          variant="contained"
-          color="primary"
-          fullWidth
-          disabled={isLoading}
-          sx={{
+<Button
+  type="submit"
+  variant="contained"
+  fullWidth
+  disabled={isLoading}
+  sx={{
+    bgcolor: '#442063',
+    mt: 2,
+    mb: 2,
+    height: '48px',
+    fontSize: '1.1rem',
+    position: 'relative',
+    borderRadius: '30px',
+    '&:hover': {
+      bgcolor: '#442063',
+    },
+  }}
+>
+  {isLoading ? <CircularProgress size={24} sx={{ position: 'absolute', top: '50%', left: '50%', marginTop: '-12px', marginLeft: '-12px' }} /> : 'התחבר'}
+</Button>
 
-            mt: 2,
-            mb: 2,
-            height: '48px',
-            fontSize: '1.1rem',
-            position: 'relative'
-          }}
-        >
-          {isLoading ? (
-            <CircularProgress
-              size={24}
-              sx={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                marginTop: '-12px',
-                marginLeft: '-12px',
-              }}
-            />
-          ) : (
-            googleUser ? 'השלם הרשמה' : 'הירשם'
-          )}
-        </Button>
       </form>
     </Box>
   );
