@@ -9,6 +9,7 @@ interface ForumCardProps {
   onDeleteClick: () => void;
   isDropdownOpen: boolean; 
   onDropdownToggle: () => void; 
+  getCreatererName:(id: string)=>string;
 }
 
 const shortenText = (text: string) => {
@@ -23,6 +24,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
   onViewDetails,
   isDropdownOpen,
   onDropdownToggle,
+  getCreatererName,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
@@ -189,7 +191,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
           <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
             <h2>{forum.title}</h2>
             <p><strong>תיאור:</strong> {forum.description}</p>
-            <p><strong>נוצר ע״י:</strong> {forum.created_by_user_id}</p>
+            <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
             <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
             <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
             <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
