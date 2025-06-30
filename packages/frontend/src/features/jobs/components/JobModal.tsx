@@ -6,7 +6,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogClose,
-} from "@/components/ui/dialog"; // תלוי איך את מייבאת
+} from ""; // תלוי איך את מייבאת
 import JobWebsite from "./JobWebsite"; // זה הקומפוננטה שלך עם ניתוח קו"ח
 
 type JobModalProps = {
