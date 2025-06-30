@@ -18,6 +18,7 @@ const JobActions: React.FC<JobActionsProps> = ({ job }) => {
     navigate(`/JobUpload/${job.id}`);
   };
 
+
   return (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
       <button
