@@ -9,11 +9,9 @@ interface ForumCardProps {
   onDeleteClick: () => void;
   isDropdownOpen: boolean; 
   onDropdownToggle: () => void; 
-<<<<<<< HEAD
+
   getCreatererName:(id: string)=>string;
-=======
-  getCreatForumName: (userId: string) => string;
->>>>>>> e6e18b2bc83731683a877e373d82c68d9e6c623d
+
 }
 
 const shortenText = (text: string) => {
@@ -28,11 +26,8 @@ const ForumCard: React.FC<ForumCardProps> = ({
   onViewDetails,
   isDropdownOpen,
   onDropdownToggle,
-<<<<<<< HEAD
   getCreatererName,
-=======
-   getCreatForumName,
->>>>>>> e6e18b2bc83731683a877e373d82c68d9e6c623d
+
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
@@ -199,11 +194,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
           <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
             <h2>{forum.title}</h2>
             <p><strong>תיאור:</strong> {forum.description}</p>
-<<<<<<< HEAD
             <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
-=======
-            <p><strong>נוצר ע״י:</strong> {getCreatForumName(forum.created_by_user_id)}</p>
->>>>>>> e6e18b2bc83731683a877e373d82c68d9e6c623d
             <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
             <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
             <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
