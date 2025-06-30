@@ -62,3 +62,7 @@ code {
     padding: 10px !important;
   }
 }
+
+nav, .App-header, nav a, nav a:visited, nav a:active {
+  color: #fff !important;
+}

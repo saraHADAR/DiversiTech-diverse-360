@@ -96,10 +96,9 @@ export class UserController {
       phone,
       createdAt= new Date().toISOString(),
     } = req.body;
-
     const existingUser = await userService.getUserByEmail(email);
     if (existingUser) {
-      return res.status(400).json({ success: false, message: "משתמש כבר קיים" });
+      return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
