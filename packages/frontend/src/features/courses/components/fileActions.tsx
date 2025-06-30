@@ -94,6 +94,7 @@ const VideoReveal = () => {
     const res = await CreateComment(add);
     console.log(res);
     setNewComment("");
+    
   };
 
   const goToPrevious = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
