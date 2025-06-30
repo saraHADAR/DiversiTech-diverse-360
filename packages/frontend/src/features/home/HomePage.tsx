@@ -18,27 +18,29 @@ const HomePage: React.FC = () => {
   };
 
   return (
-   <Stack spacing={4} padding={4} style={{ fontFamily: "Heebo, sans-serif", marginTop: "-20px" }}>
+
+   <Stack style={{ fontFamily: "Heebo, sans-serif", marginTop: "-20px" }}>
+      <div className="home-page"  style={{ backgroundImage: "url('/images/background.jpg')", backgroundSize: "cover", padding: "20px" ,height:"40vh", display: "flex",width:"100vw" ,flexDirection: "column", alignItems: "center", justifyContent: "center",marginBottom:"px" }}>
   <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
     <img
-      src="/logo.png"
+      src="/logo1.png"
       alt="לוגו Diverse360"
       style={{ maxHeight: "120px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
     />
   </Box>
       <br />
-
-  <h1 style={{ color: "var(--color-primary)", marginTop: 0, marginBottom: 0 }}>
+</div>
+  <h1 style={{ color: "black", marginTop:25, marginBottom:0,fontSize: "2.5rem" }}>
     ברוכים הבאים ל-DiversiTech טכנולוגיה!
   </h1>
     
 
-  <p style={{ fontSize: "1.1rem", marginTop:8 }}>
+  <p style={{ fontSize: "1.4rem", marginTop:8 , marginBottom: 15, color: "black" }}>
     DiversiTech טכנולוגיה היא חברת תוכנה ייחודית הפועלת כבית לפיתוח, הדרכה ופרויקטים מתקדמים עבור לקוחות מהשוק העסקי, הציבורי והחברתי.
     <br />
     כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח והטכנולוגיה.
   </p>
-    <br />
+   
 
   <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap">
     <Box flex={1} minWidth={300}>
