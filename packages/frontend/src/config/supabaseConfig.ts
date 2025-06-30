@@ -15,7 +15,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';//לטפל בזה
+// process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';//לטפל בזה
 
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL!;
 const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY!;

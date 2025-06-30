@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
-import MessageInput from "../components/messageInput";
 import AddForum from "../components/AddForum";
 import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
 import {
@@ -10,7 +9,7 @@ import {
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-import ForumMessages from "../../forumMessage/forumMessage";
+import ForumChat from "./ForumChat";
 
 
 export default function ForumPage() {
@@ -123,12 +122,10 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
           }}
         >
    
-
-
 {selectedForum ? (
-     <ForumMessages forum={selectedForum} />
+  <ForumChat forumId={selectedForum.id} />
 ) : (
-    <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
+  <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
 
         </div>
