@@ -12,8 +12,9 @@ import {
 import { RootState } from "../../../app/store";
 import ForumMessages from "../../forumMessage/forumMessage";
 
+
 export default function ForumPage() {
-  
+
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
 const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =

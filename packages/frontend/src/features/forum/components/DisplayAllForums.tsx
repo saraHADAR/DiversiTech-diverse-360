@@ -142,6 +142,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onCancel={handleEditCancel}
               onSave={handleEditCancel}
               userAcademicCycleId={userAcademicCycleId}
+              currentUserId={userId} 
+              isAdmin={isAdmin}
             />
           </Modal>
         )}

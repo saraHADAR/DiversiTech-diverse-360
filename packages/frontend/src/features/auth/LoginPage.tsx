@@ -28,7 +28,13 @@ export default function LogInPage() {
     setLoginError(null);
     try {
       const response = await login(data).unwrap();
-      dispatch(setCredentials(response.data));
+      dispatch(setCredentials({
+        user: {
+          ...response.data.user,
+          firstName: response.data.user.firstName || response.data.user.displayName || (response.data.user.email ? response.data.user.email.split('@')[0] : 'משתמש')
+        },
+        token: response.data.token,
+      }));
       navigate('/');
     } catch (error: any) {
       console.error('Login failed:', error);
@@ -75,7 +81,10 @@ export default function LogInPage() {
         } else {
           console.log('👤 Existing user logging in');
           dispatch(setCredentials({
-            user: data.data.user,
+            user: {
+              ...data.data.user,
+              firstName: data.data.user.firstName || data.data.user.displayName || (data.data.user.email ? data.data.user.email.split('@')[0] : 'משתמש')
+            },
             token: data.data.token,
           }));
           localStorage.setItem('token', data.data.token);
@@ -128,7 +137,10 @@ export default function LogInPage() {
         } else {
           console.log('👤 Existing user logging in (GitHub)');
           dispatch(setCredentials({
-            user: data.data.user,
+            user: {
+              ...data.data.user,
+              firstName: data.data.user.firstName || data.data.user.displayName || (data.data.user.email ? data.data.user.email.split('@')[0] : 'משתמש')
+            },
             token: data.data.token,
           }));
           localStorage.setItem('token', data.data.token);
