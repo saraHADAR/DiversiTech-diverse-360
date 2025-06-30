@@ -67,7 +67,10 @@ export default function GoogleLoginButton({ disabled = false }) {
           });
         } else {
           dispatch(setCredentials({
-            user: data.data.user,
+            user: {
+              ...data.data.user,
+              firstName: data.data.user.firstName || data.data.user.displayName || (data.data.user.email ? data.data.user.email.split('@')[0] : 'משתמש')
+            },
             token: data.data.token,
           }));
           localStorage.setItem('token', data.data.token);

@@ -4,6 +4,7 @@ import {
   useUploadResumeMutation,
   useAnalyzeResumeMutation,
 } from '../resumeApi';
+import { useGetJobByIdQuery } from '../jobsApi';
 
 const JobWebsite = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +19,12 @@ const JobWebsite = () => {
 
   const [uploadResume] = useUploadResumeMutation();
   const [analyzeResume] = useAnalyzeResumeMutation();
+  const {
+    data: job,
+    isLoading,
+    isError,
+  } = useGetJobByIdQuery(id!, { skip: !id });
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -82,14 +89,16 @@ const JobWebsite = () => {
 
   return (
     <div style={{ padding: '2rem', maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
-      <h2 style={{ color: '#d0006f' }}>פרטי משרה</h2>
-
+    <h2 style={{ color: '#d0006f' }}>פרטי משרה</h2>
+    {isLoading && <p>טוען פרטי משרה...</p>}
+    {isError && <p style={{ color: 'red' }}>שגיאה בטעינת פרטי המשרה</p>}
+    {job && (
       <div style={{ marginBottom: '2rem' }}>
-        <h3>מפתח/ת תוכנה</h3>
-        <p>עבודה מהבית, בשעות ערב</p>
-        <p>ניסיון נדרש: 3 שנים בפיתוח תוכנה</p>
+        <h3>{job.title}</h3>
+        <p>{job.location}</p>
+        <p>{job.requirements}</p>
       </div>
-
+    )}
       <div style={{ marginBottom: '1rem' }}>
         <h4>העלאת קובץ קורות חיים</h4>
         <input 
