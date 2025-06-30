@@ -55,7 +55,8 @@ export default function ForumPage() {
       <h2
         style={{
           color: "#DE1380",
-          boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)",
+          background: "none",
+          boxShadow: "none",
         }}
       >
         מרחב התמיכה הקהילתי – פורומים מקצועיים
@@ -68,7 +69,9 @@ export default function ForumPage() {
           minHeight: "100vh",
           overflow: "hidden",
           direction: "rtl",
-          boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)",
+          boxShadow: "none",
+          background: "#fff",
+          border: "2.5px solid #18181b",
         }}
       >
         {/* ימין - פורומים */}
@@ -76,8 +79,8 @@ export default function ForumPage() {
           style={{
             flex: 1,
             padding: "1rem",
-            borderLeft: "1px solid #ccc",
-            backgroundColor: "#fff",
+            borderLeft: "1px solid #eee",
+            backgroundColor: "#fafbfc",
             position: "relative",
           }}
         >
@@ -113,11 +116,11 @@ export default function ForumPage() {
             display: "flex",
             flexDirection: "column",
             padding: "1rem",
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
+            color: "#222",
             overflow: "hidden",
           }}
         >
-
 
 
           {selectedForum ? (
@@ -125,6 +128,7 @@ export default function ForumPage() {
           ) : (
             <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
           )}
+
 
 
         </div>

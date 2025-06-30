@@ -3,29 +3,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Course, CourseVideo } from "../../../../types/coursesTypes";
 import { useUpdateCourseMutation } from "../../../courses/coursesApi";
-import { useUpdateVideoMutation } from "../../videosApiSlice"; // נוספה קריאה לוידאו
-import {
-  courseFormSchema,
-  CourseSchemaType,
-} from "../../../../schemas/courseSchema";
-
-import {
-  TextField,
-  Checkbox,
-  FormControlLabel,
-  Button,
-  Typography,
-  Box,
-  Alert,
-} from "@mui/material";
-
+import { useUpdateVideoMutation } from "../../videosApiSlice";
+import { courseFormSchema,CourseSchemaType,} from "../../../../schemas/courseSchema";
+import {TextField, Checkbox, FormControlLabel, Button, Typography, Box, Alert,} from "@mui/material";
+import { styles } from "../../../../styles/courses/admin/editCourseForm.style";
 type Props = {
   editCourse: Course;
   videos: CourseVideo[];
   setEditCourse: React.Dispatch<React.SetStateAction<Course | null>>;
   onSuccess?: () => void;
 };
-
 const EditCourseForm: React.FC<Props> = ({
   editCourse,
   videos,
@@ -33,9 +20,11 @@ const EditCourseForm: React.FC<Props> = ({
   onSuccess,
 }) => {
   const [updateCourse, { isLoading }] = useUpdateCourseMutation();
-  const [updateVideo] = useUpdateVideoMutation(); // hook לעדכון וידאו
+  const [updateVideo] = useUpdateVideoMutation();
   const [apiError, setApiError] = useState<string | null>(null);
-  const [selectedVideoFiles, setSelectedVideoFiles] = useState<Record<string, File | null>>({});
+  const [selectedVideoFiles, setSelectedVideoFiles] = useState<
+    Record<string, File | null>
+  >({});
 
   const {
     register,
@@ -58,7 +47,6 @@ const EditCourseForm: React.FC<Props> = ({
   const onSubmit = async (data: CourseSchemaType) => {
     setApiError(null);
     try {
-      // עדכון פרטי הקורס (ללא וידאו)
       const formData = new FormData();
       formData.append("id", editCourse.id);
       formData.append("title", data.title);
@@ -70,7 +58,6 @@ const EditCourseForm: React.FC<Props> = ({
 
       const updatedCourse = await updateCourse(formData).unwrap();
 
-      // עדכון וידאוים בנפרד (אם יש שינויים)
       await Promise.all(
         videos.map(async (video) => {
           const file = selectedVideoFiles[video.id];
@@ -81,16 +68,12 @@ const EditCourseForm: React.FC<Props> = ({
             videoFormData.append("description", video.description || "");
             videoFormData.append("course_id", editCourse.id);
 
-            const updatedVideo = await updateVideo({ id: video.id, formData: videoFormData }).unwrap();
-            console.log("Updated video response:", updatedVideo);
-
+            await updateVideo({ id: video.id, formData: videoFormData }).unwrap();
           }
         })
       );
 
-      // עדכון הסטייט רק עם הקורס (ללא שינוי בוידאוים)
       setEditCourse(updatedCourse);
-
       if (onSuccess) onSuccess();
     } catch (err: any) {
       if (err?.data?.message) setApiError(err.data.message);
@@ -99,74 +82,67 @@ const EditCourseForm: React.FC<Props> = ({
     }
   };
 
-
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(onSubmit)}
-      sx={{
-        maxWidth: 600,
-        mx: "auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-      }}
-    >
-      <Typography variant="h5">עריכת קורס</Typography>
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={styles.formContainer} noValidate>
+      <Typography variant="h5" textAlign="center" sx={styles.title}>
+        עריכת קורס
+      </Typography>
 
-      <TextField
-        label="שם הקורס"
-        {...register("title")}
-        error={!!errors.title}
-        helperText={errors.title?.message}
-      />
-
-      <TextField
-        label="תיאור קצר"
-        {...register("description")}
-        error={!!errors.description}
-        helperText={errors.description?.message}
-        multiline
-        minRows={2}
-      />
-
-      <TextField
-        label="תאריך"
-        type="date"
-        {...register("uploadedAt")}
-        InputLabelProps={{ shrink: true }}
-      />
-
-      <TextField
-        label="נושא הקורס"
-        {...register("subject")}
-        error={!!errors.subject}
-      />
-
-      <TextField
-        label="שם המרצה"
-        {...register("lecturer")}
-        error={!!errors.lecturer}
-      />
+      {[
+        { label: "שם הקורס", name: "title", multiline: false, required: true },
+        { label: "תיאור קצר", name: "description", multiline: true, rows: 3 },
+        { label: "תאריך", name: "uploadedAt", type: "date", required: true },
+        { label: "נושא הקורס", name: "subject", multiline: false, required: true },
+        { label: "שם המרצה", name: "lecturer", multiline: false, required: true },
+      ].map(({ label, name, multiline, rows, type, required }) => (
+        <TextField
+          key={name}
+          label={label}
+          type={type || "text"}
+          multiline={multiline}
+          rows={rows}
+          {...register(name as keyof CourseSchemaType)}
+          error={!!errors[name as keyof CourseSchemaType]}
+          required={required}
+          InputLabelProps={type === "date" ? { shrink: true } : undefined}
+          sx={styles.textField}
+          fullWidth
+        />
+      ))}
 
       <FormControlLabel
+        sx={styles.checkboxLabel}
         control={
           <Checkbox
             {...register("isActive")}
             defaultChecked={editCourse.isActive}
+            sx={styles.checkbox}
           />
         }
         label="פעיל"
       />
+      <Typography variant="h6" mt={3} mb={1}>
+        סרטונים קיימים:
+      </Typography>
 
-      <Typography variant="h6">סרטונים קיימים:</Typography>
       {videos.map((video) => (
-        <Box key={video.id} sx={{ border: "1px solid #ddd", p: 2, mb: 2 }}>
-          <Typography>כותרת: {video.title}</Typography>
-          <Typography>תיאור: {video.description}</Typography>
-          <video width="100%" controls src={video.video_url}></video>
+        <Box key={video.id} sx={styles.videoBox}>
+          <Typography variant="subtitle1" sx={styles.videoTitle}>
+            כותרת: {video.title}
+          </Typography>
+          <Typography variant="body2" sx={styles.videoDesc}>
+            תיאור: {video.description || "-"}
+          </Typography>
+          <video
+            width="100%"
+            controls
+            src={video.video_url}
+            style={{ borderRadius: 8 }}
+          />
           <Box mt={1}>
-            <Typography>החלף סרטון זה:</Typography>
+            <Typography variant="body2" sx={{ mb: 0.5 }}>
+              החלף סרטון זה:
+            </Typography>
             <input
               type="file"
               accept="video/*"
@@ -174,6 +150,7 @@ const EditCourseForm: React.FC<Props> = ({
                 const file = e.target.files?.[0] || null;
                 handleVideoFileChange(video.id, file);
               }}
+              style={{ width: "100%" }}
             />
           </Box>
         </Box>
@@ -181,16 +158,15 @@ const EditCourseForm: React.FC<Props> = ({
 
       {apiError && <Alert severity="error">{apiError}</Alert>}
 
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Button type="submit" variant="contained" disabled={isLoading}>
+      <Box sx={styles.buttonsBox}>
+        <Button type="submit" variant="contained" disabled={isLoading} sx={styles.submitBtn}>
           {isLoading ? "שומר..." : "שמור שינויים"}
         </Button>
-        <Button variant="outlined" onClick={() => setEditCourse(null)}>
+        <Button variant="outlined" onClick={() => setEditCourse(null)} sx={styles.cancelBtn}>
           ביטול
         </Button>
       </Box>
     </Box>
   );
 };
-
 export default EditCourseForm;

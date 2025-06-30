@@ -59,10 +59,9 @@ const HomePage: React.FC = () => {
       <Typography
         variant="h5"
         className="animated-title"
-        sx={{ fontWeight: "bold", mb: 0 }} // פה גם הורדתי את המרווח התחתון
+        sx={{ fontWeight: "bold", mb: 0 }} 
       >
-        טיפים טכנולוגיים לג'וניורים
-      </Typography>
+הצצה לפרויקטים שלנו!      </Typography>
       <ProjectCarousel
         onSelectProjectCarousel={handleProjectSelect}
         userAcademicCycleId={userAcademicCycleId}
