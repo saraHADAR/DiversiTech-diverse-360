@@ -16,10 +16,10 @@ export default function ForumPage() {
 
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
-const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
-  useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
-    skip: !selectedForum?.id,
-  });
+  const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
+    useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
+      skip: !selectedForum?.id,
+    });
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const { refetch: refetchViewedForums } = useGetViewedForumIdsByUserQuery(
     userId ?? "",
@@ -121,12 +121,13 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
             overflow: "hidden",
           }}
         >
-   
+
 {selectedForum ? (
   <ForumChat forumId={selectedForum.id} />
 ) : (
   <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
+
 
         </div>
 
@@ -158,7 +159,7 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
                 maxWidth: "500px",
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
                 animation: "fadeIn 0.3s ease",
-              }} 
+              }}
             >
               <button
                 onClick={() => setShowForm(false)}

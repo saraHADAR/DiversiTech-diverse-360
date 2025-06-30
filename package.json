@@ -53,6 +53,7 @@
     "firebase-admin": "^13.4.0",
     "formidable": "^3.5.4",
     "framer-motion": "^12.19.1",
+    "jspdf": "^3.0.1",
     "jss": "^10.10.0",
     "jss-rtl": "^0.3.0",
     "jwt-decode": "^4.0.0",

@@ -306,7 +306,8 @@ const CoursesPage = () => {
             display: "flex",
             justifyContent: "space-around",
             flexWrap: "wrap",
-            marginTop: "5vh"
+            marginTop: "5vh",
+            marginBottom: "20vh"
           }}
         >
           {status.status === "ALL"
