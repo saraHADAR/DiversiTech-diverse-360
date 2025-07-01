@@ -9,14 +9,14 @@ import { Forum } from "../forumTypes";
 import DeleteForm from "./deleteForm";
 import { jwtDecode } from 'jwt-decode';
 import Modal from "./Modal";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../app/store";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
+
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
 }
+
 interface CustomJwtPayload {
   role: string;
   userId: string;
@@ -27,51 +27,40 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   userAcademicCycleId,
 }) => {
   const [isAdmin, setIsAdmin] = useState(false);
-  const { data: forums = [], isLoading, error } = useGetAllForumsQuery();
   const [editingForumId, setEditingForumId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteForumId, setDeleteForumId] = useState<string | null>(null);
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
+  const [forums, setForums] = useState<Forum[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const limit = 20; // כמות התחלתית
   const navigate = useNavigate();
-const { data: users = [] } = useGetAllUsersQuery();
-  const getCreatererName = (id: string): string => {
-  const user = users.find((u) => u.id === id);
-  return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
-};
-
-  const handleEditCancel = () => {
-    setEditingForumId(null);
-  };
-
-  const handleDeleteClick = (forumId: string) => {
-    setDeleteForumId(forumId);
-  };
-  const handleDeleteCencel = () => {
-    setDeleteForumId(null);
-  }
-
-  const forumToEdit = forums?.find((f) => f.id === editingForumId) ?? null;
-  const forumToDelete = forums?.find((f) => f.id === deleteForumId) ?? null;
+  const { data: users = [] } = useGetAllUsersQuery();
 
   const token = localStorage.getItem('token');
   let userRole: string | null = null;
   let userId: string | null = null;
-
   if (token) {
     const decodedToken = jwtDecode<CustomJwtPayload>(token);
     userRole = decodedToken.role;
     userId = decodedToken.userId;
   }
 
-  useEffect(() => {
-  if (userRole === "manager") {
-    setIsAdmin(true);
-  }
-}, [userRole]);
+  const {
+    data: pagedResponse,
+    isLoading,
+    error,
+  } = useGetAllForumsQuery({ limit, offset });
 
-  const handleViewDetails = (forumId: string) => {
-    navigate(`/forums/${forumId}`);
-  };
+  useEffect(() => {
+    if (pagedResponse?.data) {
+      setForums((prev) => [...prev, ...pagedResponse.data]);
+      setTotalCount(pagedResponse.total);
+    }
+  }, [pagedResponse]);
+
   const {
     data: viewedForumIds = [],
     isLoading: isLoadingViews,
@@ -80,8 +69,21 @@ const { data: users = [] } = useGetAllUsersQuery();
     skip: !userId,
   });
 
-  if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
-  if (error || viewedForumsError) return <p>שגיאה בטעינת פורומים</p>;
+  useEffect(() => {
+    if (userRole === "manager") setIsAdmin(true);
+  }, [userRole]);
+
+  const handleEditCancel = () => setEditingForumId(null);
+  const handleDeleteClick = (forumId: string) => setDeleteForumId(forumId);
+  const handleDeleteCancel = () => setDeleteForumId(null);
+
+  const forumToEdit = forums.find((f) => f.id === editingForumId) ?? null;
+  const forumToDelete = forums.find((f) => f.id === deleteForumId) ?? null;
+
+  const getCreatererName = (id: string): string => {
+    const user = users.find((u) => u.id === id);
+    return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+  };
 
   const enrichedForums = forums.map((forum) => ({
     ...forum,
@@ -92,14 +94,23 @@ const { data: users = [] } = useGetAllUsersQuery();
     forum.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleEditClick = (forumId: string) => {
-    setEditingForumId(forumId);
-  };
+  const handleEditClick = (forumId: string) => setEditingForumId(forumId);
 
   const handleDropdownToggle = (index: number) => {
     setOpenDropdownIndex(openDropdownIndex === index ? null : index);
   };
-  
+
+  const handleViewDetails = (forumId: string) => {
+    navigate(`/forums/${forumId}`);
+  };
+
+  const handleLoadMore = () => {
+    setOffset((prev) => prev + limit);
+  };
+
+  if (isLoading || isLoadingViews) return <p>טוען פורומים...</p>;
+  if (error || viewedForumsError) return <p>שגיאה בטעינת פורומים</p>;
+
   return (
     <div>
       <input
@@ -149,17 +160,29 @@ const { data: users = [] } = useGetAllUsersQuery();
               onCancel={handleEditCancel}
               onSave={handleEditCancel}
               userAcademicCycleId={userAcademicCycleId}
-              currentUserId={userId} 
+              currentUserId={userId}
               isAdmin={isAdmin}
             />
           </Modal>
         )}
+
         {deleteForumId && (
-          <DeleteForm forum={forumToDelete} currentUserId={userId} isAdmin={isAdmin} onsave={handleDeleteCencel} />
+          <DeleteForm
+            forum={forumToDelete}
+            currentUserId={userId}
+            isAdmin={isAdmin}
+            onsave={handleDeleteCancel}
+          />
+        )}
+
+        {forums.length < totalCount && (
+          <button onClick={handleLoadMore} style={{ marginTop: '10px' }}>
+            טען עוד
+          </button>
         )}
       </div>
     </div>
   );
-
 };
+
 export default DisplayAllForums;
