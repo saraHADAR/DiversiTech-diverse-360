@@ -125,7 +125,7 @@ import videoRouter from './routes/videoRoutes';
 import commentsRoute from './routes/CommentRout'
 import app from './app';
 import { createServer } from "http";
-import { Server } from "socket.io";
+import { Server, Socket } from "socket.io";
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
@@ -140,7 +140,7 @@ export const io = new Server(server, {
   },
 });
 
-io.on("connection", (socket) => {
+io.on("connection", (socket: Socket) => {
   console.log("✅ Client connected:", socket.id);
 
   socket.on("joinForum", (forumId: string) => {
