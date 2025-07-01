@@ -41,14 +41,13 @@ function App() {
   };
   return (
     <ThemeProvider theme={theme}>
-      <div className="App">
-        <header className="App-header">
           <nav style={{
             display: 'flex',
             alignItems: 'center',
             position: 'relative',
             padding: '0 24px',
             minHeight: 60
+            
           }}>
             {/* Profile Avatar on the right */}
             {isLoggedIn && (
@@ -57,7 +56,7 @@ function App() {
                 verticalAlign: 'middle',
                 position: 'absolute',
                 right: 24,
-                top: '50%',
+                // top: '50%',
                 transform: 'translateY(-50%)'
               }}>
                 <Avatar sx={{ width: 32, height: 32, bgcolor: '#DE1380', display: 'inline-flex', fontSize: 18 }}>
@@ -72,24 +71,28 @@ function App() {
             }}>
               {isLoggedIn ? (
                 <>
-                  <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
-                  | {user?.role === 'manager' && (<><Link to="/admin">Admin</Link></>)}
+                  <Link to="/" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>דף הבית</Link>
+                  | <Link to="/ForumPage" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>פורומים</Link>
+                  | <Link to="/courses" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>קורסים</Link>
+                  | <Link to="/jobs" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>משרות</Link>
+                  {user?.role === 'manager' && (<><span> | </span><Link to="/admin" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>ניהול</Link></>)}
                   <button
                     onClick={handleLogout}
-                    style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline', marginLeft: 8 }}
+                    style={{ background: 'none', border: 'none', color: '#DE1380', cursor: 'pointer', textDecoration: 'underline', marginLeft: 8, fontSize: '1.2em', fontWeight: 'bold' }}
                   >
                     התנתק
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
+                  <Link to="/login" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>התחברות</Link>
+                  | <Link to="/" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>דף הבית</Link>
+                  | <Link to="/about" style={{ fontSize: '1.3em', fontWeight: 'bold', color: 'white', margin: '0 8px', textDecoration: 'none' }}>אודות</Link>
                 </>
               )}
             </div>
           </nav>
-        </header>
-
+ 
         <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -122,7 +125,6 @@ function App() {
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
-      </div>
       <ToastContainer />
     </ThemeProvider>
   );

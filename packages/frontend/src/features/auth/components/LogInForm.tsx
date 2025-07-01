@@ -45,10 +45,12 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
   }
 
   return (
-    <Box sx={{ 
-      display: 'flex', 
-      flexDirection: 'column', 
-      alignItems: 'center', 
+    <Box sx={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 2,
       padding: 3,
       maxWidth: '400px',
@@ -150,7 +152,9 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
       </form>
     </Box>
   );
+  
 };
+
 
 export default LogInForm;
 
