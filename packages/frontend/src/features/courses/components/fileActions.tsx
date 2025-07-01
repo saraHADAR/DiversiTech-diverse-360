@@ -1,4 +1,3 @@
-
 import { useLocation, useNavigate } from "react-router-dom";
 import { Course } from "../../../types/coursesTypes";
 import ReactPlayer from "react-player";
@@ -86,16 +85,19 @@ const VideoReveal = () => {
   };
 
   const handleSubmitComment = async () => {
+    if (!newComment.trim()) return; // לא שולח אם ריק או רק רווחים
+
     const add: Comments = {
       course_id: course.id,
       text: newComment,
       user_name: user?.first_name!,
     };
+
     const res = await CreateComment(add);
     console.log(res);
     setNewComment("");
-    
   };
+
 
   const goToPrevious = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
   const goToNext = () => setCurrentIndex((prev) => Math.min(prev + 1, videos!.length - 1));
@@ -238,25 +240,30 @@ const VideoReveal = () => {
       </button>
 
       <Drawer open={openDrawer} onClose={toggleDrawer(false)}>
-        <Box role="presentation" style={{ width: "27vw", padding: "16px" }}>
-          <TextField
-            variant="outlined"
-            placeholder="הכנס תגובה..."
-            onChange={handleChangeComment}
-            onKeyDown={handleKeyDown}
-            value={newComment}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "30px",
-                position: "fixed",
-                top: "90vh",
-                left: "1vw",
-                width: "25vw",
-              },
+        <Box
+          role="presentation"
+          sx={{
+            width: "27vw",
+            height: "100vh",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            padding: "16px",
+            boxSizing: "border-box",
+            direction: "rtl", // 👈 חשוב בשביל שהגלילה תהיה בצד ימין
+          }}
+        >
+          {/* תגובות עם גלילה בצד ימין */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              marginBottom: "1rem",
+              display: "flex",
+              flexDirection: "column",
+              direction: "rtl", // 👈 שומר על יישור לימין
             }}
-          />
-
-          <div style={{ marginTop: "10px", marginBottom: "4rem" }}>
+          >
             {CommentsByCourse?.map((comment) => {
               const isCurrentUser = comment.user_name === user?.first_name;
               return (
@@ -267,33 +274,39 @@ const VideoReveal = () => {
                     flexDirection: "column",
                     alignItems: isCurrentUser ? "flex-end" : "flex-start",
                     marginBottom: "1.5rem",
+                    paddingLeft: isCurrentUser ? "20px" : "0",
+                    paddingRight: !isCurrentUser ? "20px" : "0",
                   }}
                 >
-                  {/* שם המשתמש מעל הטקסט */}
-                  <div style={{ fontWeight: "bold", color: "#333", marginBottom: "4px" }}>
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "#333",
+                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                    }}
+                  >
                     {comment.user_name}
                   </div>
 
-                  {/* תיבת הטקסט */}
                   <div
                     style={{
-                      backgroundColor: isCurrentUser ? "#e0e0e0" : "#f1f1f1",
+                      backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
                       padding: "0.8rem 1rem",
-                      borderRadius: "12px",
-                      maxWidth: "80%",
-                      color: isCurrentUser ? "#222" : "#444",
-                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                      borderRadius: "16px",
+                      maxWidth: "75%",
+                      color: "#333",
+                      textAlign: "right",
                     }}
                   >
                     {comment.text}
                   </div>
 
-                  {/* תאריך מחוץ לתיבה, מתחת */}
                   <div
                     style={{
                       fontSize: "0.8rem",
                       color: "#777",
                       marginTop: "4px",
+                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
                     }}
                   >
                     {comment.created_at ? formatDate(comment.created_at) : ""}
@@ -302,6 +315,21 @@ const VideoReveal = () => {
               );
             })}
           </div>
+
+          {/* שורת הקלדה בתחתית */}
+          <TextField
+            variant="outlined"
+            placeholder="הכנס תגובה..."
+            onChange={handleChangeComment}
+            onKeyDown={handleKeyDown}
+            value={newComment}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "30px",
+                width: "100%",
+              },
+            }}
+          />
         </Box>
       </Drawer>
     </>

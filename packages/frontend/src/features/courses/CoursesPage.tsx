@@ -94,6 +94,8 @@ const CoursesPage = () => {
     return <CircularProgress color="success" />;
   }
 
+  const coursesToShow = status.status === "ALL" ? AllCourses : results;
+
   return (
     <div style={{ direction: "rtl" }}>
       <div
@@ -171,14 +173,14 @@ const CoursesPage = () => {
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "row", width: "100%",  }}>
+      <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
         <div
           style={{
             width: "20%",
             padding: "1rem",
             boxSizing: "border-box",
-            paddingTop: "7vh", 
-            backgroundColor: "rgb(243, 243, 243)"
+            paddingTop: "7vh",
+            backgroundColor: "rgb(243, 243, 243)",
           }}
         >
           {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
@@ -187,7 +189,8 @@ const CoursesPage = () => {
                 expandIcon={<ExpandMoreIcon />}
                 sx={{
                   "&:hover": {
-                    background: "linear-gradient(to left, #5e35b1,rgb(0, 77, 154))",
+                    background:
+                      "linear-gradient(to left, #5e35b1,rgb(0, 77, 154))",
                     color: "white",
                     transition: "0.3s",
                     borderRadius: "4px",
@@ -284,14 +287,14 @@ const CoursesPage = () => {
             }}
             sx={{
               marginTop: "1rem",
-              color: "linear-gradient(to left, #5e35b1, #1976d2)", // טקסט כחול במצב רגיל
+              color: "linear-gradient(to left, #5e35b1, #1976d2)",
               transition: "all 0.3s ease",
-              border: '1px solid blue', // מסגרת כחולה בעובי 2 פיקסלים
-              borderRadius: '8px',       // קצוות עגולים (לא חובה)
-              padding: '8px 16px',
-              '&:hover': {
+              border: "1px solid blue",
+              borderRadius: "8px",
+              padding: "8px 16px",
+              "&:hover": {
                 background: "linear-gradient(to left, #5e35b1, #1976d2)",
-                color: "white", // טקסט לבן בהובר
+                color: "white",
               },
             }}
           >
@@ -307,26 +310,20 @@ const CoursesPage = () => {
             justifyContent: "space-around",
             flexWrap: "wrap",
             marginTop: "5vh",
-            marginBottom: "20vh"
+            marginBottom: "20vh",
           }}
         >
-          {status.status === "ALL"
-            ? AllCourses?.map((course) => (
-              <div key={course.id} style={{ marginBottom: "18vh" }}>
+          {(!coursesToShow || coursesToShow.length === 0) ? (
+            <p style={{ textAlign: "center", marginTop: "20px" }}>
+              לא נמצאו קורסים התואמים לחיפוש.
+            </p>
+          ) : (
+            coursesToShow.map((course) => (
+              <div key={course.id} style={{ marginBottom: "1.5rem" }}>
                 <CourseCard course={course} />
               </div>
             ))
-            : results.length > 0
-              ? results.map((course) => (
-                <div key={course.id} style={{ marginBottom: "1rem" }}>
-                  <CourseCard course={course} />
-                </div>
-              ))
-              : (
-                <p style={{ textAlign: "center", marginTop: "20px" }}>
-                  לא נמצאו קורסים התואמים לחיפוש.
-                </p>
-              )}
+          )}
         </div>
       </div>
     </div>

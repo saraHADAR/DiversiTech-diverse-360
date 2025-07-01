@@ -23,88 +23,69 @@ import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
+import Modal from './globalComponents/ui/Modal';
+// import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
+
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
 
+  // Detect if we are on /login or /signup
+  const isLoginModal = location.pathname === '/login';
+  const isSignupModal = location.pathname === '/signup';
+
   const handleLogout = () => {
     dispatch(logout());
     navigate('/');
-
   };
+
+   const userId = user?.id || "guest_user";
   return (
     <ThemeProvider theme={theme}>
       <div className="App">
         <header className="App-header">
-          <nav style={{
-            display: 'flex',
-            alignItems: 'center',
-            position: 'relative',
-            padding: '0 24px',
-            minHeight: 60
-          }}>
-            {/* Profile Avatar on the right */}
-            {isLoggedIn && (
-              <Link to="/profile" style={{
-                display: 'inline-block',
-                verticalAlign: 'middle',
-                position: 'absolute',
-                right: 24,
-                top: '50%',
-                transform: 'translateY(-50%)'
-              }}>
-                <Avatar sx={{ width: 32, height: 32, bgcolor: '#DE1380', display: 'inline-flex', fontSize: 18 }}>
-                  {user?.firstName ? user.firstName[0] : user?.email?.[0] || '?'}
-                </Avatar>
-              </Link>
+          <nav>
+            {isLoggedIn ? (
+              <>
+                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
+                | {user?.role === 'manager' && (<><Link to="/admin">Admin</Link></>)}
+                <button
+                  onClick={handleLogout}
+                  style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}
+                >
+                  התנתק
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
+              </>
             )}
-            <div style={{
-              margin: '0 auto',
-              textAlign: 'center',
-              width: 'fit-content'
-            }}>
-              {isLoggedIn ? (
-                <>
-                  <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
-                  | {user?.role === 'manager' && (<><Link to="/admin">Admin</Link></>)}
-                  <button
-                    onClick={handleLogout}
-                    style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline', marginLeft: 8 }}
-                  >
-                    התנתק
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
-                </>
-              )}
-            </div>
           </nav>
         </header>
 
         <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/signup" element={<SignUpPage />} />
-            <Route path="/login" element={<LogInPage />} />
+            <Route path="/signup" element={null} />
+            <Route path="/login" element={null} />
             <Route path="/ForumPage" element={<CreateForumPage />} />
             <Route path="/forums/:id" element={<ForumDetailsPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal />} />
-            <Route path="/jobs" element={<JobPage />} />
+            {/* <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/> */}
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/JobWebsite/:id" element={<JobWebsite />} />
-            <Route path="/profile" element={<ProfilePage />} />
 
             {user?.role === "manager" && (
               <Route path="/admin" element={<AdminPage />}>
@@ -113,12 +94,27 @@ function App() {
                 <Route path="courses" element={<CoursesAdmin />} />
                 <Route path="carousels" element={<CarouselAdmin />} />
                 <Route path="projectsAdmin" element={<ProjectsAdmin />} />
-
               </Route>
             )}
-
           </Routes>
         </main>
+
+        {/* Modal for Login */}
+        <Modal
+          title=""
+          isOpen={isLoginModal}
+          onClose={() => navigate('/')}
+        >
+          <LogInPage />
+        </Modal>
+        {/* Modal for Signup */}
+        <Modal
+          title=""
+          isOpen={isSignupModal}
+          onClose={() => navigate('/')}
+        >
+          <SignUpPage />
+        </Modal>
 
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
