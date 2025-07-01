@@ -7,20 +7,20 @@ export const generateCoverLetter = async (
   res: Response
 ) => {
   try {
-    const { jobId } = req.body;
+    const { job_id } = req.body;
     const file = req.file;
 
-    if (!file || !jobId) {
-      return res.status(400).json({ error: "חובה לצרף קובץ וקוד משרה" });
+    if (!file || !job_id) {
+      return res.status(400).json({ error: "חובה לצרף קובץ ומזהה משרה" });
     }
 
-    const job = await jobService.getJobById(jobId);
+    const job = await jobService.getJobById(job_id);
     if (!job) {
       return res.status(404).json({ error: "משרה לא נמצאה" });
     }
 
-    const result = await generateCoverLetterFromResume(file.buffer, job);
-    return res.status(200).json({ content: result });
+    const coverLetter = await generateCoverLetterFromResume(file.buffer, job);
+    return res.status(200).json({ content: coverLetter });
   } catch (err: any) {
     console.error("שגיאה ביצירת מכתב מקדים:", err);
     return res.status(500).json({ error: err.message || "שגיאת שרת" });

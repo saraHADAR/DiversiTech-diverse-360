@@ -36,10 +36,10 @@ const ProfileMenu: React.FC = () => {
     navigate('/profile');
   };
 
-  const goToLogin = () => {
-    handleClose();
-    navigate('/login');
-  };
+  // const goToLogin = () => {
+  //   handleClose();
+  //   navigate('/login');
+  // };
 
   return (
     <>
@@ -58,29 +58,28 @@ const ProfileMenu: React.FC = () => {
         )}
       </IconButton>
 
-      <Menu
-        anchorEl={anchorEl}
-        id="profile-menu"
-        open={open}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
-        }}
-      >
-        {isLoggedIn ? (
-          <>
-            <MenuItem onClick={goToProfile}>עריכת פרטים</MenuItem>
-            <MenuItem onClick={handleLogout}>התנתקות</MenuItem>
-          </>
-        ) : (
-          <MenuItem onClick={goToLogin}>התחברות</MenuItem>
-        )}
-      </Menu>
+      <>
+  {isLoggedIn && (
+    <Menu
+      anchorEl={anchorEl}
+      id="profile-menu"
+      open={open}
+      onClose={handleClose}
+      anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'right',
+      }}
+      transformOrigin={{
+        vertical: 'top',
+        horizontal: 'right',
+      }}
+    >
+      {/* <MenuItem onClick={goToProfile}>עריכת פרטים</MenuItem> */}
+      <MenuItem onClick={handleLogout}>התנתקות</MenuItem>
+    </Menu>
+  )}
+</>
+
     </>
   );
 };

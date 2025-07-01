@@ -1,8 +1,9 @@
 import { useGetAllForumMessagesByForumIdQuery } from "./forumMessageApi";
 import MessageInput from "../forum/components/messageInput";
 import { useGetAllUsersQuery } from "../users/usersApi";
-import { useRef, useEffect } from "react";
-
+import { useRef, useEffect, useState } from "react";
+import { formatDistanceToNow } from "date-fns";
+import he from "date-fns/locale/he";
 
 interface ForumMessagesProps {
   forum: {
@@ -28,7 +29,12 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
     refetch,
   } = useGetAllForumMessagesByForumIdQuery(forum.id);
 
-
+ // רענון תצוגת הזמן כל דקה
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   if (isLoading) return <p>טוען הודעות...</p>;
   if (error) return <p>שגיאה בטעינת ההודעות</p>;
@@ -49,6 +55,11 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
             <div key={msg.id} style={{ marginBottom: "1rem" ,whiteSpace: 'normal',wordBreak: 'break-word',  overflowWrap: 'break-word',textAlign:"right" }}>
               <p>
                 <strong>{getSenderName(msg.sender_id )|| "מישהו"}</strong>{" "}
+                 {/* לפני{" "} */}
+                {formatDistanceToNow(new Date(msg.sent_at), {
+                  addSuffix: true,
+                  locale: he,
+                })}
               </p>
               <div
                 dangerouslySetInnerHTML={{ __html: msg.content }}

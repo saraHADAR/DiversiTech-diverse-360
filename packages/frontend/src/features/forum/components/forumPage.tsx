@@ -3,14 +3,18 @@ import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import AddForum from "../components/AddForum";
-import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
+import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-import ForumMessages from "features/forumMessage/forumMessage";
 
+import ForumMessages from "../../forumMessage/forumMessage";
+import ForumChat from "./ForumChat";
+
+
+import ForumSocket from "../forumSocket";
 
 export default function ForumPage() {
 
@@ -51,20 +55,22 @@ export default function ForumPage() {
   };
 
   return (
-    <div style={{  display: "flex",margin:0,padding:0,
-  flexDirection: "column", gap: 0}}>
+    <div style={{
+      display: "flex", margin: 0, padding: 0,
+      flexDirection: "column", gap: 0
+    }}>
+      <ForumSocket />
       <div
         style={{
-          height:"100%",
-          gap:0,
+          height: "100%",
+          gap: 0,
           color: "#DE1380",
           background: "black",
           boxShadow: "none",
         }}
       >
-       <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+        <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
       </div>
-
       <div
         style={{
           width: "100%",
@@ -125,11 +131,13 @@ export default function ForumPage() {
           }}
         >
 
+   
 {selectedForum ? (
-  <ForumMessages forum={selectedForum} />
+  <ForumChat forumId={selectedForum.id} />
 ) : (
   <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
+
 
         </div >
 

@@ -124,9 +124,44 @@ import forumMessageRouter from './routes/ForumMessageRoute';
 import videoRouter from './routes/videoRoutes';
 import commentsRoute from './routes/CommentRout'
 import app from './app';
+import { createServer } from "http";
+import { Server, Socket } from "socket.io";
+
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 dotenv.config();
+
+const server = createServer(app);
+
+export const io = new Server(server, {
+  cors: {
+    origin: CORS_ORIGIN,
+    credentials: true,
+  },
+});
+
+io.on("connection", (socket: Socket) => {
+  console.log("✅ Client connected:", socket.id);
+
+  socket.on("joinForum", (forumId: string) => {
+    socket.join(forumId);
+    console.log(`📥 Socket ${socket.id} joined forum ${forumId}`);
+  });
+
+  socket.on("leaveForum", (forumId: string) => {
+    socket.leave(forumId);
+    console.log(`📤 Socket ${socket.id} left forum ${forumId}`);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("❌ Client disconnected:", socket.id);
+  });
+});
+
+
+
+
+
 app.use(cors({
   origin: CORS_ORIGIN,
   credentials: true
@@ -146,7 +181,7 @@ app.use('/api/comments',commentsRoute)
 app.get('/', (req, res) => {
   res.send(':tada: השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
 });
-// :white_check_mark: זוהי השורה שהייתה חסרה:
-app.listen(PORT, () => {
+
+server.listen(PORT, () => {
   console.log(`:rocket: Server running on port ${PORT}`);
 });

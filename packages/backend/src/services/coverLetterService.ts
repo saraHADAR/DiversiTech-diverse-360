@@ -15,10 +15,12 @@ export const generateCoverLetterFromResume = async (
   const response = await openai.chat.completions.create({
     model: "gpt-4",
     messages: [
-      
+
+     
       {
     role: "system",
       content: `
+
 אתה כותב מכתב מקדים בעברית, קצר (4-6 שורות), מקצועי וכנה, המבוסס רק על הנתונים המופיעים בקורות החיים.
 אסור להמציא ניסיון, כישורים או פרטים שלא מופיעים בקורות החיים.
 אין לכתוב מספר שנות ניסיון אלא אם הן מצוינות בקורות החיים.
@@ -30,6 +32,7 @@ export const generateCoverLetterFromResume = async (
 בלי פירוט מוגזם של הידע
 ובלי גאווה
 `
+
     },
       {
         role: "user",
