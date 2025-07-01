@@ -63,7 +63,7 @@ export class UserController {
 
   async getUserById(req: Request, res: Response) {
     try {
-      const id = Number(req.params.id);
+      const id: string = req.params.id;
       const user = await userService.getUserById(id);
       if (!user)
         return res.status(404).json({ success: false, message: "User not found" });
@@ -96,10 +96,9 @@ export class UserController {
       phone,
       createdAt= new Date().toISOString(),
     } = req.body;
-
     const existingUser = await userService.getUserByEmail(email);
     if (existingUser) {
-      return res.status(400).json({ success: false, message: "משתמש כבר קיים" });
+      return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -129,7 +128,7 @@ export class UserController {
 
   async updateUser(req: Request, res: Response) {
     try {
-      const id = Number(req.params.id);
+      const id: string = req.params.id;
       const updatedUser = await userService.updateUser(id, req.body);
       if (!updatedUser)
         return res.status(404).json({ success: false, message: "User not found" });
@@ -141,7 +140,7 @@ export class UserController {
 
   async deleteUser(req: Request, res: Response) {
     try {
-      const id = Number(req.params.id);
+      const id: string = req.params.id;
       const success = await userService.deleteUser(id);
       if (!success)
         return res.status(404).json({ success: false, message: "User not found" });

@@ -3,23 +3,23 @@ import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import AddForum from "../components/AddForum";
-import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
+import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-import ForumChat from "./ForumChat";
-
+import ForumMessages from "features/forumMessage/forumMessage";
+import ForumSocket from "../forumSocket";
 
 export default function ForumPage() {
 
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
-const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
-  useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
-    skip: !selectedForum?.id,
-  });
+  const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
+    useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
+      skip: !selectedForum?.id,
+    });
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const { refetch: refetchViewedForums } = useGetViewedForumIdsByUserQuery(
     userId ?? "",
@@ -51,22 +51,27 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
   };
 
   return (
-    <>
-      <h2
+    <div style={{
+      display: "flex", margin: 0, padding: 0,
+      flexDirection: "column", gap: 0
+    }}>
+      <ForumSocket />
+      <div
         style={{
+          height: "100%",
+          gap: 0,
           color: "#DE1380",
-          background: "none",
+          background: "black",
           boxShadow: "none",
         }}
       >
-        מרחב התמיכה הקהילתי – פורומים מקצועיים
-      </h2>
-
+        <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+      </div>
       <div
         style={{
           width: "100%",
           display: "flex",
-          minHeight: "100vh",
+          minHeight: "80vh",
           overflow: "hidden",
           direction: "rtl",
           boxShadow: "none",
@@ -121,14 +126,15 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
             overflow: "hidden",
           }}
         >
-   
-{selectedForum ? (
-  <ForumChat forumId={selectedForum.id} />
-) : (
-  <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
-)}
 
-        </div>
+          {selectedForum ? (
+            <ForumMessages forum={selectedForum} />
+          ) : (
+            <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
+          )}
+
+        </div >
+
 
         {/* פופאפ יצירת פורום */}
         {showForm && (
@@ -158,7 +164,7 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
                 maxWidth: "500px",
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
                 animation: "fadeIn 0.3s ease",
-              }} 
+              }}
             >
               <button
                 onClick={() => setShowForm(false)}
@@ -182,6 +188,6 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

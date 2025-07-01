@@ -16,8 +16,32 @@ import { Link as RouterLink } from 'react-router-dom';
 
 const loginSchema = z.object({
   userName: z.string().email('כתובת אימייל לא תקינה').min(2, 'כתובת אימייל חובה'),
-  password: z.string().min(6, 'הסיסמה חייבת להיות לפחות 6 תווים'),
+  password: z.string().min(8, 'הסיסמה חייבת להיות לפחות 8 תווים'),
 });
+
+const outlinedInputSx = {
+  textAlign: 'right',
+  borderRadius: '20px',
+  height: '48px',
+  fontSize: '1rem',
+  paddingRight: '14px',
+  display: 'flex',
+  alignItems: 'center',
+  '& .MuiOutlinedInput-input': { 
+    padding: 0,
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    boxSizing: 'border-box',
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#442063',
+  },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#442063',
+    borderWidth: 2,
+  },
+};
 
 type LogInFormProps = {
   onSubmit: (data: LogInValues) => void;
@@ -45,112 +69,140 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
   }
 
   return (
-    <Box sx={{ 
-      display: 'flex', 
-      flexDirection: 'column', 
-      alignItems: 'center', 
-      gap: 2,
-      padding: 3,
-      maxWidth: '400px',
-      margin: '0 auto'
-    }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        התחברות
-      </Typography>
-      <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
-
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.userName}>
-          <InputLabel htmlFor="username">אימייל</InputLabel>
-          <OutlinedInput
-            id="username"
-            type="text"
-            {...register('userName')}
-            endAdornment={
-              <InputAdornment position="end">
-                <AccountCircle />
-              </InputAdornment>
-            }
-            label="אימייל"
-            disabled={isLoading}
-          />
-          {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
-        </FormControl>
-
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.password}>
-          <InputLabel htmlFor="password">סיסמה</InputLabel>
-          <OutlinedInput
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            {...register('password')}
-            endAdornment={
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label="toggle password visibility"
-                  onClick={handleClickShowPassword}
-                  onMouseDown={handleMouseDownPassword}
-                  edge="end"
-                  disabled={isLoading}
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            }
-            label="סיסמה"
-            disabled={isLoading}
-          />
-          {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
-        </FormControl>
-
-        {errorMessage && (
-          <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
-            {errorMessage}
-          </Typography>
-        )}
-
-        <Button 
-          type="submit" 
-          variant="contained" 
-          color="primary"
-          fullWidth
-          disabled={isLoading}
-          sx={{ 
-            mt: 2,
-            mb: 2,
-            height: '48px',
-            fontSize: '1.1rem',
-            position: 'relative'
-          }}
-        >
-          {isLoading ? (
-            <CircularProgress
-              size={24}
-              sx={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                marginTop: '-12px',
-                marginLeft: '-12px',
-              }}
+    <Box dir="rtl">
+      <Box sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        maxWidth: '380px',
+        margin: '0 auto'
+      }}>
+        <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
+            <img
+              src="/logo.png"
+              alt="לוגו Diverse360"
+              style={{ maxHeight: "80px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
             />
-          ) : (
-            'התחבר'
+          </Box>
+          <br />
+          <Typography variant="h4" component="h1" gutterBottom>
+            התחברות
+          </Typography>
+
+          <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.userName}>
+            <OutlinedInput
+              id="username"
+              type="text"
+              {...register('userName')}
+              placeholder="אימייל"
+              disabled={isLoading}
+sx={{
+  // textAlign: 'right',
+  ...outlinedInputSx
+}}
+
+            />
+            {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
+          </FormControl>
+
+          <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.password}>
+            <OutlinedInput
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              {...register('password')}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onClick={handleClickShowPassword}
+                    onMouseDown={handleMouseDownPassword}
+                    edge="end"
+                    disabled={isLoading}
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              }
+              placeholder="סיסמה"
+              disabled={isLoading}
+sx={{
+  ...outlinedInputSx
+}}
+            />
+            {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
+          </FormControl>
+
+          {errorMessage && (
+            <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
+              {errorMessage}
+            </Typography>
           )}
-        </Button>
 
-        {/* SIGN UP LINK */}
-        <Typography variant="body2" align="center" sx={{ mt: 2 }}>
-          עדיין לא נרשמת?{' '}
-          <Link component={RouterLink} to="/signup" color="primary">
-            להרשמה
-          </Link>
-        </Typography>
+          <Button
+  type="submit"
+  variant="contained"
+  fullWidth
+  disabled={isLoading}
+  sx={{
+    bgcolor: '#442063',
+    mt: 2,
+    mb: 2,
+    height: '48px',
+    fontSize: '1.1rem',
+    position: 'relative',
+    borderRadius: '30px', // זה ייתן מראה כפתור מעוגל יפה
+    '&:hover': {
+      bgcolor: '#442063',
+    },
+  }}
+>
+
+            {isLoading ? (
+              <CircularProgress
+                size={24}
+                sx={{
+                  bgcolor: '#442063',
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  marginTop: '-12px',
+                  marginLeft: '-12px',
+                }}
+              />
+            ) 
+            : 
+            (
+              'התחבר'
+            )}
+          </Button>
+          <GoogleLoginButton disabled={isLoading} />
+
+          {/* SIGN UP LINK */}
+          <Typography variant="body2" align="center" sx={{ mt: 2 }}>
+            אין לך חשבון במערכת?{' '}
+           <Link
+  component={RouterLink}
+  to="/signup"
+  sx={{
+    color: '#442063',
+    fontWeight: 'bold',
+    '&:hover': {
+      color: '#442063',  // צבע סגול כהה גם בהובר
+      textDecoration: 'underline', // אם רוצה להוסיף הדגשה בהובר, אופציונלי
+    },
+  }}
+>
+              להרשמה
+            </Link>
+          </Typography>
 
 
-        <GoogleLoginButton disabled={isLoading} />
-      </form>
+
+        </form>
+      </Box>
     </Box>
   );
 };
 
 export default LogInForm;
-

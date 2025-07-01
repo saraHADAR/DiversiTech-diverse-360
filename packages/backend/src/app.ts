@@ -14,7 +14,7 @@ import ResumeAnalysisRoute from './routes/ResumeAnalysisRoute';
 import videoRouter from './routes/videoRoutes';
 import logoCarouselRoute from "./routes/LogoCarouselRoute";
 import commentsRoute from './routes/CommentRout'
-
+import coverLetterRouter from './routes/coverLetterRoute';
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
@@ -41,7 +41,7 @@ app.use('/api/messages', forumMessageRouter);
 app.use('/api/logo-carousel',logoCarouselRoute)
 app.use('/api/videos', videoRouter);
 app.use('/api/comments',commentsRoute)
-
+app.use('/api/coverLetter', coverLetterRouter);
 console.log('✅ Routes mounted successfully');
 
 export default app;

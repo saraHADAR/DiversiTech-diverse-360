@@ -7,6 +7,7 @@ import { Forum } from "../forumTypes";
 import { useUpdateForumMutation } from "../fourmApi";
 import ForumPermissionsSelector from "./ForumPermissionsSelector";
 import EmojiPicker from "emoji-picker-react";
+import { useRef} from "react";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import {
   Dialog,
@@ -48,9 +49,27 @@ const EditForum: React.FC<EditForumProps> = ({
   const [updateForum, { isLoading }] = useUpdateForumMutation();
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [emoji, setEmoji] = useState<string>("");
-
-  const [openErrorDialog, setOpenErrorDialog] = useState(false);
+    const [openErrorDialog, setOpenErrorDialog] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+
+  const emojiPickerRef = useRef<HTMLDivElement | null>(null);
+
+useEffect(() => {
+  function handleClickOutside(event: MouseEvent) {
+    if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+      setShowEmojiPicker(false);
+    }
+  }
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
+
+
 
   const accessType = forum.Forum_Permissions.isPublic
     ? "public"
@@ -156,14 +175,15 @@ const EditForum: React.FC<EditForumProps> = ({
             />
           </div>
           {showEmojiPicker && (
-            <div
-              style={{
-                position: "absolute",
-                top: "calc(100% + 10px)",
-                zIndex: 999,
-                direction: "ltr",
-              }}
-            >
+            <div 
+            ref={emojiPickerRef}
+            style={{
+              position: "absolute",
+              top: "calc(100% + 10px)",
+              zIndex: 999,
+              direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
+            }}>
+
               <EmojiPicker
                 onEmojiClick={(emojiData) => {
                   setEmoji(emojiData.emoji);
