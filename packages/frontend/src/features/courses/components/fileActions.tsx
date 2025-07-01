@@ -1,11 +1,14 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Course } from "../../../types/coursesTypes";
 import ReactPlayer from "react-player";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useGetVideosByCourseIdQuery } from "../../admin/videosApiSlice";
 import { MessageCircle } from "lucide-react";
-import { Box, Divider, Drawer, ListItem, ListItemButton, TextField } from "@mui/material";
-import { useCreateCommentMutation, useGetCommentsByCourseIdQuery } from "features/comments/commentsApi";
+import { Box, Drawer, TextField } from "@mui/material";
+import {
+  useCreateCommentMutation,
+  useGetCommentsByCourseIdQuery,
+} from "features/comments/commentsApi";
 import { Comments } from "features/comments/commentsTypes";
 
 type ThisUser = {
@@ -58,7 +61,7 @@ const VideoReveal = () => {
               const dataUrl = canvas.toDataURL("image/png");
               results.push(dataUrl);
             } else {
-              results.push(""); // fallback
+              results.push("");
             }
             resolve();
           });
@@ -76,42 +79,50 @@ const VideoReveal = () => {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
+    if (event.key === "Enter") {
       handleSubmitComment();
     }
   };
 
   const handleSubmitComment = async () => {
+    if (!newComment.trim()) return; // לא שולח אם ריק או רק רווחים
+
     const add: Comments = {
       course_id: course.id,
       text: newComment,
-      user_name: user?.first_name!
+      user_name: user?.first_name!,
     };
+
     const res = await CreateComment(add);
     console.log(res);
-    setNewComment('');
+    setNewComment("");
   };
+
 
   const goToPrevious = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
   const goToNext = () => setCurrentIndex((prev) => Math.min(prev + 1, videos!.length - 1));
   const goToIndex = (index: number) => setCurrentIndex(index);
 
   const toggleDrawer = (inOpen: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
-    if (event.type === 'keydown' && ((event as React.KeyboardEvent).key === 'Tab' || (event as React.KeyboardEvent).key === 'Shift')) {
+    if (
+      event.type === "keydown" &&
+      ((event as React.KeyboardEvent).key === "Tab" ||
+        (event as React.KeyboardEvent).key === "Shift")
+    ) {
       return;
     }
     setOpenDrawer(inOpen);
   };
 
-  function getColorFromString(str: string): string {
+  const getColorFromString = (str: string): string => {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
     return `hsl(${hash % 360}, 70%, 60%)`;
-  }
+  };
 
-  function Avatar({ name }: { name: string; size?: number }) {
+  const Avatar = ({ name }: { name: string; size?: number }) => {
     if (!name) return null;
     const firstLetter = name.charAt(0).toUpperCase();
     const bgColor = getColorFromString(name);
@@ -124,7 +135,14 @@ const VideoReveal = () => {
         </text>
       </svg>
     );
-  }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleString("he-IL", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  };
 
   if (isLoading) return <div>טוען...</div>;
   if (isError || !videos || videos.length === 0) return <div>לא נמצאו סרטונים.</div>;
@@ -133,7 +151,17 @@ const VideoReveal = () => {
     <>
       <div style={{ padding: "2rem", maxWidth: "900px", margin: "auto", direction: "rtl", position: "relative" }}>
         <div style={{ position: "fixed", top: "110px", right: "20px", zIndex: 1000 }}>
-          <button onClick={() => navigate(-1)} style={{ color: "white", border: "none", padding: "10px 20px", borderRadius: "8px", cursor: "pointer", fontSize: "1rem" }}>
+          <button
+            onClick={() => navigate(-1)}
+            style={{
+              color: "white",
+              border: "none",
+              padding: "10px 20px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontSize: "1rem",
+            }}
+          >
             ← חזור לקורסים
           </button>
         </div>
@@ -141,13 +169,27 @@ const VideoReveal = () => {
         <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>{course.title}</h2>
 
         <div style={{ overflow: "hidden", borderRadius: "12px" }}>
-          <ReactPlayer key={videos![currentIndex].id} url={videos![currentIndex].video_url} controls width="100%" height="500px" />
+          <ReactPlayer
+            key={videos![currentIndex].id}
+            url={videos![currentIndex].video_url}
+            controls
+            width="100%"
+            height="500px"
+          />
         </div>
 
         <div style={{ marginTop: "1rem", display: "flex", justifyContent: "center", gap: "1rem" }}>
-          <button onClick={goToPrevious} disabled={currentIndex === 0} style={{ opacity: currentIndex === 0 ? 0.5 : 1 }}>הקודם</button>
+          <button onClick={goToPrevious} disabled={currentIndex === 0} style={{ opacity: currentIndex === 0 ? 0.5 : 1 }}>
+            הקודם
+          </button>
           <span>סרטון {currentIndex + 1} מתוך {videos!.length}</span>
-          <button onClick={goToNext} disabled={currentIndex === videos!.length - 1} style={{ opacity: currentIndex === videos!.length - 1 ? 0.5 : 1 }}>הבא</button>
+          <button
+            onClick={goToNext}
+            disabled={currentIndex === videos!.length - 1}
+            style={{ opacity: currentIndex === videos!.length - 1 ? 0.5 : 1 }}
+          >
+            הבא
+          </button>
         </div>
 
         <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "10px" }}>
@@ -176,7 +218,9 @@ const VideoReveal = () => {
           ))}
         </div>
 
-        <p style={{ marginTop: "2rem", fontSize: "1.1rem", color: "#444", lineHeight: "1.6" }}>{course.description}</p>
+        <p style={{ marginTop: "2rem", fontSize: "1.1rem", color: "#444", lineHeight: "1.6" }}>
+          {course.description}
+        </p>
       </div>
 
       <button
@@ -196,7 +240,83 @@ const VideoReveal = () => {
       </button>
 
       <Drawer open={openDrawer} onClose={toggleDrawer(false)}>
-        <Box role="presentation" style={{ width: "25vw", padding: '16px' }}>
+        <Box
+          role="presentation"
+          sx={{
+            width: "27vw",
+            height: "100vh",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+            padding: "16px",
+            boxSizing: "border-box",
+            direction: "rtl", // 👈 חשוב בשביל שהגלילה תהיה בצד ימין
+          }}
+        >
+          {/* תגובות עם גלילה בצד ימין */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              marginBottom: "1rem",
+              display: "flex",
+              flexDirection: "column",
+              direction: "rtl", // 👈 שומר על יישור לימין
+            }}
+          >
+            {CommentsByCourse?.map((comment) => {
+              const isCurrentUser = comment.user_name === user?.first_name;
+              return (
+                <div
+                  key={comment.id}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: isCurrentUser ? "flex-end" : "flex-start",
+                    marginBottom: "1.5rem",
+                    paddingLeft: isCurrentUser ? "20px" : "0",
+                    paddingRight: !isCurrentUser ? "20px" : "0",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "#333",
+                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                    }}
+                  >
+                    {comment.user_name}
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
+                      padding: "0.8rem 1rem",
+                      borderRadius: "16px",
+                      maxWidth: "75%",
+                      color: "#333",
+                      textAlign: "right",
+                    }}
+                  >
+                    {comment.text}
+                  </div>
+
+                  <div
+                    style={{
+                      fontSize: "0.8rem",
+                      color: "#777",
+                      marginTop: "4px",
+                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                    }}
+                  >
+                    {comment.created_at ? formatDate(comment.created_at) : ""}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* שורת הקלדה בתחתית */}
           <TextField
             variant="outlined"
             placeholder="הכנס תגובה..."
@@ -204,24 +324,12 @@ const VideoReveal = () => {
             onKeyDown={handleKeyDown}
             value={newComment}
             sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '30px',
-                position: "fixed",
-                top: "90vh",
-                left: "1vw",
-                width: "25vw"
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "30px",
+                width: "100%",
               },
             }}
           />
-
-          <div style={{ marginTop: "10px" }}>
-            {CommentsByCourse?.map((comment) => (
-              <div key={comment.id} style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
-                <Avatar name={comment.user_name} />
-                <span style={{ marginRight: "1vw" }}>{comment.text}</span>
-              </div>
-            ))}
-          </div>
         </Box>
       </Drawer>
     </>

@@ -1,6 +1,8 @@
 import React from "react";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
-import { exportToPdf } from "../../../utils/pdf";
+
+import { printCoverLetter } from "../../../utils/printCoverLetter";
+
 
 interface CoverLetterModalProps {
   content: string;
@@ -56,9 +58,10 @@ const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
           }}
         />
         <div style={{ display: "flex", gap: "1rem" }}>
-          <PrimaryButton onClick={() => exportToPdf(content, jobTitle)}>
-            הורד כ־PDF
-          </PrimaryButton>
+        <PrimaryButton onClick={() => printCoverLetter(content, jobTitle)}>
+  הדפס / תצוגה
+</PrimaryButton>
+
           <PrimaryButton onClick={onClose}>סגור</PrimaryButton>
         </div>
       </div>

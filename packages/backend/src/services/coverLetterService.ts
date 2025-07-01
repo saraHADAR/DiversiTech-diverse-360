@@ -16,9 +16,11 @@ export const generateCoverLetterFromResume = async (
     model: "gpt-4",
     messages: [
 
+     
       {
-        role: "system",
-        content: `
+    role: "system",
+      content: `
+
 אתה כותב מכתב מקדים בעברית, קצר (4-6 שורות), מקצועי וכנה, המבוסס רק על הנתונים המופיעים בקורות החיים.
 אסור להמציא ניסיון, כישורים או פרטים שלא מופיעים בקורות החיים.
 אין לכתוב מספר שנות ניסיון אלא אם הן מצוינות בקורות החיים.
@@ -30,13 +32,14 @@ export const generateCoverLetterFromResume = async (
 בלי פירוט מוגזם של הידע
 ובלי גאווה
 `
-      },
+
+    },
       {
         role: "user",
         content: `הנה פרטי המשרה:\n${job.title}\n${job.description}\n${job.requirements}\n\nוהנה קורות החיים של המועמדת:\n${resumeText}\n\nכתוב מכתב מקדים להגשת מועמדות.`,
       },
     ],
-    temperature: 0.5,
+    temperature: 0.9,
   });
 
   const choice = response.choices?.[0]?.message?.content;

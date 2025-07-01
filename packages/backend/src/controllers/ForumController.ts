@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { forumService } from '../services/ForumService';
+import {io} from "../index"
 
 
 export const getAllForumsSortedByActivity = async (req: Request, res: Response) => {
@@ -16,6 +17,8 @@ export const addForum = async (req: Request, res: Response) => {
   try {
     const forum = await forumService.addForum(req.body);
     res.status(201).json(forum);
+    io.emit("forumCreated", forum);
+
   } catch (error) {
     res.status(500).json({ error: 'Failed to add forum' });
   }
@@ -24,7 +27,9 @@ export const addForum = async (req: Request, res: Response) => {
 export const deleteForum = async (req: Request, res: Response) => {
   try {
     await forumService.deleteForum(req.params.id);
+    io.emit("forumDeleted",{id:req.params.id});
     res.status(204).send();
+
   } catch (error) {
     console.error('Error deleting forum:', error);
     res.status(500).json({ error: 'Failed to delete forum' });
@@ -53,6 +58,7 @@ export const updateForumPermissions = async (req: Request, res: Response) => {
 
   try {
     const updatedForum = await forumService.updateForumPermissions(id, updates);
+    io.emit("forumUpdated", updatedForum); 
     res.json(updatedForum);
   } catch (error) {
     res.status(500).json({ error: 'Failed to update forum' });

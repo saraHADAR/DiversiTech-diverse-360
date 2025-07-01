@@ -18,7 +18,7 @@ export const userService = {
     return (data as User[]) || [];
   },
 
-  async getUserById(id: number): Promise<User | null> {
+  async getUserById(id: string): Promise<User | null> {
     const { data, error } = await supabase
       .from("users")
       .select("*")
@@ -64,7 +64,7 @@ export const userService = {
 ,
 
   async updateUser(
-    id: number,
+    id: string,
     updates: Partial<Omit<User, "id">>
   ): Promise<User | null> {
     const { data, error } = await supabase
@@ -80,7 +80,7 @@ export const userService = {
     return data as User;
   },
 
-  async deleteUser(id: number): Promise<boolean> {
+  async deleteUser(id: string): Promise<boolean> {
     const { error } = await supabase.from("users").delete().eq("id", id);
     if (error) {
       if (error.message.includes("No rows found")) return false;

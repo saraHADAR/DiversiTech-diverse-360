@@ -3,15 +3,18 @@ import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import AddForum from "../components/AddForum";
-import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
+import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
+
 import ForumMessages from "../../forumMessage/forumMessage";
 import ForumChat from "./ForumChat";
 
+
+import ForumSocket from "../forumSocket";
 
 export default function ForumPage() {
 
@@ -52,22 +55,27 @@ export default function ForumPage() {
   };
 
   return (
-    <>
-      <h2
+    <div style={{
+      display: "flex", margin: 0, padding: 0,
+      flexDirection: "column", gap: 0
+    }}>
+      <ForumSocket />
+      <div
         style={{
+          height: "100%",
+          gap: 0,
           color: "#DE1380",
-          background: "none",
+          background: "black",
           boxShadow: "none",
         }}
       >
-        מרחב התמיכה הקהילתי – פורומים מקצועיים
-      </h2>
-
+        <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+      </div>
       <div
         style={{
           width: "100%",
           display: "flex",
-          minHeight: "100vh",
+          minHeight: "80vh",
           overflow: "hidden",
           direction: "rtl",
           boxShadow: "none",
@@ -122,6 +130,7 @@ export default function ForumPage() {
             overflow: "hidden",
           }}
         >
+
    
 {selectedForum ? (
   <ForumChat forumId={selectedForum.id} />
@@ -129,7 +138,9 @@ export default function ForumPage() {
   <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
 
-        </div>
+
+        </div >
+
 
         {/* פופאפ יצירת פורום */}
         {showForm && (
@@ -183,6 +194,6 @@ export default function ForumPage() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

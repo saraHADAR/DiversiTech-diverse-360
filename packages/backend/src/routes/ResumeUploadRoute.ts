@@ -5,7 +5,7 @@ import {
   handleFileDelete,
   handleFileDownload
 } from '../controllers/ResumeController';
-import { generateCoverLetter } from "../controllers/CoverLetterController";
+
 
 const router: Router = express.Router();
 
@@ -18,6 +18,6 @@ router.delete('/:path', handleFileDelete);
 router.get('/:path', handleFileDownload);
 
 // יצירת מכתב מקדים
-router.post('/generate-cover-letter', upload.single('file'), generateCoverLetter);
+
 
 export default router;

@@ -28,7 +28,9 @@ import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
+
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
+
 
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
@@ -83,7 +85,10 @@ function App() {
             <Route path="/forums/:id" element={<ForumDetailsPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal />} />
+
             <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
+
+
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/JobWebsite/:id" element={<JobWebsite />} />

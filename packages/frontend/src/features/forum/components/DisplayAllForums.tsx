@@ -12,6 +12,7 @@ import Modal from "./Modal";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../app/store";
 import { useNavigate } from "react-router-dom";
+import { useGetAllUsersQuery } from "features/users/usersApi";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
@@ -32,6 +33,11 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [deleteForumId, setDeleteForumId] = useState<string | null>(null);
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
   const navigate = useNavigate();
+const { data: users = [] } = useGetAllUsersQuery();
+  const getCreatererName = (id: string): string => {
+  const user = users.find((u) => u.id === id);
+  return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+};
 
   const handleEditCancel = () => {
     setEditingForumId(null);
@@ -93,7 +99,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleDropdownToggle = (index: number) => {
     setOpenDropdownIndex(openDropdownIndex === index ? null : index);
   };
-
+  
   return (
     <div>
       <input
@@ -131,6 +137,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onViewDetails={handleViewDetails}
               isDropdownOpen={openDropdownIndex === index}
               onDropdownToggle={() => handleDropdownToggle(index)}
+              getCreatererName={getCreatererName}
             />
           </div>
         ))}

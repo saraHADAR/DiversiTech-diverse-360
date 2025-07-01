@@ -2,10 +2,11 @@ import { generateCoverLetterFromResume } from '../../services/coverLetterService
 import { parseResumeText } from '../../services/pdfUtils';
 import { Job } from '../../models/JobModel';
 
-// ניצור מוק גלובלי לפונקציה create
-const mockCreate = jest.fn();
+// ניצור משתנה ל־mock של create
+let mockCreate: jest.Mock;
 
 jest.mock('openai', () => {
+  mockCreate = jest.fn();
   return {
     OpenAI: jest.fn().mockImplementation(() => ({
       chat: {
@@ -17,12 +18,12 @@ jest.mock('openai', () => {
   };
 });
 
-jest.mock('../../services/pdfUtils'); 
+jest.mock('../../services/pdfUtils');
 
 describe('generateCoverLetterFromResume', () => {
   const mockParsedText = 'ניסיון בעיצוב אתרים ופיתוח תוכנה';
   const mockJob: Job = {
-    id: '123',
+    id: '1',
     title: 'Frontend Developer',
     description: 'פיתוח React',
     requirements: 'שנתיים ניסיון',
@@ -33,7 +34,7 @@ describe('generateCoverLetterFromResume', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks(); // לנקות בין טסטים
+    jest.clearAllMocks();
     (parseResumeText as jest.Mock).mockResolvedValue(mockParsedText);
   });
 
@@ -46,7 +47,7 @@ describe('generateCoverLetterFromResume', () => {
     const result = await generateCoverLetterFromResume(buffer, mockJob);
     expect(result).toBe('מכתב מקדים מוכן');
     expect(parseResumeText).toHaveBeenCalledWith(buffer);
-    expect(mockCreate).toHaveBeenCalled(); // לבדוק ש־create נקרא
+    expect(mockCreate).toHaveBeenCalled();
   });
 
   it('זורק שגיאה אם אין תשובה תקינה', async () => {
