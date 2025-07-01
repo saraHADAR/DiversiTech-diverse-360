@@ -2,12 +2,13 @@ import { Request, Response } from 'express';
 import { forumService } from '../services/ForumService';
 import {io} from "../index"
 
-
 export const getAllForumsSortedByActivity = async (req: Request, res: Response) => {
   try {
-    console.log('GET /api/forums hit');
-    const forums = await forumService.getAllForumsSortedByActivity();
-    res.json(forums);
+    const limit = parseInt(req.query.limit as string) || 20;
+    const offset = parseInt(req.query.offset as string) || 0;
+
+    const result = await forumService.getAllForumsSortedByActivity(limit, offset);
+    res.json(result); // { data: [...], total: N }
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch forums' });
   }
@@ -31,12 +32,9 @@ export const deleteForum = async (req: Request, res: Response) => {
     res.status(204).send();
 
   } catch (error) {
-    console.error('Error deleting forum:', error);
     res.status(500).json({ error: 'Failed to delete forum' });
   }
 };
-
-
 
 export const getForumByExactTitle = async (req: Request, res: Response) => {
   const { title } = req.params;
@@ -51,11 +49,9 @@ export const getForumByExactTitle = async (req: Request, res: Response) => {
   }
 };
 
-
 export const updateForumPermissions = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const updates = req.body; // מצפה לקבל את כל השדות לעדכון
-
+  const updates = req.body;
   try {
     const updatedForum = await forumService.updateForumPermissions(id, updates);
     io.emit("forumUpdated", updatedForum); 
@@ -63,11 +59,10 @@ export const updateForumPermissions = async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: 'Failed to update forum' });
   }
-}
+};
 
 export const markViewed = async (req: Request, res: Response) => {
   const { forum_id, user_id } = req.body;
-
   try {
     await forumService.markForumAsViewed(forum_id, user_id);
     res.status(200).json({ success: true });
@@ -77,14 +72,11 @@ export const markViewed = async (req: Request, res: Response) => {
 }
 };
 
-
 export const getViewedForumsByUser = async (req: Request, res: Response) => {
   const user_id = req.query.user_id as string;
-
   if (!user_id) {
     return res.status(400).json({ error: "Missing user_id" });
   }
-
   try {
     console.log("User ID received for viewed forums:", user_id);
     const viewedForumIds = await forumService.getViewedForumsByUser(user_id);
@@ -94,4 +86,3 @@ export const getViewedForumsByUser = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Failed to get viewed forums" });
   }
 };
-
