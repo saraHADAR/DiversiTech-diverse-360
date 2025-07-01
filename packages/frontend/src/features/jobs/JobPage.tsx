@@ -7,6 +7,7 @@ import SavedJobsPage from "./components/addJobFicher/SavedJobsPage";
 import { Bookmark } from "lucide-react";
 import { useSavedJobs } from "./components/addJobFicher/SavedJobsContext";
 
+
 const JobPage: React.FC = () => {
   const { data: allJobs = [] } = useGetAllJobsQuery();
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);

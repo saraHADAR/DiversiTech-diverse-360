@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from './app/store';
 import { logout } from './features/auth/authSlice';
@@ -23,24 +23,19 @@ import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme';
-import { useNavigate, useLocation } from 'react-router-dom';
 import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
-// import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
-
+import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
-import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
 
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
 
-  // Detect if we are on /login or /signup
   const isLoginModal = location.pathname === '/login';
   const isSignupModal = location.pathname === '/signup';
 
@@ -49,7 +44,8 @@ function App() {
     navigate('/');
   };
 
-   const userId = user?.id || "guest_user";
+  const userId = user?.id || "guest_user";
+
   return (
     <ThemeProvider theme={theme}>
       <div className="App">
@@ -83,7 +79,11 @@ function App() {
             <Route path="/forums/:id" element={<ForumDetailsPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:title" element={<VideoReveal />} />
-            <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
+            <Route path="/jobs" element={
+              <SavedJobsProvider userId={userId}>
+                <JobPage />
+              </SavedJobsProvider>
+            } />
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -99,20 +99,10 @@ function App() {
           </Routes>
         </main>
 
-        {/* Modal for Login */}
-        <Modal
-          title=""
-          isOpen={isLoginModal}
-          onClose={() => navigate('/')}
-        >
+        <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}>
           <LogInPage />
         </Modal>
-        {/* Modal for Signup */}
-        <Modal
-          title=""
-          isOpen={isSignupModal}
-          onClose={() => navigate('/')}
-        >
+        <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}>
           <SignUpPage />
         </Modal>
 
