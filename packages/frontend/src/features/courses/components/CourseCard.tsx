@@ -19,8 +19,8 @@ const CourseCard = ({ course }: CourseCardProps) => {
       position: "relative" as const,
       width: "20vw",
       height: "30vh",
-
-
+      marginTop: "8vh",
+      marginBottom: "15vh"
     },
     header: {
       // display: "flex",

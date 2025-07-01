@@ -22,7 +22,7 @@ const CoursesPage = () => {
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
   const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
-
+  const [hover, setHover] = useState(false);
   const getFilterLabelStyle = (id: string): React.CSSProperties => ({
     padding: "6px 10px",
     borderRadius: "8px",
@@ -94,12 +94,15 @@ const CoursesPage = () => {
     return <CircularProgress color="success" />;
   }
 
+  const coursesToShow = status.status === "ALL" ? AllCourses : results;
+
   return (
     <div style={{ direction: "rtl" }}>
       <div
         style={{
-          backgroundImage: 'url("/images/code.jpg")',
+          backgroundImage: 'url("/images/home.png")',
           backgroundSize: "cover",
+          // backgroundColor: "#442063",
           backgroundPosition: "center",
           padding: "2rem 1rem",
           borderBottom: "4px solid #ccc",
@@ -146,39 +149,41 @@ const CoursesPage = () => {
               InputProps={{ disableUnderline: true }}
             />
           </div>
-          <Button
-            variant="contained"
+          <button
+
             onClick={handleSearch}
-            sx={{
+            style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
-              backgroundColor: "blue",
+              backgroundColor: "#e0e0e0",
+              color: "black"
             }}
           >
             חיפוש
-          </Button>
-          <Button
-            variant="contained"
+          </button>
+          <button
+
             onClick={handleReset}
-            sx={{
+            style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
-              backgroundColor: "blue",
+              backgroundColor: "#e0e0e0",
+              color: "black"
             }}
           >
             אפס
-          </Button>
+          </button>
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "row", width: "100%",  }}>
+      <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
         <div
           style={{
             width: "20%",
             padding: "1rem",
             boxSizing: "border-box",
-            paddingTop: "7vh", 
-            backgroundColor: "rgb(243, 243, 243)"
+            paddingTop: "7vh",
+            backgroundColor: "rgb(243, 243, 243)",
           }}
         >
           {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
@@ -187,7 +192,7 @@ const CoursesPage = () => {
                 expandIcon={<ExpandMoreIcon />}
                 sx={{
                   "&:hover": {
-                    background: "linear-gradient(to left, #5e35b1,rgb(0, 77, 154))",
+                    background: "#442063",
                     color: "white",
                     transition: "0.3s",
                     borderRadius: "4px",
@@ -283,15 +288,16 @@ const CoursesPage = () => {
               applyFilters([], [], "");
             }}
             sx={{
-              marginTop: "1rem",
-              color: "linear-gradient(to left, #5e35b1, #1976d2)", // טקסט כחול במצב רגיל
+              marginTop: "0.5rem",
+              backgroundColor: "#442063",
               transition: "all 0.3s ease",
-              border: '1px solid blue', // מסגרת כחולה בעובי 2 פיקסלים
-              borderRadius: '8px',       // קצוות עגולים (לא חובה)
-              padding: '8px 16px',
-              '&:hover': {
-                background: "linear-gradient(to left, #5e35b1, #1976d2)",
-                color: "white", // טקסט לבן בהובר
+              border: "1px solid blue",
+              borderRadius: "8px",
+              padding: "7px 16px",
+              color: "white",
+              "&:hover": {
+                background: "white",
+                color: "#442063",
               },
             }}
           >
@@ -306,26 +312,21 @@ const CoursesPage = () => {
             display: "flex",
             justifyContent: "space-around",
             flexWrap: "wrap",
-            marginTop: "5vh"
+            // marginTop: "5vh",
+            marginBottom: "20vh",
           }}
         >
-          {status.status === "ALL"
-            ? AllCourses?.map((course) => (
-              <div key={course.id} style={{ marginBottom: "18vh" }}>
+          {(!coursesToShow || coursesToShow.length === 0) ? (
+            <p style={{ textAlign: "center", marginTop: "20px" }}>
+              לא נמצאו קורסים התואמים לחיפוש.
+            </p>
+          ) : (
+            coursesToShow.map((course) => (
+              <div key={course.id} style={{ marginBottom: "1.5rem" }}>
                 <CourseCard course={course} />
               </div>
             ))
-            : results.length > 0
-              ? results.map((course) => (
-                <div key={course.id} style={{ marginBottom: "1rem" }}>
-                  <CourseCard course={course} />
-                </div>
-              ))
-              : (
-                <p style={{ textAlign: "center", marginTop: "20px" }}>
-                  לא נמצאו קורסים התואמים לחיפוש.
-                </p>
-              )}
+          )}
         </div>
       </div>
     </div>
