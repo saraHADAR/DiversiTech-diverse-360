@@ -144,8 +144,6 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
             להרשמה
           </Link>
         </Typography>
-
-
         <GoogleLoginButton disabled={isLoading} />
       </form>
     </Box>
