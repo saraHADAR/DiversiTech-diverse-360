@@ -5,17 +5,19 @@ import { log } from 'console';
 export class ForumService {
   private readonly tableName = 'forum';
 
-  async getAllForumsSortedByActivity(): Promise<Forum[]> {
-    
-    const { data, error } = await supabase
-      .from(this.tableName)
-      .select('*')
-      .order('updated_at', { ascending: false });
-    console.log(data);
-    console.log(error)
-    if (error) throw error;
-    return data || [];
+   async getAllForumsSortedByActivity(limit: number, offset: number): Promise<{ data: Forum[]; total: number }> {
+  const { data, count, error } = await supabase
+    .from(this.tableName)
+    .select('*', { count: 'exact' }) // חשוב! זה מחזיר גם את total
+    .order('updated_at', { ascending: false })
+    .range(offset, offset + limit - 1);
 
+  if (error) throw error;
+
+  return {
+    data: data || [],
+    total: count ?? 0,
+  };
   }
 
   async addForum(forum: Omit<Forum, 'id' | 'created_at' | 'updated_at'>): Promise<Forum> {
