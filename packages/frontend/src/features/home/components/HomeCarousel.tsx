@@ -105,7 +105,7 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
                 color="text.secondary"
                 sx={{
                   fontFamily: "var(--font-family)",
-                  fontSize: "0.8rem",
+                  fontSize: "0.9rem",
                   mt: 0.5,
                   lineHeight: 1.3,
                   maxHeight: 48,

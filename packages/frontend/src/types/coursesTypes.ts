@@ -1,24 +1,25 @@
 export interface CourseVideo {
-  id: string;               // מזהה ייחודי של הסרטון (UUID)
-  course_id: string;         // מזהה הקורס שהסרטון שייך אליו (UUID)
-  title: string;            // כותרת הסרטון
-  description: string;      // תיאור הסרטון
-  video_url: string;         // כתובת URL של הסרטון
-  video_path?: string;       // נתיב בקובץ (ב-Bucket) - אופציונלי
-  duration: number;         // משך הסרטון בשניות
-  order_in_course: number;    // מספר הסרטון בתוך הקורס (1,2,3...)
+  id: string;             
+  course_id: string;       
+  title: string;         
+  description: string;     
+  video_url: string;       
+  video_path?: string;     
+  duration: number;       
+  order_in_course: number;    
 }
 
 export interface Course {
-  id: string;             // מזהה ייחודי של הקורס (UUID)
-  title: string;          // שם הקורס
-  description?: string;   // תיאור הקורס (אופציונלי)
-  uploadedAt: Date;       // תאריך העלאה
-  isActive: boolean;      // האם הקורס פעיל
-  subject: string;        // נושא הקורס (למשל: Frontend)
-  lecturer: string;       // שם המרצה
-  videoUrl?: string;      // ה-URL לצפייה, מחושב בשרת ומגיע ללקוח (אופציונלי)
-  videoPath?: string;     // הנתיב ב-Supabase Storage, אופציונלי
+  id: string;             
+  title: string;       
+  description?: string;   
+  uploadedAt: Date;       
+  isActive: boolean;     
+  subject: string;        
+  lecturer: string;       
+  videoUrl?: string;      
+  videoPath?: string;   
+  imageUrl: string  
 }
 
 export interface OPTIONS {
@@ -27,3 +28,8 @@ export interface OPTIONS {
 
 export type NewCourse = Omit<Course, 'id'>;
 
+export interface VideoFormData {
+  title: string;
+  description?: string;
+  videoFile: FileList;
+}

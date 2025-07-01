@@ -4,7 +4,7 @@ const resumeApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     uploadResume: builder.mutation<void, FormData>({
       query: (formData) => ({
-        url: "/resumes/upload",
+        url: "/api/resumes/upload",
         method: "POST",
         body: formData,
       }),
@@ -18,7 +18,7 @@ const resumeApi = apiSlice.injectEndpoints({
 
     analyzeResume: builder.mutation<{ analysis: string }, FormData>({
       query: (formData) => ({
-        url: "/analyze-resume",
+        url: "/api/analyze-resume",
         method: "POST",
         body: formData,
       }),
