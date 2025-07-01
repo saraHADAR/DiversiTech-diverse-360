@@ -28,7 +28,7 @@ import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
-
+import ProfileMenu from 'features/auth/ProfileMenu';  
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 
@@ -54,6 +54,8 @@ function App() {
       <div className="App">
         <header className="App-header">
           <nav>
+                          <ProfileMenu />
+
             {isLoggedIn ? (
               <>
                 <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
@@ -70,6 +72,7 @@ function App() {
                 <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
               </>
             )}
+
           </nav>
         </header>
 
