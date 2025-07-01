@@ -52,8 +52,6 @@ function App() {
 
   return (
     <ThemeProvider theme={theme}>
-      <div className="App">
-        <header className="App-header">
           <nav>
                           <ProfileMenu />
 
@@ -75,8 +73,7 @@ function App() {
             )}
 
           </nav>
-        </header>
-
+ 
         <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -116,7 +113,6 @@ function App() {
         <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
-      </div>
       <ToastContainer />
     </ThemeProvider>
   );

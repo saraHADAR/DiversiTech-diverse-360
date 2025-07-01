@@ -8,9 +8,6 @@ import store from './app/store';
 import './globalComponents/ui/global.css';
 import HostagesTickerEmbed from './features/HostagesTickerEmbed';
 import { BrowserRouter } from 'react-router-dom';
-import { StylesProvider, jssPreset } from '@mui/styles';
-import { create } from 'jss';
-import rtl from 'jss-rtl';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './globalComponents/ui/muiTheme'; // כמו בקובץ App.tsx
 

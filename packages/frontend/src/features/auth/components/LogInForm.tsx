@@ -69,26 +69,21 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
   }
 
   return (
-    <Box dir="rtl">
-      <Box sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        maxWidth: '380px',
-        margin: '0 auto'
-      }}>
-        <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
-            <img
-              src="/logo.png"
-              alt="לוגו Diverse360"
-              style={{ maxHeight: "80px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
-            />
-          </Box>
-          <br />
-          <Typography variant="h4" component="h1" gutterBottom>
-            התחברות
-          </Typography>
+    <Box sx={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
+      padding: 3,
+      maxWidth: '400px',
+      margin: '0 auto'
+    }}>
+      <Typography variant="h4" component="h1" gutterBottom>
+        התחברות
+      </Typography>
+      <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
 
           <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.userName}>
             <OutlinedInput
@@ -201,8 +196,9 @@ sx={{
 
         </form>
       </Box>
-    </Box>
   );
+  
 };
+
 
 export default LogInForm;
