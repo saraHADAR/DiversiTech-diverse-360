@@ -3,10 +3,11 @@ import { Course } from "../../../types/coursesTypes";
 import ReactPlayer from "react-player";
 import { useEffect, useState } from "react";
 import { useGetVideosByCourseIdQuery } from "../../admin/videosApiSlice";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Trash2 } from "lucide-react";
 import { Box, Drawer, TextField } from "@mui/material";
 import {
   useCreateCommentMutation,
+  useDeleteCommentMutation,
   useGetCommentsByCourseIdQuery,
 } from "features/comments/commentsApi";
 import { Comments } from "features/comments/commentsTypes";
@@ -36,7 +37,7 @@ const VideoReveal = () => {
   const user: ThisUser | undefined = userString ? JSON.parse(userString) : undefined;
 
   const [thumbnails, setThumbnails] = useState<string[]>([]);
-
+  const [hoveredCommentId, setHoveredCommentId] = useState<string | null>(null);
   useEffect(() => {
     if (!videos) return;
     const generateThumbnails = async () => {
@@ -73,7 +74,16 @@ const VideoReveal = () => {
 
     generateThumbnails();
   }, [videos]);
+  const [deleteComment] = useDeleteCommentMutation();
 
+  const handleDeleteComment = async (id: string) => {
+    try {
+      await deleteComment(id);
+      console.log("התגובה נמחקה בהצלחה");
+    } catch (error) {
+      console.error("שגיאה במחיקת תגובה:", error);
+    }
+  };
   const handleChangeComment = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setNewComment(event.target.value);
   };
@@ -266,6 +276,8 @@ const VideoReveal = () => {
           >
             {CommentsByCourse?.map((comment) => {
               const isCurrentUser = comment.user_name === user?.first_name;
+              const isHovered = hoveredCommentId === comment.id;
+
               return (
                 <div
                   key={comment.id}
@@ -276,8 +288,32 @@ const VideoReveal = () => {
                     marginBottom: "1.5rem",
                     paddingLeft: isCurrentUser ? "20px" : "0",
                     paddingRight: !isCurrentUser ? "20px" : "0",
+                    position: "relative",
                   }}
+                  onMouseEnter={() => setHoveredCommentId(comment.id!)}
+                  onMouseLeave={() => setHoveredCommentId(null)}
                 >
+                  {/* אייקון מחיקה שמופיע מעל הבועה */}
+                  {isCurrentUser && isHovered && (
+                    <div
+                      onClick={() => handleDeleteComment(comment.id!)}
+                      style={{
+                        position: "absolute",
+                        top: "-24px",      // מעל התגובה
+                        left: "2",        // מיושר לימין
+                        cursor: "pointer",
+                        zIndex: 10,
+                        // backgroundColor: "white",
+                        borderRadius: "50%",
+                        padding: 4,
+                        // boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+                      }}
+                      title="מחק תגובה"
+                    >
+                      <Trash2 size={16} color="gray" />
+                    </div>
+                  )}
+
                   <div
                     style={{
                       fontWeight: "bold",
@@ -287,20 +323,18 @@ const VideoReveal = () => {
                   >
                     {comment.user_name}
                   </div>
-
                   <div
                     style={{
                       backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
                       padding: "0.8rem 1rem",
-                      borderRadius: "16px",
-                      maxWidth: "75%",
-                      color: "#333",
-                      textAlign: "right",
+                      borderRadius: 16,
+                      wordBreak: "break-word",   // <- כאן
+                      whiteSpace: "normal",      // <- כאן
+                      overflowWrap: "break-word" // <- אופציונלי, גם עוזר לשבור מילים ארוכות
                     }}
                   >
                     {comment.text}
                   </div>
-
                   <div
                     style={{
                       fontSize: "0.8rem",
