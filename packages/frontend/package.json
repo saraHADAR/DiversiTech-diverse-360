@@ -69,6 +69,7 @@
     "@types/firebase": "^2.4.32",
     "@types/jest": "^30.0.0",
     "@types/jwt-decode": "^2.2.1",
+    "@types/socket.io-client": "^1.4.36",
     "identity-obj-proxy": "^3.0.0",
     "ts-jest": "^29.4.0"
   },

@@ -22,7 +22,7 @@ const CoursesPage = () => {
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
   const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
-
+  const [hover, setHover] = useState(false);
   const getFilterLabelStyle = (id: string): React.CSSProperties => ({
     padding: "6px 10px",
     borderRadius: "8px",
@@ -100,8 +100,9 @@ const CoursesPage = () => {
     <div style={{ direction: "rtl" }}>
       <div
         style={{
-          backgroundImage: 'url("/images/code.jpg")',
+          backgroundImage: 'url("/images/home.png")',
           backgroundSize: "cover",
+          // backgroundColor: "#442063",
           backgroundPosition: "center",
           padding: "2rem 1rem",
           borderBottom: "4px solid #ccc",
@@ -148,28 +149,30 @@ const CoursesPage = () => {
               InputProps={{ disableUnderline: true }}
             />
           </div>
-          <Button
-            variant="contained"
+          <button
+
             onClick={handleSearch}
-            sx={{
+            style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
-              backgroundColor: "blue",
+              backgroundColor: "#e0e0e0",
+              color: "black"
             }}
           >
             חיפוש
-          </Button>
-          <Button
-            variant="contained"
+          </button>
+          <button
+
             onClick={handleReset}
-            sx={{
+            style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
-              backgroundColor: "blue",
+              backgroundColor: "#e0e0e0",
+              color: "black"
             }}
           >
             אפס
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -189,8 +192,7 @@ const CoursesPage = () => {
                 expandIcon={<ExpandMoreIcon />}
                 sx={{
                   "&:hover": {
-                    background:
-                      "linear-gradient(to left, #5e35b1,rgb(0, 77, 154))",
+                    background: "#442063",
                     color: "white",
                     transition: "0.3s",
                     borderRadius: "4px",
@@ -286,15 +288,16 @@ const CoursesPage = () => {
               applyFilters([], [], "");
             }}
             sx={{
-              marginTop: "1rem",
-              color: "linear-gradient(to left, #5e35b1, #1976d2)",
+              marginTop: "0.5rem",
+              backgroundColor: "#442063",
               transition: "all 0.3s ease",
               border: "1px solid blue",
               borderRadius: "8px",
-              padding: "8px 16px",
+              padding: "7px 16px",
+              color: "white",
               "&:hover": {
-                background: "linear-gradient(to left, #5e35b1, #1976d2)",
-                color: "white",
+                background: "white",
+                color: "#442063",
               },
             }}
           >
@@ -309,7 +312,7 @@ const CoursesPage = () => {
             display: "flex",
             justifyContent: "space-around",
             flexWrap: "wrap",
-            marginTop: "5vh",
+            // marginTop: "5vh",
             marginBottom: "20vh",
           }}
         >
