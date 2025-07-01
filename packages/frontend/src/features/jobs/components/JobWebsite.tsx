@@ -240,7 +240,7 @@
 // };
 
 // export default JobWebsite;
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   useUploadResumeMutation,
@@ -249,13 +249,14 @@ import {
 } from '../resumeApi';
 
 import { useGetJobByIdQuery } from '../jobsApi';
-
 import CoverLetterModal from './CoverLetterModal';
 
 
+type JobWebsiteProps = {
+  id: string;
+};
 
-const JobWebsite = () => {
-  const { id } = useParams<{ id: string }>();
+const JobWebsite = ({ id }: JobWebsiteProps) => {
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -264,13 +265,13 @@ const JobWebsite = () => {
   const [analyzeSuccess, setAnalyzeSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
-
+  const resultRef = useRef<HTMLDivElement>(null);
   const [generatingCoverLetter, setGeneratingCoverLetter] = useState(false);
   const [coverLetter, setCoverLetter] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
   const [uploadResume] = useUploadResumeMutation();
   const [analyzeResume] = useAnalyzeResumeMutation();
+  const [generateCoverLetter] = useGenerateCoverLetterMutation();
 
   const {
     data: job,
@@ -278,8 +279,11 @@ const JobWebsite = () => {
     isError,
   } = useGetJobByIdQuery(id!, { skip: !id });
 
-  const [generateCoverLetter] = useGenerateCoverLetterMutation();
-
+  useEffect(() => {
+    if (analyzeSuccess && resultRef.current) {
+      resultRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [analyzeSuccess]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -368,7 +372,7 @@ const JobWebsite = () => {
   };
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
+    <div style={{ padding: '1rem', maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
     <h2 style={{ color: '#d0006f' }}>פרטי משרה</h2>
     {isLoading && <p>טוען פרטי משרה...</p>}
     {isError && <p style={{ color: 'red' }}>שגיאה בטעינת פרטי המשרה</p>}
@@ -393,21 +397,6 @@ const JobWebsite = () => {
           onClick={handleAnalyze}
           disabled={analyzing || !selectedFile}
           style={{
-            backgroundColor: '#0077cc',
-            color: 'white',
-            padding: '0.6rem 1.2rem',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-          }}
-        >
-          {analyzing ? 'מנתח...' : 'נתח קובץ עם AI'}
-        </button>
-
-        <button
-          onClick={handleUpload}
-          disabled={uploading || !selectedFile}
-          style={{
             backgroundColor: '#d0006f',
             color: 'white',
             padding: '0.6rem 1.2rem',
@@ -416,7 +405,7 @@ const JobWebsite = () => {
             cursor: 'pointer',
           }}
         >
-          {uploading ? 'מעלה...' : 'שלח קובץ למשרה'}
+          {analyzing ? 'מנתח...' : 'נתח קובץ עם AI'}
         </button>
 
         <button
@@ -433,28 +422,57 @@ const JobWebsite = () => {
         >
           {generatingCoverLetter ? 'מייצר...' : 'צור מכתב מקדים עם AI'}
         </button>
+
+        <button
+          onClick={handleUpload}
+          disabled={uploading || !selectedFile}
+          style={{
+            backgroundColor: '#d0006f',
+            color: 'white',
+            padding: '0.6rem 1.2rem',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          {uploading ? 'מעלה...' : 'שלח קובץ למשרה'}
+        </button>
       </div>
 
       {analyzeSuccess && (
-        <p style={{ color: 'green', marginTop: '1rem' }}>
+        <p style={{ color: '#d0006f', marginTop: '1rem' }}>
           הניתוח הסתיים בהצלחה!
         </p>
       )}
 
       {uploadSuccess && (
-        <p style={{ color: 'green', marginTop: '1rem' }}>
+        <p style={{ color: '#d0006f', marginTop: '1rem' }}>
           הקובץ הועלה בהצלחה!
         </p>
       )}
 
       {analysisResult && (
-        <div style={{ marginTop: '2rem', textAlign: 'right' }}>
-          <h4>תוצאה מה-AI:</h4>
-          <pre style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '4px' }}>
-            {analysisResult}
-          </pre>
-        </div>
-      )}
+  <div
+    ref={resultRef}
+    style={{
+      marginTop: '2rem',
+      textAlign: 'right',
+      background: '#f5f5f5',
+      padding: '1rem',
+      borderRadius: '8px',
+      direction: 'rtl',
+      fontFamily: 'Arial, sans-serif',
+      whiteSpace: 'pre-wrap',
+      wordBreak: 'break-word',
+    }}
+  >
+    <h4 style={{ marginBottom: '1rem', color: '#333' }}>תוצאה מה-AI:</h4>
+    {analysisResult}
+  </div>
+)}
+
+
+
 
       {error && (
         <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>
