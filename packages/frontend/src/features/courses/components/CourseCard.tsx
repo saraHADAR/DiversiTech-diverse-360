@@ -146,6 +146,7 @@ const certificateTagHoverStyles = {
         <div style={styles.card}>
           <img
             src={course.imageUrl}
+            alt=''
             style={{
               width: "20vw",
               height: "25vh",
