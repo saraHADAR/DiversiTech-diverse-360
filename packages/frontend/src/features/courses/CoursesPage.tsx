@@ -11,7 +11,6 @@ import {
   AccordionDetails,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 const CoursesPage = () => {
@@ -22,6 +21,17 @@ const CoursesPage = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
+  const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
+  const [hover, setHover] = useState(false);
+  const getFilterLabelStyle = (id: string): React.CSSProperties => ({
+    padding: "6px 10px",
+    borderRadius: "8px",
+    transition: "background-color 0.3s, color 0.3s",
+    cursor: "pointer",
+    display: "inline-block",
+    backgroundColor: hoveredFilter === id ? "#f9f9f9" : "transparent",
+    color: hoveredFilter === id ? "black" : "inherit",
+  });
 
   const handleChange = (forSearch: string): void => {
     setQuery(forSearch);
@@ -29,14 +39,12 @@ const CoursesPage = () => {
 
   const handleSearch = () => {
     const searchWords = query.trim().toLowerCase().split(" ");
-
     const filtered = AllCourses?.filter((item) =>
       searchWords.some(
         (word) =>
           item.title.toLowerCase().includes(word) ||
           item.description?.toLowerCase().includes(word) ||
           item.subject.toLowerCase().includes(word)
-
       )
     );
     setResults(filtered ?? []);
@@ -86,146 +94,239 @@ const CoursesPage = () => {
     return <CircularProgress color="success" />;
   }
 
+  const coursesToShow = status.status === "ALL" ? AllCourses : results;
+
   return (
     <div style={{ direction: "rtl" }}>
-      {/* שורת חיפוש בראש העמוד */}
-      <div style={{ display: "flex", gap: "0.5rem", padding: "1rem", alignItems: "center", justifyContent: "center", }}>
-        <Button onClick={handleSearch} variant="outlined" color="success">
-          <SearchIcon sx={{ marginLeft: "0.5vw" }} /> חיפוש</Button>
-        <TextField type="text" value={query} placeholder="חפש קורס לפי מילת מפתח..."
-          onChange={(e) => handleChange(e.target.value)} sx={{ width: "50%" }} />
-        <Button onClick={handleReset} variant="outlined" color="success">
-          <RestartAltIcon sx={{ marginLeft: "0.5vw" }} /> אפס</Button>
+      <div
+        style={{
+          backgroundImage: 'url("/images/home.png")',
+          backgroundSize: "cover",
+          // backgroundColor: "#442063",
+          backgroundPosition: "center",
+          padding: "2rem 1rem",
+          borderBottom: "4px solid #ccc",
+          height: "50vh",
+        }}
+      >
+        <div style={{ textAlign: "center", marginBottom: "1rem" }}>
+          <h1 style={{ marginBottom: "0.5rem", color: "white" }}>
+            ספריית קורסים והדרכות
+          </h1>
+          <h3 style={{ color: "white", fontWeight: "normal" }}>
+            לימוד עצמאי, מתי שנח לך
+          </h3>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "1rem",
+            marginTop: "10vh",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "30px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0.2rem 1rem",
+              width: "50%",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+            }}
+          >
+            <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
+            <TextField
+              type="text"
+              value={query}
+              placeholder="חפש קורס לפי מילת מפתח..."
+              onChange={(e) => handleChange(e.target.value)}
+              variant="standard"
+              fullWidth
+              InputProps={{ disableUnderline: true }}
+            />
+          </div>
+          <button
+
+            onClick={handleSearch}
+            style={{
+              borderRadius: "30px",
+              padding: "0.5rem 2rem",
+              backgroundColor: "#e0e0e0",
+              color: "black"
+            }}
+          >
+            חיפוש
+          </button>
+          <button
+
+            onClick={handleReset}
+            style={{
+              borderRadius: "30px",
+              padding: "0.5rem 2rem",
+              backgroundColor: "#e0e0e0",
+              color: "black"
+            }}
+          >
+            אפס
+          </button>
+        </div>
       </div>
 
-
- <div style={{ textAlign: "center", paddingTop: "1rem" }}>
-  <h1 style={{ marginBottom: "0.5rem" }}>ספריית קורסים והדרכות</h1> {/* Header */}
-  <h3 style={{ color: "#666", fontWeight: "normal" }}>
-    לימוד עצמאי, מתי שנח לך{/* Subtitle */}
-  </h3>
-</div>
-      {/* תוכן עמוד: סינון בצד שמאל, קורסים בצד ימין */}
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
-        {/* צד שמאל - פאנל סינון */}
-        <div style={{ width: "20%", padding: "1rem", boxSizing: "border-box", marginTop: "2vh" }}>
-          {/* סינון לפי נושא */}
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי נושא</p>
-            </AccordionSummary>
-            <AccordionDetails
-              style={{ display: "flex", flexDirection: "column", gap: "0.5rem", }}
-            >
-              {Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
-                (category) => (
-                  <label key={category} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category)}
-                      onChange={() => {
-                        const newSelection = selectedCategories.includes(category)
-                          ? selectedCategories.filter((c) => c !== category)
-                          : [...selectedCategories, category];
-                        setSelectedCategories(newSelection);
-                        applyFilters(newSelection, selectedLecturers, sortByDate);
-                      }}
-                    />
-                    {category}
-                  </label>
-                )
-              )}
-            </AccordionDetails>
-          </Accordion>
-
-          {/* סינון לפי מרצה */}
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי מרצה</p>
-            </AccordionSummary>
-            <AccordionDetails
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.5rem",
-              }}
-            >
-              {Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
-                (lecturer) => (
-                  <label key={lecturer} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <input
-                      type="checkbox"
-                      checked={selectedLecturers.includes(lecturer)}
-                      onChange={() => {
-                        const newSelection = selectedLecturers.includes(lecturer)
-                          ? selectedLecturers.filter((l) => l !== lecturer)
-                          : [...selectedLecturers, lecturer];
-                        setSelectedLecturers(newSelection);
-                        applyFilters(selectedCategories, newSelection, sortByDate);
-                      }}
-                    />
-                    {lecturer}
-                  </label>
-                )
-              )}
-            </AccordionDetails>
-          </Accordion>
-
-          {/* סינון לפי תאריך */}
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <p style={{ fontWeight: "bold", margin: 0 }}>סינון לפי תאריך</p>
-            </AccordionSummary>
-            <AccordionDetails
-              style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
-            >
-              <TextField
-                label="הצג קורסים מתאריך זה"
-                type="date"
-                InputLabelProps={{ shrink: true }}
-                fullWidth
-                value={sortByDate}
-                onChange={(e) => {
-                  const selectedDate = e.target.value;
-                  setSortByDate(selectedDate);
-                  applyFilters(selectedCategories, selectedLecturers, selectedDate);
+        <div
+          style={{
+            width: "20%",
+            padding: "1rem",
+            boxSizing: "border-box",
+            paddingTop: "7vh",
+            backgroundColor: "rgb(243, 243, 243)",
+          }}
+        >
+          {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
+            <Accordion key={index}>
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon />}
+                sx={{
+                  "&:hover": {
+                    background: "#442063",
+                    color: "white",
+                    transition: "0.3s",
+                    borderRadius: "4px",
+                  },
                 }}
-              />
-            </AccordionDetails>
-          </Accordion>
+              >
+                <p style={{ fontWeight: "bold", margin: 0 }}>{`סינון לפי ${filterType}`}</p>
+              </AccordionSummary>
+              <AccordionDetails
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.5rem",
+                  textAlign: "right",
+                }}
+              >
+                {filterType === "נושא" &&
+                  Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
+                    (category) => (
+                      <label
+                        key={category}
+                        style={getFilterLabelStyle(category)}
+                        onMouseEnter={() => setHoveredFilter(category)}
+                        onMouseLeave={() => setHoveredFilter(null)}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedCategories.includes(category)}
+                          onChange={() => {
+                            const newSelection = selectedCategories.includes(category)
+                              ? selectedCategories.filter((c) => c !== category)
+                              : [...selectedCategories, category];
+                            setSelectedCategories(newSelection);
+                            applyFilters(newSelection, selectedLecturers, sortByDate);
+                          }}
+                          style={{ marginLeft: "6px" }}
+                        />
+                        {category}
+                      </label>
+                    )
+                  )}
 
-          <button 
-          style={{width: "80%"}}
+                {filterType === "מרצה" &&
+                  Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
+                    (lecturer) => (
+                      <label
+                        key={lecturer}
+                        style={getFilterLabelStyle(lecturer)}
+                        onMouseEnter={() => setHoveredFilter(lecturer)}
+                        onMouseLeave={() => setHoveredFilter(null)}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedLecturers.includes(lecturer)}
+                          onChange={() => {
+                            const newSelection = selectedLecturers.includes(lecturer)
+                              ? selectedLecturers.filter((l) => l !== lecturer)
+                              : [...selectedLecturers, lecturer];
+                            setSelectedLecturers(newSelection);
+                            applyFilters(selectedCategories, newSelection, sortByDate);
+                          }}
+                          style={{ marginLeft: "6px" }}
+                        />
+                        {lecturer}
+                      </label>
+                    )
+                  )}
+
+                {filterType === "תאריך" && (
+                  <TextField
+                    label="הצג קורסים מתאריך זה"
+                    type="date"
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
+                    value={sortByDate}
+                    onChange={(e) => {
+                      const selectedDate = e.target.value;
+                      setSortByDate(selectedDate);
+                      applyFilters(selectedCategories, selectedLecturers, selectedDate);
+                    }}
+                  />
+                )}
+              </AccordionDetails>
+            </Accordion>
+          ))}
+
+          <Button
+            fullWidth
             onClick={() => {
               setSelectedLecturers([]);
               setSelectedCategories([]);
               setSortByDate("");
               applyFilters([], [], "");
             }}
+            sx={{
+              marginTop: "0.5rem",
+              backgroundColor: "#442063",
+              transition: "all 0.3s ease",
+              border: "1px solid blue",
+              borderRadius: "8px",
+              padding: "7px 16px",
+              color: "white",
+              "&:hover": {
+                background: "white",
+                color: "#442063",
+              },
+            }}
           >
             איפוס
-          </button>
+          </Button>
         </div>
 
-        {/* צד ימין - קורסים */}
-        <div style={{ width: "85%", padding: "1rem", boxSizing: "border-box", display: "block", textAlign: "center" }} >
-          {status.status === "ALL"
-            ? AllCourses?.map((course) => (
-              <div key={course.id} style={{ marginBottom: "1rem" }}>
+        <div
+          style={{
+            width: "75%",
+            padding: "1rem",
+            display: "flex",
+            justifyContent: "space-around",
+            flexWrap: "wrap",
+            // marginTop: "5vh",
+            marginBottom: "20vh",
+          }}
+        >
+          {(!coursesToShow || coursesToShow.length === 0) ? (
+            <p style={{ textAlign: "center", marginTop: "20px" }}>
+              לא נמצאו קורסים התואמים לחיפוש.
+            </p>
+          ) : (
+            coursesToShow.map((course) => (
+              <div key={course.id} style={{ marginBottom: "1.5rem" }}>
                 <CourseCard course={course} />
               </div>
             ))
-            : results.length > 0
-              ? results.map((course) => (
-                <div key={course.id} style={{ marginBottom: "1rem" }}>
-                  <CourseCard course={course} />
-                </div>
-              ))
-              : (
-                <p style={{ textAlign: "center", marginTop: "20px" }}>
-                  לא נמצאו קורסים התואמים לחיפוש.
-                </p>
-              )}
+          )}
         </div>
       </div>
     </div>

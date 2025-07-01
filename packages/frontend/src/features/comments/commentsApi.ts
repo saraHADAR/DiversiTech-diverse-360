@@ -1,29 +1,33 @@
 import apiSlice from "../../app/apiSlice";
+import { Comments } from "./commentsTypes";
+
 const commentApiSlice = apiSlice.injectEndpoints({
+
+
     endpoints: (builder) => ({
-        getAllComments: builder.query<Comment[], void>({
+        getAllComments: builder.query<Comments[], void>({
             query: () => "/api/comments",
-            providesTags: ["Comment"],
+            providesTags: ["Comments"],
         }),
-        getCommentsByCourseId: builder.query<Comment[], string>({
+        getCommentsByCourseId: builder.query<Comments[], string>({
             query: (courseId) => `/api/comments/by-course/${courseId}`,
-            providesTags: ["Comment"],
+            providesTags: ["Comments"],
         }),
         createComment: builder.mutation({
-            query: (formData: FormData) => ({
+            query: (formData: Comments) => ({
                 url: '/api/comments',
                 method: 'POST',
                 body: formData,
             }),
-            invalidatesTags: ["Comment"],
+            invalidatesTags: ['Comments'],
         }),
-        updateComment: builder.mutation<Comment, FormData>({
-            query: (formData) => ({
-                url: `/api/comments/${formData.get("id")}`,
+        updateComment: builder.mutation<Comments, Comments>({
+            query: (formData: Comments) => ({
+                url: `/api/comments/${formData.id}`,
                 method: "PUT",
                 body: formData,
             }),
-            invalidatesTags: ["Comment"],
+            invalidatesTags: ["Comments"],
         }),
 
         deleteComment: builder.mutation<void, string>({
@@ -31,7 +35,7 @@ const commentApiSlice = apiSlice.injectEndpoints({
                 url: `/api/comments/${id}`,
                 method: "DELETE",
             }),
-            invalidatesTags: ["Comment"],
+            invalidatesTags: ["Comments"],
         }),
 
     }),

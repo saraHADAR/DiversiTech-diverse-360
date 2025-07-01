@@ -15,3 +15,10 @@ export interface JobCardProps {
   onDetailsClick: (job: Job) => void;
   onUploadCV: (job: Job, file: File) => void;
 }
+
+export interface CoverLetter {
+  title: string; // כותרת להצגה, למשל "מכתב למשרת React Developer"
+  content: string; // גוף המכתב
+  jobId: string;
+  resumeFileName?: string;
+}

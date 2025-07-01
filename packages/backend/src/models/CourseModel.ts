@@ -17,8 +17,7 @@ export interface Course {
   videoPath?: string; // הנתיב המדויק בתוך ה-Bucket (לניהול מחיקה/עדכון)
   uploadedAt: Date;
   isActive: boolean;
-
-  
   subject: string;
   lecturer: string;
+  imageUrl: string
 }

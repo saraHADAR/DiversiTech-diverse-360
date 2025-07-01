@@ -30,6 +30,8 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
         borderRadius: 'var(--border-radius)',
         maxWidth: '500px',
         width: '100%',
+        maxHeight: '90vh', 
+        overflowY: 'auto',
         boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
         position: 'relative'
       }}>

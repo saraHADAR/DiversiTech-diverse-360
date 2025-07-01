@@ -2,24 +2,28 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
-import MessageInput from "../components/messageInput";
 import AddForum from "../components/AddForum";
-import { useGetAllForumMessagesByForumIdQuery} from "../../forumMessage/forumMessageApi"
+import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-     import ForumMessages from "../../forumMessage/forumMessage";
+
+import ForumMessages from "../../forumMessage/forumMessage";
+import ForumChat from "./ForumChat";
+
+
+import ForumSocket from "../forumSocket";
 
 export default function ForumPage() {
-  
+
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
-const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
-  useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
-    skip: !selectedForum?.id,
-  });
+  const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
+    useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
+      skip: !selectedForum?.id,
+    });
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const { refetch: refetchViewedForums } = useGetViewedForumIdsByUserQuery(
     userId ?? "",
@@ -51,24 +55,32 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
   };
 
   return (
-    <>
-      <h2
+    <div style={{
+      display: "flex", margin: 0, padding: 0,
+      flexDirection: "column", gap: 0
+    }}>
+      <ForumSocket />
+      <div
         style={{
+          height: "100%",
+          gap: 0,
           color: "#DE1380",
-          boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)",
+          background: "black",
+          boxShadow: "none",
         }}
       >
-        מרחב התמיכה הקהילתי – פורומים מקצועיים
-      </h2>
-
+        <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+      </div>
       <div
         style={{
           width: "100%",
           display: "flex",
-          minHeight: "100vh",
+          minHeight: "80vh",
           overflow: "hidden",
           direction: "rtl",
-          boxShadow: "0 4px 12px rgba(221, 77, 158, 0.1)",
+          boxShadow: "none",
+          background: "#fff",
+          border: "2.5px solid #18181b",
         }}
       >
         {/* ימין - פורומים */}
@@ -76,8 +88,8 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
           style={{
             flex: 1,
             padding: "1rem",
-            borderLeft: "1px solid #ccc",
-            backgroundColor: "#fff",
+            borderLeft: "1px solid #eee",
+            backgroundColor: "#fafbfc",
             position: "relative",
           }}
         >
@@ -113,20 +125,22 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
             display: "flex",
             flexDirection: "column",
             padding: "1rem",
-            backgroundColor: "#f9f9f9",
+            backgroundColor: "#fff",
+            color: "#222",
             overflow: "hidden",
           }}
         >
+
    
-
-
 {selectedForum ? (
-    <ForumMessages forum={selectedForum} />
+  <ForumChat forumId={selectedForum.id} />
 ) : (
-    <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
+  <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
 )}
 
-        </div>
+
+        </div >
+
 
         {/* פופאפ יצירת פורום */}
         {showForm && (
@@ -156,7 +170,7 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
                 maxWidth: "500px",
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
                 animation: "fadeIn 0.3s ease",
-              }} 
+              }}
             >
               <button
                 onClick={() => setShowForm(false)}
@@ -180,6 +194,6 @@ const { data: messages = [], isLoading: isLoadingMessages, error: messagesError 
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
