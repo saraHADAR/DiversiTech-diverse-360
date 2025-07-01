@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   useUploadResumeMutation,
@@ -6,8 +6,12 @@ import {
 } from '../resumeApi';
 import { useGetJobByIdQuery } from '../jobsApi';
 
-const JobWebsite = () => {
-  const { id } = useParams<{ id: string }>();
+type JobWebsiteProps = {
+  id: string;
+};
+
+const JobWebsite = ({ id }: JobWebsiteProps) => {
+  // const { id } = useParams<{ id: string }>();
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -16,6 +20,8 @@ const JobWebsite = () => {
   const [analyzeSuccess, setAnalyzeSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
 
   const [uploadResume] = useUploadResumeMutation();
   const [analyzeResume] = useAnalyzeResumeMutation();
@@ -24,6 +30,13 @@ const JobWebsite = () => {
     isLoading,
     isError,
   } = useGetJobByIdQuery(id!, { skip: !id });
+
+  useEffect(() => {
+    if (analyzeSuccess && resultRef.current) {
+      resultRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [analyzeSuccess]);
+
 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,8 +101,8 @@ const JobWebsite = () => {
   };
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
-    <h2 style={{ color: '#d0006f' }}>פרטי משרה</h2>
+    <div style={{ padding: '1rem', maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
+    <h2 style={{ color: '#442063' }}>פרטי משרה</h2>
     {isLoading && <p>טוען פרטי משרה...</p>}
     {isError && <p style={{ color: 'red' }}>שגיאה בטעינת פרטי המשרה</p>}
     {job && (
@@ -113,7 +126,7 @@ const JobWebsite = () => {
           onClick={handleAnalyze}
           disabled={analyzing || !selectedFile}
           style={{
-            backgroundColor: '#0077cc',
+            backgroundColor: '#442063',
             color: 'white',
             padding: '0.6rem 1.2rem',
             border: 'none',
@@ -128,7 +141,7 @@ const JobWebsite = () => {
           onClick={handleUpload}
           disabled={uploading || !selectedFile}
           style={{
-            backgroundColor: '#d0006f',
+            backgroundColor: '#442063',
             color: 'white',
             padding: '0.6rem 1.2rem',
             border: 'none',
@@ -141,25 +154,39 @@ const JobWebsite = () => {
       </div>
 
       {analyzeSuccess && (
-        <p style={{ color: 'green', marginTop: '1rem' }}>
+        <p style={{ color: '#442063', marginTop: '1rem' }}>
           הניתוח הסתיים בהצלחה!
         </p>
       )}
 
       {uploadSuccess && (
-        <p style={{ color: 'green', marginTop: '1rem' }}>
+        <p style={{ color: '#442063', marginTop: '1rem' }}>
           הקובץ הועלה בהצלחה!
         </p>
       )}
 
       {analysisResult && (
-        <div style={{ marginTop: '2rem', textAlign: 'right' }}>
-          <h4>תוצאה מה-AI:</h4>
-          <pre style={{ background: '#f5f5f5', padding: '1rem', borderRadius: '4px' }}>
-            {analysisResult}
-          </pre>
-        </div>
-      )}
+  <div
+    ref={resultRef}
+    style={{
+      marginTop: '2rem',
+      textAlign: 'right',
+      background: '#f5f5f5',
+      padding: '1rem',
+      borderRadius: '8px',
+      direction: 'rtl',
+      fontFamily: 'Arial, sans-serif',
+      whiteSpace: 'pre-wrap',
+      wordBreak: 'break-word',
+    }}
+  >
+    <h4 style={{ marginBottom: '1rem', color: '#333' }}>תוצאה מה-AI:</h4>
+    {analysisResult}
+  </div>
+)}
+
+
+
 
       {error && (
         <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>

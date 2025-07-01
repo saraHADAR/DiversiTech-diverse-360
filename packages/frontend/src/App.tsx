@@ -103,7 +103,6 @@ function App() {
             <Route path="/jobs" element={<JobPage />} />
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/JobWebsite/:id" element={<JobWebsite />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             {user?.role === "manager" && (
