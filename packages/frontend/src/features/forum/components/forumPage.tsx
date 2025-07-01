@@ -9,7 +9,11 @@ import {
   useGetViewedForumIdsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-import ForumMessages from "features/forumMessage/forumMessage";
+
+import ForumMessages from "../../forumMessage/forumMessage";
+import ForumChat from "./ForumChat";
+
+
 import ForumSocket from "../forumSocket";
 
 export default function ForumPage() {
@@ -127,11 +131,13 @@ export default function ForumPage() {
           }}
         >
 
-          {selectedForum ? (
-            <ForumMessages forum={selectedForum} />
-          ) : (
-            <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
-          )}
+   
+{selectedForum ? (
+  <ForumChat forumId={selectedForum.id} />
+) : (
+  <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
+)}
+
 
         </div >
 

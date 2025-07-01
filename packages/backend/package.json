@@ -8,7 +8,8 @@
     "prebuild": "cd ../shared && npm install && npm run build && cd ../backend",
     "build": "tsc",
     "start": "node dist/index.js",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test": "jest"
   },
   "dependencies": {
     "@base-project/shared": "file:../shared",
@@ -35,12 +36,15 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.13",
     "@types/express": "^4.17.23",
+    "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^1.4.13",
     "@types/node": "^20.4.5",
     "@types/socket.io": "^3.0.1",
     "@types/uuid": "^10.0.0",
+    "jest": "^30.0.3",
     "nodemon": "^3.0.1",
+    "ts-jest": "^29.4.0",
     "ts-node": "^10.9.1",
     "typescript": "^5.0.0"
   }

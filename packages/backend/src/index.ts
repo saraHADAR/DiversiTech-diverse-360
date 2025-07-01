@@ -122,7 +122,7 @@ import projectRoutes from './routes/ProjectItemRoute';
 // import courseRoutes from './routes/CourseRoute'; // אם מיותר, אפשר למחוק אותו
 import forumMessageRouter from './routes/ForumMessageRoute';
 import videoRouter from './routes/videoRoutes';
-import commentsRoute from './routes/CommentRout'
+import commentsRoute from './routes/CommentRout';
 import app from './app';
 import { createServer } from "http";
 import { Server, Socket } from "socket.io";
@@ -167,6 +167,7 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+
 app.use('/jobs', jobRoutes);
 app.use('/api/courses', coursesRouter);
 app.use('/courses', coursesRouter);
@@ -177,7 +178,8 @@ app.use('/courses', coursesRouter);
 app.use('/api/projects', projectRoutes);
 // app.use('/resumes', ResumeRoute);
 app.use('/api/videos', videoRouter);
-app.use('/api/comments',commentsRoute)
+app.use('/api/comments', commentsRoute);
+
 app.get('/', (req, res) => {
   res.send(':tada: השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');
 });
