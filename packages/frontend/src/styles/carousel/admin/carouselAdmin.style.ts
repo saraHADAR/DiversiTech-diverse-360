@@ -1,0 +1,33 @@
+export const styles = {
+  mainContainer: {
+    display: "flex",
+    flexDirection: "row",      // שורה מאוזנת
+    justifyContent: "center",  // באמצע
+    alignItems: "center",      // ליישור אנכי
+    gap: "1rem",               // רווח בין הכפתורים
+    flexWrap: "wrap",          // רספונסיבי למסכים קטנים
+    marginBottom: "2%",
+  },
+  navItems: {
+    border: "none",
+    minWidth: "180px",
+    maxWidth: "220px",
+    width: "auto",
+    height: "48px",
+    whiteSpace: "nowrap",
+    boxShadow: " rgba(0, 0, 0, 0.4) 0px 2px 4px, rgba(0, 0, 0, 0.3) 0px 7px 13px -3px, rgba(0, 0, 0, 0.2) 0px -3px 0px inset;"
+  },
+  navContainer: {
+    backgroundImage: "url(/images/home.png)",
+    backgroundSize: "cover",
+    backgroundPosition: "center center",
+    padding: "2rem 1rem",
+    borderBottom: "4px solid rgb(204, 204, 204)",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "flex-start",
+    paddingBottom:0,
+    paddingRight:0,
+    paddingLeft:0
+  },
+};

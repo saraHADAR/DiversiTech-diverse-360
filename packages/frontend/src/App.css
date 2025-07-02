@@ -60,7 +60,7 @@ code {
 } */
 nav{
   background-color: transparent;
-  position:absolute;
+  /* position:absolute; */
   top: 5px;
   text-align: center;
   width: 100%;
