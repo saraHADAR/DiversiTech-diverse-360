@@ -7,6 +7,8 @@ export const styles = {
     gap: "1rem",               // רווח בין הכפתורים
     flexWrap: "wrap",          // רספונסיבי למסכים קטנים
     marginBottom: "2%",
+    marginRight: "3vw",
+    marginLeft: "3vw",
   },
   navItems: {
     border: "none",
@@ -29,5 +31,13 @@ export const styles = {
     paddingBottom:0,
     paddingRight:0,
     paddingLeft:0
+  },
+  button: {
+    backgroundColor: "#fff",
+    color: "#442063",
+    border: "1px solid #442063",
+    '&:hover': {
+      backgroundColor: "#f5f5f5"
+    }
   },
 };
