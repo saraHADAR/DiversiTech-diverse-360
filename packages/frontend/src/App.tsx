@@ -30,10 +30,7 @@ import Modal from './globalComponents/ui/Modal';
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
 import ProfileMenu from 'features/auth/ProfileMenu';  
-
-import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
-
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -78,7 +75,7 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={null} />
-            <Route path="/login" element={null} />
+            {/* <Route path="/login" element={null} /> */}
             <Route path="/ForumPage" element={<CreateForumPage />} />
             <Route path="/forums/:id" element={<ForumDetailsPage />} />
             <Route path="/courses" element={<CoursesPage />} />
@@ -90,7 +87,7 @@ function App() {
 
             <Route path="/projects/:id" element={<ProjectPage />} />
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            {/* <Route path="/profile" element={<ProfilePage />} /> */}
             {user?.role === "manager" && (
               <Route path="/admin" element={<AdminPage />}>
                 <Route index element={<div></div>} />

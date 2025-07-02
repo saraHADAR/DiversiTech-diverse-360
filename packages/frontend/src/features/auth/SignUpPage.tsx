@@ -42,15 +42,23 @@ export default function SignUpPage() {
   try {
     await register(data).unwrap();
 
-    await login({
-      userName: data.email,
-      password: data.password,
-    }).unwrap();
+   const loginResponse = await login({
+  userName: data.email,
+  password: data.password,
+}).unwrap();
 
-    dispatch(setCredentials({
-      user: googleUser,
-      token: '',
-    }));
+dispatch(setCredentials({
+  user: {
+    ...loginResponse.data.user,
+    firstName:
+      loginResponse.data.user.firstName ||
+      loginResponse.data.user.displayName ||
+      (loginResponse.data.user.email ? loginResponse.data.user.email.split('@')[0] : 'משתמש'),
+  },
+  token: loginResponse.data.token,
+}));
+
+
 
     openPopup('🎉 נוספה בהצלחה');
     setTimeout(() => navigate('/'), 2000);

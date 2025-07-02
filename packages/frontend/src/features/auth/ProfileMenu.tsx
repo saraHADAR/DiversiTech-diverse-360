@@ -40,6 +40,8 @@ const ProfileMenu: React.FC = () => {
   //   handleClose();
   //   navigate('/login');
   // };
+console.log('user.first_name:', user?.firstName);
+console.log('user:', user);
 
   return (
     <>
@@ -52,10 +54,11 @@ const ProfileMenu: React.FC = () => {
         aria-expanded={open ? 'true' : undefined}
       >
         {isLoggedIn && user?.firstName ? (
-          <Avatar>{user.firstName.charAt(0)}</Avatar>
-        ) : (
-          <AccountCircleIcon fontSize="large" />
-        )}
+  <Avatar>{user.firstName}</Avatar>
+) : (
+  <AccountCircleIcon fontSize="large" />
+)}
+
       </IconButton>
 
       <>

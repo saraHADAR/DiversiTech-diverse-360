@@ -57,7 +57,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   useEffect(() => {
     setOffset(0);
     setForums([]);
-    trigger({ limit: 20, offset: 0 });
+    trigger({ limit: 10, offset: 0 });
   }, [trigger]);
 
   

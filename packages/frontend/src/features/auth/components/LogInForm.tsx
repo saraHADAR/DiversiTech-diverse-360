@@ -70,7 +70,7 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
 
   return (
     <Box sx={{
-      minHeight: '100vh',
+      width: '100%',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
