@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import {
   Card,
@@ -48,11 +47,17 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
 
   return (
     <Fade in timeout={700}>
-      <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          py: 3,
+        }}
+      >
         <Card
           sx={{
             width: "90%",
-            maxWidth: 650,
+            maxWidth: 550,
             mx: "auto",
             borderRadius: 5,
             backgroundColor: "#ffffff",
@@ -84,13 +89,15 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
               {currentProject.projectName}
             </Typography>
 
-            {currentProject.description && (
+            {(
+              currentProject.description && currentProject.description.trim() !== ""
+            ) ? (
               <Typography
                 variant="body2"
                 color="text.secondary"
                 sx={{
                   fontFamily: "var(--font-family)",
-                  fontSize: "0.8rem",
+                  fontSize: "0.9rem",
                   mt: 0.5,
                   lineHeight: 1.3,
                   maxHeight: 48,
@@ -100,8 +107,26 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
               >
                 {currentProject.description}
               </Typography>
+            ) : (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  fontFamily: "var(--font-family)",
+                  fontSize: "0.9rem",
+                  mt: 0.5,
+                  lineHeight: 1.3,
+                  maxHeight: 48,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  opacity: 0
+                }}
+              >
+                &nbsp;
+              </Typography>
             )}
           </CardContent>
+
           <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
             <Button
               variant="contained"
@@ -112,15 +137,15 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
               sx={{
                 borderRadius: 50,
                 textTransform: "none",
-                backgroundColor: "black",
+                backgroundColor: "#442063",
                 color: "white",
                 fontFamily: "var(--font-family)",
                 '&:hover': {
-                  backgroundColor: "#333",
+                  backgroundColor: "#1d0e2b",
                 },
               }}
             >
-              לצפייה בפרויקט
+              קראי עוד
             </Button>
           </Stack>
         </Card>

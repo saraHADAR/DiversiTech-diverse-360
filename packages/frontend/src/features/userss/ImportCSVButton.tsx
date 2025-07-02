@@ -3,12 +3,15 @@ import { Button, Tooltip } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Papa from 'papaparse';
 import { User } from '../userss/User';
+import { SxProps } from '@mui/system';
 
 interface Props {
   onImport: (users: Omit<User, 'id' | 'created_at'>[]) => void;
+  sx?: SxProps;
+  variant?: 'text' | 'outlined' | 'contained';
 }
 
-const ImportCSVButton: React.FC<Props> = ({ onImport }) => {
+const ImportCSVButton: React.FC<Props> = ({ onImport, sx, variant = 'contained' }) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -35,11 +38,10 @@ const ImportCSVButton: React.FC<Props> = ({ onImport }) => {
       <label htmlFor="csv-upload">
         <Tooltip title="ייבא משתמשים מקובץ CSV">
           <Button
-            variant="outlined"
-            color="secondary"
             component="span"
             startIcon={<UploadFileIcon />}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 'bold' }}
+            variant={variant}
+            sx={sx}
           >
             הוספת משתמשים מקובץ CSV
           </Button>

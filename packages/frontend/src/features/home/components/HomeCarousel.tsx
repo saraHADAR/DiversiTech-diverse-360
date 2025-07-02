@@ -125,11 +125,11 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
               sx={{
                 borderRadius: 50,
                 textTransform: "none",
-                backgroundColor: "black",
+                backgroundColor: "#442063",
                 color: "white",
                 fontFamily: "var(--font-family)",
                 '&:hover': {
-                  backgroundColor: "#333",
+                  backgroundColor: "#1d0e2b",
                 },
               }}
             >

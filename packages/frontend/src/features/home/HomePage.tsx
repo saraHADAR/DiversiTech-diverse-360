@@ -3,7 +3,8 @@ import { Stack, Box, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectCarousel from "./components/ProjectCarousel";
-import "../../globalComponents/ui/global.css";
+// import "../../globalComponents/ui/global.css";
+
 import LogoCarousel from "./components/LogoCarousel";
 
 const HomePage: React.FC = () => {
@@ -11,6 +12,7 @@ const HomePage: React.FC = () => {
   const userAcademicCycleId = "12345";
 
   const handleInfoSelect = () => {};
+
   const handleProjectSelect = () => {};
   const handleLogoSelect = () => {};
   const handleLogoClick = (projectId: string) => {
@@ -40,7 +42,7 @@ const HomePage: React.FC = () => {
           כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח והטכנולוגיה.
         </p>
         <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
-          <Box flex={1} minWidth={400} maxWidth={600} display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
@@ -48,14 +50,14 @@ const HomePage: React.FC = () => {
             >
               מה חדש בדייברסיטק?
             </Typography>
-            <Box width={"100%"} maxWidth={600} minHeight={350} display="flex" alignItems="stretch">
+            <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
               <HomeCarousel
                 onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
-          <Box flex={1} minWidth={400} maxWidth={600} display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
@@ -63,7 +65,7 @@ const HomePage: React.FC = () => {
             >
               הצצה לפרויקטים שלנו!
             </Typography>
-            <Box width={"100%"} maxWidth={600} minHeight={350} display="flex" alignItems="stretch">
+            <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
               <ProjectCarousel
                 onSelectProjectCarousel={handleProjectSelect}
                 userAcademicCycleId={userAcademicCycleId}

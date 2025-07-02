@@ -6,8 +6,8 @@ const AdminPage = () => {
   // פונקציות לטיפול ב־hover שמעדכנות את הצבעים
   const handleMouseOver = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!e.currentTarget.classList.contains('active')) {
-      e.currentTarget.style.color = '#ff4e8e';
-      (e.currentTarget.style as any).WebkitTextFillColor = '#ff4e8e';
+      e.currentTarget.style.color = '#442063';
+      (e.currentTarget.style as any).WebkitTextFillColor = '#442063';
       e.currentTarget.style.background = 'none';
       e.currentTarget.style.textDecoration = 'none';
     }
@@ -23,7 +23,7 @@ const AdminPage = () => {
   };
 
   return (
-    <div>
+    <div style={{ marginTop: "50px" }}>
       <nav style={navStyle}>
         <NavLink
           to="jobs"
@@ -52,6 +52,9 @@ const AdminPage = () => {
 
          <NavLink
           to="projectsAdmin"
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
         >
           פרויקטים
         </NavLink>

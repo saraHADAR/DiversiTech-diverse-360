@@ -18,12 +18,14 @@ export const navStyle = {
   fontSize: 22,
 };
 
-// פונקציה שמחזירה סגנונות דינמיים בהתאם למצב הפעיל
+
 export const getLinkStyle = (isActive: boolean) => ({
   ...linkBaseStyle,
   fontWeight: isActive ? 'bold' : 'normal',
-  color: isActive ? '#442063' : '#442063',
-  textShadow: isActive ? '#442063' : linkBaseStyle.textShadow,
+
+  color: isActive ? '#442063' : '#18181b',
+  textShadow: isActive ? '0 0 8px #44206399' : linkBaseStyle.textShadow,
   background: 'none',
-  WebkitTextFillColor: isActive ? '#442063' : '#442063',
+  WebkitTextFillColor: isActive ? '#442063' : '#18181b',
+
 });
