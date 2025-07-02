@@ -97,7 +97,9 @@ const CoursesPage = () => {
   const coursesToShow = status.status === "ALL" ? AllCourses : results;
 
   return (
-    <div style={{ direction: "rtl" }}>
+    <div style={{ direction: "rtl",
+      
+     }}>
       <div
         style={{
           backgroundImage: 'url("/images/home.png")',
