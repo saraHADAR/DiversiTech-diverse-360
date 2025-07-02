@@ -21,9 +21,6 @@ import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin'
 import CarouselAdmin from './features/admin/components/CarouselAdmin';
 import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
-import { ThemeProvider } from '@mui/material/styles';
-import theme from './globalComponents/ui/muiTheme';
-import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
 
@@ -50,67 +47,68 @@ function App() {
   const userId = user?.id || "guest_user";
 
   return (
-    <ThemeProvider theme={theme}>
-          <nav>
-            {isLoggedIn ? (
+    <>
+      <nav className="main-nav">
+        {isLoggedIn ? (
+          <>
+            <Link to="/">דף הבית</Link>
+            <span>|</span>
+            <Link to="/about">אודות</Link>
+            <span>|</span>
+            <Link to="/ForumPage">פורומים</Link>
+            <span>|</span>
+            <Link to="/courses">קורסים</Link>
+            <span>|</span>
+            <Link to="/jobs">משרות</Link>
+            {user?.role === 'manager' && (
               <>
-                <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
-                | {user?.role === 'manager' && (<><Link to="/admin">Admin</Link></>)}
-                <button
-                  onClick={handleLogout}
-                  style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', textDecoration: 'underline' }}
-                >
-                  התנתק
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
+                <span>|</span>
+                <Link to="/admin">ניהול</Link>
               </>
             )}
-          </nav>
- 
-        <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/signup" element={null} />
-            <Route path="/login" element={null} />
-            <Route path="/ForumPage" element={<CreateForumPage />} />
-            <Route path="/forums/:id" element={<ForumDetailsPage />} />
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route path="/courses/:title" element={<VideoReveal />} />
-
-            <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
-
-
-
-            <Route path="/projects/:id" element={<ProjectPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            {user?.role === "manager" && (
-              <Route path="/admin" element={<AdminPage />}>
-                <Route index element={<div></div>} />
-                <Route path="jobs" element={<JobsAdminPage />} />
-                <Route path="courses" element={<CoursesAdmin />} />
-                <Route path="carousels" element={<CarouselAdmin />} />
-                <Route path="projectsAdmin" element={<ProjectsAdmin />} />
-              </Route>
-            )}
-          </Routes>
-        </main>
-
-        <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}>
-          <LogInPage />
-        </Modal>
-        <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}>
-          <SignUpPage />
-        </Modal>
-
-        <footer>
-          <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-        </footer>
+            <button onClick={handleLogout}>התנתק</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">התחברות</Link>
+            <span>|</span>
+            <Link to="/">דף הבית</Link>
+            <span>|</span>
+            <Link to="/about">אודות</Link>
+          </>
+        )}
+      </nav>
+      <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/signup" element={null} />
+          <Route path="/login" element={null} />
+          <Route path="/ForumPage" element={<CreateForumPage />} />
+          <Route path="/forums/:id" element={<ForumDetailsPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:title" element={<VideoReveal />} />
+          <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
+          <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          {user?.role === "manager" && (
+            <Route path="/admin" element={<AdminPage />}>
+              <Route index element={<div></div>} />
+              <Route path="jobs" element={<JobsAdminPage />} />
+              <Route path="courses" element={<CoursesAdmin />} />
+              <Route path="carousels" element={<CarouselAdmin />} />
+              <Route path="projectsAdmin" element={<ProjectsAdmin />} />
+            </Route>
+          )}
+        </Routes>
+      </main>
+      <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
+      <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
+      <footer>
+        <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+      </footer>
       <ToastContainer />
-    </ThemeProvider>
+    </>
   );
 }
 

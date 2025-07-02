@@ -2,20 +2,20 @@
   --color-primary: #442063;
   --color-secondary: #000000;
   --color-background: #FFFFFF;
-  --color-text: #000000;
+  --color-text: #2b143e;
   --color-button: #442063;
   --border-radius: 8px;
-  --font-family: 'Heebo', sans-serif;
+
 }
 h5{
-    font-family: var(--font-family);
+    font-family:  'Heebo', sans-serif !important;
 
 }
 
 body {
   min-height: 100vh;
   min-width: 100vw;
-  margin-top: -20p;
+  /* margin-top: -20p; */
   padding: 0;
   direction: rtl;
   /* אין רקע גלובלי */

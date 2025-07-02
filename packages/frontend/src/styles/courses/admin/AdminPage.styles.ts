@@ -22,8 +22,8 @@ export const navStyle = {
 export const getLinkStyle = (isActive: boolean) => ({
   ...linkBaseStyle,
   fontWeight: isActive ? 'bold' : 'normal',
-  color: isActive ? '#ff4e8e' : '#18181b',
-  textShadow: isActive ? '0 0 8px #ff4e8e99' : linkBaseStyle.textShadow,
+  color: isActive ? '#442063' : '#18181b',
+  textShadow: isActive ? '0 0 8px #44206399' : linkBaseStyle.textShadow,
   background: 'none',
-  WebkitTextFillColor: isActive ? '#ff4e8e' : '#18181b',
+  WebkitTextFillColor: isActive ? '#442063' : '#18181b',
 });

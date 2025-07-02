@@ -14,33 +14,45 @@ const aboutTheme = createTheme({
 
 const AboutPage: React.FC = () => {
   return (
-    <ThemeProvider theme={aboutTheme}>
-      <Stack className="about-page" sx={{ color: '#18181b !important' }}>
-        <Box className="logo-box">
-          <img
-            src="/logo.png"
-            alt="לוגו DiversiTech"
-            className="about-logo"
-            style={{ maxHeight: '90px', width: 'auto' }}
-          />
-        </Box>
-
+    <div
+      style={{
+        minHeight: "100vh",
+        width: "100vw",
+        backgroundImage: "url('/images/about.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        marginTop: "-80px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-start",
+        alignItems: "flex-start",
+        paddingTop: "120px",
+        paddingRight: "60px",
+        direction: "rtl",
+      }}
+    >
+      <Stack className="about-page" style={{ width: "100%", maxWidth: 800, textAlign: "right" }}>
         <Typography variant="h4" className="about-title">
           על DiversiTech טכנולוגיה
         </Typography>
+
         <br />
 
-        <Typography variant="body1" className="about-paragraph">
-          <b>DiversiTech Technology</b> היא חברת טכנולוגיה חברתית פורצת דרך, הפועלת לקידום ג'וניורים בתעשיית ההייטק בישראל.        <br />
+        <Typography variant="body1" className="about-paragraph" component="div">
+          <b>DiversiTech Technology</b> היא חברת טכנולוגיה חברתית פורצת דרך, הפועלת לקידום ג'וניורים בתעשיית ההייטק בישראל.
+          <br />
           החברה משלבת בין פיתוח מערכות טכנולוגיות מתקדמות לבין הכשרה מקצועית ואיכותית.
           <br />
-          DiversiTech הוקמה מתוך מטרה אחת ברורה:        <br />
-          <Typography variant="body1" fontSize="1.1rem">
-            DiversiTech הוקמה מתוך מטרה אחת ברורה: לפתוח שער לעולם ההייטק עבור כל מי שיש לו את היכולת –        <br />
-            {' '}
+          DiversiTech הוקמה מתוך מטרה אחת ברורה:
+          <br />
+          <span style={{ fontSize: "1.1rem" }}>
+            DiversiTech הוקמה מתוך מטרה אחת ברורה: לפתוח שער לעולם ההייטק עבור כל מי שיש לו את היכולת –
+            <br />
             <b>באמצעות ניסיון מעשי ושיתופי פעולה פורצי דרך עם האקוסיסטם.</b>
-          </Typography>
+          </span>
         </Typography>
+
         <br />
 
         <Divider />
@@ -79,6 +91,7 @@ const AboutPage: React.FC = () => {
             </Typography>
           </Box>
         </Stack>
+
         <br />
 
         <Divider />
@@ -88,17 +101,17 @@ const AboutPage: React.FC = () => {
           החזון שלנו
         </Typography>
 
-        <Typography variant="body1" className="about-paragraph">
-          <Typography variant="body1" fontSize="1.1rem">
-            להוכיח שעם הדרכה נכונה, ליווי מקצועי ושותפים שמאמינים –{' '}
+        <Typography variant="body1" className="about-paragraph" component="div">
+          <span style={{ fontSize: "1.1rem" }}>
+            להוכיח שעם הדרכה נכונה, ליווי מקצועי ושותפים שמאמינים –{" "}
             <b>השמים הם לא הגבול.</b>
             <br />
-            ב-DiversiTech אנחנו לא רק מכשירים –{' '}
+            ב-DiversiTech אנחנו לא רק מכשירים –{" "}
             <b>אנחנו מאמינים, מלווים, ומשנים מציאות.</b>
-          </Typography>
+          </span>
         </Typography>
       </Stack>
-    </ThemeProvider>
+    </div>
   );
 };
 
