@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { useCreateCourseMutation } from "../../../courses/coursesApi";
+import { useCreateCourseMutation, useGenerateCourseImageMutation } from "../../../courses/coursesApi"; // וודא שהוספת את useGenerateCourseImageMutation ב־apiSlice שלך
 import { zodResolver } from "@hookform/resolvers/zod";
 import { courseFormSchema, CourseSchemaType } from "../../../../schemas/courseSchema";
 import {
@@ -11,9 +11,11 @@ import {
   Typography,
   Box,
   Alert,
+  CircularProgress,
 } from "@mui/material";
-import { createTheme,ThemeProvider } from "@mui/material/styles";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { createCourseFormStyles as styles } from "../../../../styles/courses/admin/createCourseForm.styles";
+import { GenerateCourseImageOptions } from "types/coursesTypes";
 
 const adminFormTheme = createTheme({
   palette: {
@@ -31,6 +33,7 @@ const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<CourseSchemaType>({
     resolver: zodResolver(courseFormSchema),
@@ -40,8 +43,13 @@ const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
   });
 
   const [createCourse, { isLoading }] = useCreateCourseMutation();
-  const [submitError, setSubmitError] = React.useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = React.useState(false);
+  const [generateCourseImage, { isLoading: isGenerating }] = useGenerateCourseImageMutation();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+
+  const subject = watch("subject");
+  const description = watch("description");
 
   const onSubmit = async (data: CourseSchemaType) => {
     setSubmitError(null);
@@ -61,6 +69,7 @@ const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
       await createCourse(formData).unwrap();
       reset();
       setSubmitSuccess(true);
+      setGeneratedImageUrl(null);
       onSuccess?.();
     } catch (err) {
       console.error("שגיאה ביצירת קורס:", err);
@@ -68,8 +77,41 @@ const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
     }
   };
 
+  const handleGenerateImage = async () => {
+    if (!subject && !description) {
+      setSubmitError("יש למלא נושא ותיאור לפני יצירת תמונה");
+      return;
+    }
+    setSubmitError(null);
+    try {
+      const res = await generateCourseImage({
+        subject,
+        description,
+        prompt: `${subject} ${description}`,
+      } as GenerateCourseImageOptions).unwrap();
+      setGeneratedImageUrl(res.publicUrl);
+    } catch (err) {
+      console.error("שגיאה ביצירת תמונה:", err);
+      setSubmitError("שגיאה ביצירת תמונה. אנא נסה שוב.");
+    }
+  };
+
   return (
     <ThemeProvider theme={adminFormTheme}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
+        <Button
+          onClick={handleGenerateImage}
+          disabled={isGenerating}
+          sx={styles.generateImageButton}
+        >
+          {isGenerating ? (
+            <CircularProgress size={24} sx={{ color: "#fff" }} />
+          ) : (
+            "🚀 צור תמונת רקע"
+          )}
+        </Button>
+      </Box>
+
       <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={styles.formWrapper} noValidate>
         <Typography variant="h5" sx={styles.title}>צור קורס חדש</Typography>
 
@@ -121,11 +163,24 @@ const CreateCourseForm: React.FC<Props> = ({ onSuccess }) => {
           )}
         />
 
-        {submitError && <Alert severity="error">{submitError}</Alert>}
-        {submitSuccess && <Alert severity="success">קורס נוצר בהצלחה!</Alert>}
+        {generatedImageUrl && (
+          <Box mt={2} sx={{ textAlign: "center" }}>
+            <Typography variant="subtitle1" mb={1}>
+              תמונת הרקע שנוצרה:
+            </Typography>
+            <img
+              src={generatedImageUrl}
+              alt="תמונת רקע שנוצרה"
+              style={{ maxWidth: "100%", borderRadius: 8 }}
+            />
+          </Box>
+        )}
+
+        {submitError && <Alert severity="error" sx={{ mt: 2 }}>{submitError}</Alert>}
+        {submitSuccess && <Alert severity="success" sx={{ mt: 2 }}>קורס נוצר בהצלחה!</Alert>}
 
         <Button variant="contained" type="submit" disabled={isLoading} sx={styles.submitButton}>
-          {isLoading ? "שולח..." : "צור קורס"}
+          {isLoading ? <CircularProgress size={24} sx={{ color: "#fff" }} /> : "צור קורס"}
         </Button>
       </Box>
     </ThemeProvider>
