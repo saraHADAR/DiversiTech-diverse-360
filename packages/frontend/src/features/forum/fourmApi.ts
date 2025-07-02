@@ -10,15 +10,6 @@ const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getAllForums: builder.query<ForumListResponse, { limit: number; offset: number }>({
       query: ({ limit, offset }) => `api/forums?limit=${limit}&offset=${offset}`,
-      // חשוב כדי לא לדרוס נתונים כשה-offset משתנה
-      serializeQueryArgs: ({ endpointName }) => endpointName,
-      merge: (currentCache, newItems) => {
-        currentCache.data.push(...newItems.data);
-        currentCache.total = newItems.total;
-      },
-      forceRefetch({ currentArg, previousArg }) {
-        return currentArg?.offset !== previousArg?.offset;
-      },
       providesTags: ["Forum"],
     }),
 
@@ -50,7 +41,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
         return {
           url: "api/forums",
           method: "POST",
-          body: forumToInsert
+          body: forumToInsert,
         };
       },
       invalidatesTags: ["Forum"],
@@ -77,7 +68,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetAllForumsQuery,
-  useLazyGetAllForumsQuery, 
+  useLazyGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
   useMarkForumViewedMutation,
   useGetForumByIdQuery,

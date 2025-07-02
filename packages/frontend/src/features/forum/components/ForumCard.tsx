@@ -181,6 +181,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                   e.stopPropagation();
                   onDropdownToggle();
                   onDeleteClick();
+                  debugger
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
