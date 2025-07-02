@@ -168,12 +168,39 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={onCancel} disabled={isLoading}>
-            בטל
-          </Button>
-          <Button type="submit" variant="contained" disabled={isLoading}>
-            {isLoading ? <CircularProgress size={24} color="inherit" /> : "שמור"}
-          </Button>
+      <Button
+  onClick={onCancel}
+  disabled={isLoading}
+  sx={{
+    backgroundColor: '#442063',
+    color: '#e0e0e0',
+    '&:hover': {
+      backgroundColor: '#e0e0e0',
+      color: '#442063',
+    },
+    transition: 'all 0.3s ease',
+  }}
+>
+  בטל
+</Button>
+
+<Button
+  type="submit"
+  disabled={isLoading}
+  sx={{
+   backgroundColor: '#442063',
+    color: '#e0e0e0',
+    '&:hover': {
+      backgroundColor: '#e0e0e0',
+      color: '#442063',
+    
+    },
+    transition: 'all 0.3s ease',
+  }}
+>
+  {isLoading ? <CircularProgress size={24} color="inherit" /> : "שמור"}
+</Button>
+
         </DialogActions>
       </Box>
     </Dialog>
