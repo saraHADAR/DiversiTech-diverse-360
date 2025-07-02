@@ -1,9 +1,10 @@
 
+
 import React, { useState } from "react";
 
 interface Props {
   onClose: () => void;
-  onJobsSuggested: (jobs: any[]) => void; // תתאימי לפי סוג המשרות שלך
+  onJobsSuggested: (jobs: any[]) => void;
 }
 
 const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
@@ -24,7 +25,6 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
       formData.append("file", file);
       formData.append("wantsEmail", wantsEmail ? "true" : "false");
 
-      // שימי לב לנתיב: פה לפי הקוד שלך זה '/upload'
       const response = await fetch("/upload", {
         method: "POST",
         body: formData,
@@ -55,7 +55,8 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
         left: 0,
         width: "100vw",
         height: "100vh",
-        background: "rgba(0,0,0,0.5)",
+        background: "rgba(68, 32, 99, 0.4)",
+        backdropFilter: "blur(6px)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -65,18 +66,18 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
       <div
         style={{
           background: "white",
-          borderRadius: "16px",
+          borderRadius: "20px",
           width: "90%",
-          maxWidth: "500px",
-          padding: "0",
+          maxWidth: "480px",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+          overflow: "hidden",
           position: "relative",
-          boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
         }}
       >
+        {/* Header */}
         <div
           style={{
-            background: "#e83e8c",
-            borderRadius: "16px 16px 0 0",
+            background: "linear-gradient(135deg, #5b2d7a, #ec4899)",
             padding: "20px",
             textAlign: "center",
             position: "relative",
@@ -91,24 +92,24 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
               background: "rgba(255,255,255,0.2)",
               border: "none",
               borderRadius: "50%",
-              width: "30px",
-              height: "30px",
+              width: "32px",
+              height: "32px",
+              fontSize: "18px",
+              color: "white",
               cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
             }}
           >
             ✕
           </button>
-          <h2 style={{ color: "white", margin: 0 }}>משרות</h2>
+          <h2 style={{ color: "white", margin: 0, fontWeight: 600 }}>התאמת משרות לפי קו״ח</h2>
         </div>
 
-        <div style={{ padding: "30px 20px" }}>
+        {/* Body */}
+        <div style={{ padding: "24px" }}>
           <h3
             style={{
               textAlign: "center",
-              color: "#e83e8c",
+              color: "#7e22ce",
               fontSize: "18px",
               marginBottom: "20px",
               fontWeight: "600",
@@ -117,40 +118,35 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
             העלאת קובץ קורות חיים
           </h3>
 
+          {/* אזור העלאה */}
           <div
             onClick={() => document.getElementById("fileInput")?.click()}
             style={{
-              border: "2px dashed #e83e8c",
-              borderRadius: "12px",
-              padding: "40px 20px",
+              border: "2px dashed #ec4899",
+              borderRadius: "16px",
+              padding: "36px 20px",
               textAlign: "center",
               marginBottom: "20px",
-              background: "#fdf2f8",
+              background: "#fdf4ff",
+              color: "#5b2d7a",
               cursor: "pointer",
+              transition: "0.2s",
+              fontWeight: 500,
             }}
           >
-            <div style={{ color: "#e83e8c", fontSize: "16px", fontWeight: 500 }}>
-              {file ? file.name : "לחץ או גרור כאן קובץ קו'ח (.pdf, .doc, .docx)"}
-            </div>
+            {file ? file.name : "לחצי או גררי לכאן קובץ קו״ח (.pdf, .doc, .docx)"}
           </div>
 
           <input
             id="fileInput"
             type="file"
-            onChange={handleFileChange}
             accept=".pdf,.doc,.docx"
+            onChange={handleFileChange}
             style={{ display: "none" }}
           />
 
-          <div
-            style={{
-              marginBottom: "25px",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              fontSize: "14px",
-            }}
-          >
+          {/* צ'קבוקס */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px" }}>
             <input
               type="checkbox"
               id="emailCheckbox"
@@ -159,25 +155,29 @@ const ResumeUploadModal: React.FC<Props> = ({ onClose, onJobsSuggested }) => {
               style={{
                 width: "18px",
                 height: "18px",
-                accentColor: "#e83e8c",
+                accentColor: "#7c3aed",
               }}
             />
-            <label htmlFor="emailCheckbox" style={{ color: "#666" }}>
+            <label htmlFor="emailCheckbox" style={{ fontSize: "14px", color: "#444" }}>
               אני רוצה לקבל הצעות למייל פעם בשבוע
             </label>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "center" }}>
+          {/* כפתור שליחה */}
+          <div style={{ textAlign: "center" }}>
             <button
               onClick={handleUpload}
               disabled={loading || !file}
               style={{
                 padding: "12px 24px",
-                background: loading || !file ? "#d1d5db" : "#e83e8c",
+                background: loading || !file ? "#e5e7eb" : "#7c3aed",
                 color: "white",
                 border: "none",
-                borderRadius: "8px",
+                borderRadius: "12px",
+                fontWeight: 600,
+                fontSize: "16px",
                 cursor: loading || !file ? "not-allowed" : "pointer",
+                transition: "background 0.3s",
               }}
             >
               {loading ? "מעלה..." : "מצא לי משרות מתאימות"}
