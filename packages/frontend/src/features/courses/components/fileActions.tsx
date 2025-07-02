@@ -159,80 +159,166 @@ const VideoReveal = () => {
 
   return (
     <>
-      <div style={{ padding: "2rem", maxWidth: "900px", margin: "auto", direction: "rtl", position: "relative" }}>
-        <div style={{ position: "fixed", top: "110px", right: "20px", zIndex: 1000 }}>
-          <button
-            onClick={() => navigate(-1)}
+      <div style={{ display: "flex", direction: "rtl" }}>
+        <div
+          style={{
+            width: "260px",
+            display: "flex",
+            flexDirection: "column",
+            height: "100vh",
+            position: "sticky",
+            top: 0,
+          }}
+        >
+          <div
             style={{
-              color: "white",
-              border: "none",
-              padding: "10px 20px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontSize: "1rem",
+              padding: "1rem",
+              backgroundColor: "#fff", 
+              borderBottom: "1px solid #ccc",
+              zIndex: 1,
+              marginTop: "30px",
+              marginRight: "-17px",
             }}
           >
-            ← חזור לקורסים
-          </button>
-        </div>
-
-        <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>{course.title}</h2>
-
-        <div style={{ overflow: "hidden", borderRadius: "12px" }}>
-          <ReactPlayer
-            key={videos![currentIndex].id}
-            url={videos![currentIndex].video_url}
-            controls
-            width="100%"
-            height="500px"
-          />
-        </div>
-
-        <div style={{ marginTop: "1rem", display: "flex", justifyContent: "center", gap: "1rem" }}>
-          <button onClick={goToPrevious} disabled={currentIndex === 0} style={{ opacity: currentIndex === 0 ? 0.5 : 1 }}>
-            הקודם
-          </button>
-          <span>סרטון {currentIndex + 1} מתוך {videos!.length}</span>
-          <button
-            onClick={goToNext}
-            disabled={currentIndex === videos!.length - 1}
-            style={{ opacity: currentIndex === videos!.length - 1 ? 0.5 : 1 }}
-          >
-            הבא
-          </button>
-        </div>
-
-        <div style={{ marginTop: "1.5rem", display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "10px" }}>
-          {thumbnails.map((thumb, index) => (
-            <img
-              key={index}
-              src={thumb}
-              alt={`Video ${index + 1}`}
-              onClick={() => goToIndex(index)}
+            <button
+              onClick={() => navigate(-1)}
               style={{
-                width: "120px",
-                height: "70px",
-                objectFit: "cover",
-                border: index === currentIndex ? "3px solid #000" : "1px solid #ccc",
+                color: "white",
+                border: "none",
+                padding: "10px 8px",
+                borderRadius: "8px",
                 cursor: "pointer",
-                borderRadius: "6px",
-                transition: "transform 0.2s",
+                fontSize: "1rem",
+                backgroundColor: "#6d3c98",
+                width: "100%",
               }}
-              onMouseOver={(e) => {
-                (e.currentTarget as HTMLImageElement).style.transform = "scale(1.05)";
-              }}
-              onMouseOut={(e) => {
-                (e.currentTarget as HTMLImageElement).style.transform = "scale(1)";
-              }}
-            />
-          ))}
+            >
+              ← חזור לקורסים
+            </button>
+          </div>
+
+          <div
+            style={{
+              flex: 1,
+              backgroundColor: "#f7f4fc",
+              display: "flex",
+              flexDirection: "column",
+              padding: "1rem",
+              gap: "1rem",
+              overflowY: "auto",
+            }}
+          >
+            <div style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#4b2a6a", textAlign: "center" }}>
+              עוד סרטונים בנושא
+            </div>
+
+            {thumbnails.map((thumb, index) => {
+              const isCurrent = index === currentIndex;
+              return (
+                <img
+                  key={index}
+                  src={thumb}
+                  alt={`סרטון ${index + 1}`}
+                  onClick={() => goToIndex(index)}
+                  style={{
+                    width: "100%",
+                    height: "16vh",
+                    objectFit: "cover",
+                    border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
+                    cursor: "pointer",
+                    borderRadius: "6px",
+                    opacity: isCurrent ? 1 : 0.7,
+                    transition: "0.2s",
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
 
-        <p style={{ marginTop: "2rem", fontSize: "1.1rem", color: "#444", lineHeight: "1.6" }}>
-          {course.description}
-        </p>
-      </div>
+        {/* צד שמאל – תוכן הקורס */}
+        <div style={{ flex: 1, padding: "2rem" }}>
+          <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>
+            {course.title}
+          </h2>
 
+          <p style={{
+            fontSize: "1.1rem",
+            color: "#444",
+            lineHeight: "1.6",
+            marginBottom: "1.5rem",
+            width: "90%",
+          }}>
+            {course.description}
+          </p>
+
+          <div style={{ width: "80%", height: "auto", marginLeft: "20vw", margin: "auto", overflow: "hidden", borderRadius: "12px" , marginRight: 0}}>
+            {/* נגן הווידאו */}
+            <ReactPlayer
+              key={videos![currentIndex].id}
+              url={videos![currentIndex].video_url}
+              controls
+              width="100%"
+              height="60vh"
+            />
+          </div>
+
+          <div
+            style={{
+              marginTop: "1rem",
+              display: "flex",
+              justifyContent: "center",
+              gap: "1rem",
+              marginLeft: "16vw",
+            }}
+          >
+            <button
+              onClick={goToPrevious}
+              disabled={currentIndex === 0}
+              style={{
+                backgroundColor: "#6d3c98",
+                color: "white",
+                opacity: currentIndex === 0 ? 0.5 : 1,
+                cursor: currentIndex === 0 ? "not-allowed" : "pointer",
+              }}
+            >
+              הקודם
+            </button>
+            <span>
+              סרטון {currentIndex + 1} מתוך {videos!.length}
+            </span>
+            <button
+              onClick={goToNext}
+              disabled={currentIndex === videos!.length - 1}
+              style={{
+                backgroundColor: "#6d3c98",
+                color: "white",
+                opacity: currentIndex === videos!.length - 1 ? 0.5 : 1,
+                cursor: currentIndex === videos!.length - 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              הבא
+            </button>
+          </div>
+
+          {/* כפתור ותגובות – כמו בקוד שלך */}
+          <button
+            onClick={toggleDrawer(true)}
+            aria-label="תגובות"
+            style={{
+              position: "fixed",
+              top: "88vh",
+              left: "20px",
+              zIndex: 1000,
+              borderRadius: "50%",
+              width: "30px",
+              height: "45px",
+            }}
+          >
+            <MessageCircle />
+          </button>
+        </div>
+      </div>
       <button
         onClick={toggleDrawer(true)}
         aria-label="תגובות"
@@ -260,7 +346,7 @@ const VideoReveal = () => {
             justifyContent: "flex-end",
             padding: "16px",
             boxSizing: "border-box",
-            direction: "rtl", // 👈 חשוב בשביל שהגלילה תהיה בצד ימין
+            direction: "rtl",
           }}
         >
           {/* תגובות עם גלילה בצד ימין */}
@@ -270,11 +356,11 @@ const VideoReveal = () => {
               overflowY: "auto",
               marginBottom: "1rem",
               display: "flex",
-              flexDirection: "column",
-              direction: "rtl", // 👈 שומר על יישור לימין
+              flexDirection: "column-reverse",
+              direction: "rtl", 
             }}
           >
-            {CommentsByCourse?.map((comment) => {
+            {CommentsByCourse?.slice().reverse().map((comment) => {
               const isCurrentUser = comment.user_name === user?.first_name;
               const isHovered = hoveredCommentId === comment.id;
 
@@ -299,14 +385,12 @@ const VideoReveal = () => {
                       onClick={() => handleDeleteComment(comment.id!)}
                       style={{
                         position: "absolute",
-                        top: "-24px",      // מעל התגובה
-                        left: "2",        // מיושר לימין
+                        top: "-24px",    
+                        left: "2",      
                         cursor: "pointer",
                         zIndex: 10,
-                        // backgroundColor: "white",
                         borderRadius: "50%",
                         padding: 4,
-                        // boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
                       }}
                       title="מחק תגובה"
                     >
@@ -328,9 +412,9 @@ const VideoReveal = () => {
                       backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
                       padding: "0.8rem 1rem",
                       borderRadius: 16,
-                      wordBreak: "break-word",   // <- כאן
-                      whiteSpace: "normal",      // <- כאן
-                      overflowWrap: "break-word" // <- אופציונלי, גם עוזר לשבור מילים ארוכות
+                      wordBreak: "break-word",   
+                      whiteSpace: "normal",
+                      overflowWrap: "break-word" 
                     }}
                   >
                     {comment.text}
