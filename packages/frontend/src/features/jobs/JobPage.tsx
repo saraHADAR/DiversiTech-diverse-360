@@ -43,6 +43,7 @@ const JobPage: React.FC = () => {
           display: flex;
           justify-content: center;
           align-items: flex-start;
+          
         }
 
         .jobpage-header-title-box {
