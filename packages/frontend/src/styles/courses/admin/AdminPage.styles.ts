@@ -1,6 +1,6 @@
 export const linkBaseStyle = {
   fontWeight: 'normal',
-  color: '#18181b',
+  color: '#442063',
   textShadow: 'none',
   padding: '0 18px',
   borderRadius: 8,

@@ -38,56 +38,40 @@ export default function SignUpPage() {
   };
 
   const handleRegister = async (data: SignUpFormValues) => {
-    try {
-      setIsLoading(true);
+  setIsLoading(true);
+  try {
+    await register(data).unwrap();
 
-      if (googleUser) {
-        const registerData = {
-          ...data,
-          email: googleUser.email,
-          firstName: googleUser.first_name || data.firstName,
-          lastName: googleUser.last_name || data.lastName,
-          googleId: googleUser.id,
-        };
+   const loginResponse = await login({
+  userName: data.email,
+  password: data.password,
+}).unwrap();
 
-        await register(registerData).unwrap();
+dispatch(setCredentials({
+  user: {
+    ...loginResponse.data.user,
+    firstName:
+      loginResponse.data.user.firstName ||
+      loginResponse.data.user.displayName ||
+      (loginResponse.data.user.email ? loginResponse.data.user.email.split('@')[0] : 'משתמש'),
+  },
+  token: loginResponse.data.token,
+}));
 
-        await login({
-          userName: googleUser.email,
-          password: data.password,
-        }).unwrap();
 
-        dispatch(setCredentials({
-          user: googleUser,
-          token: '',
-        }));
-      } else {
-        await register(data).unwrap();
 
-        await login({
-          userName: data.email,
-          password: data.password,
-        }).unwrap();
+    openPopup('🎉 נוספה בהצלחה');
+    setTimeout(() => navigate('/'), 2000);
 
-        dispatch(setCredentials({
-          user: googleUser,
-          token: '',
-        }));
-      }
+  } catch (error: any) {
+    const message = error?.data?.message || 'שגיאה לא צפויה בהרשמה או התחברות';
+    openPopup(message);
+    console.error('❌ Registration failed:', error); // כאן זה בתוך ה־catch ולכן חוקי
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-      openPopup('🎉 נוספת בהצלחה');
-
-      setTimeout(() => {
-        navigate('/');
-      }, 2000);
-    } catch (error: any) {
-      const message = error?.data?.message || 'שגיאה לא צפויה בהרשמה או התחברות';
-      openPopup(message);
-      console.error('❌ Registration failed:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // עיצוב inline של הפופאפ
   const popupOverlayStyle: React.CSSProperties = {

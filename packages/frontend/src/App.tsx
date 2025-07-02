@@ -21,13 +21,15 @@ import CoursesAdmin from './features/admin/components/AdminCourses/CoursesAdmin'
 import CarouselAdmin from './features/admin/components/CarouselAdmin';
 import ProjectPage from './features/home/components/ProjectPage';
 import AboutPage from './features/about/AboutPage';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from './globalComponents/ui/muiTheme';
+import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
 
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
-
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
-import ProfilePage from './features/users/components/ProfilePage';
+import ProfileMenu from 'features/auth/ProfileMenu';  
 import Avatar from '@mui/material/Avatar';
 
 function App() {
@@ -49,6 +51,7 @@ function App() {
   return (
     <>
       <nav className="main-nav">
+      <ProfileMenu />
         {isLoggedIn ? (
           <>
             <Link to="/">דף הבית</Link>
@@ -79,28 +82,32 @@ function App() {
         )}
       </nav>
       <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/signup" element={null} />
-          <Route path="/login" element={null} />
-          <Route path="/ForumPage" element={<CreateForumPage />} />
-          <Route path="/forums/:id" element={<ForumDetailsPage />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/courses/:title" element={<VideoReveal />} />
-          <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
-          <Route path="/projects/:id" element={<ProjectPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          {user?.role === "manager" && (
-            <Route path="/admin" element={<AdminPage />}>
-              <Route index element={<div></div>} />
-              <Route path="jobs" element={<JobsAdminPage />} />
-              <Route path="courses" element={<CoursesAdmin />} />
-              <Route path="carousels" element={<CarouselAdmin />} />
-              <Route path="projectsAdmin" element={<ProjectsAdmin />} />
-            </Route>
-          )}
-        </Routes>
+      <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/signup" element={null} />
+            {/* <Route path="/login" element={null} /> */}
+            <Route path="/ForumPage" element={<CreateForumPage />} />
+            <Route path="/forums/:id" element={<ForumDetailsPage />} />
+            <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/courses/:title" element={<VideoReveal />} />
+
+            <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
+
+
+
+            <Route path="/projects/:id" element={<ProjectPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            {/* <Route path="/profile" element={<ProfilePage />} /> */}
+            {user?.role === "manager" && (
+              <Route path="/admin" element={<AdminPage />}>
+                <Route index element={<div></div>} />
+                <Route path="jobs" element={<JobsAdminPage />} />
+                <Route path="courses" element={<CoursesAdmin />} />
+                <Route path="carousels" element={<CarouselAdmin />} />
+                <Route path="projectsAdmin" element={<ProjectsAdmin />} />
+              </Route>
+            )}
+          </Routes>
       </main>
       <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
       <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>

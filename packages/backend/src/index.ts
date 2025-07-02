@@ -158,10 +158,6 @@ io.on("connection", (socket: Socket) => {
   });
 });
 
-
-
-
-
 app.use(cors({
   origin: CORS_ORIGIN,
   credentials: true

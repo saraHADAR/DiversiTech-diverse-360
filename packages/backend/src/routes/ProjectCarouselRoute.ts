@@ -13,6 +13,6 @@ router.get('/', getAllProjectCarousel);
 router.post('/', addProjectCarousel);
 router.delete('/:id', deleteProjectCarousel);
 router.get('/projectName/:projectName', getProjectCarouselByProjectName);
-router.put('/:id/permissions', updateProjectCarouselPermissions);
+router.put('/:id', updateProjectCarouselPermissions);
 
 export default router;

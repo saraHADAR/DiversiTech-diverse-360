@@ -8,6 +8,7 @@ export const jobsModel = z.object({
   requirements: z.string(),
   createdAt: z.date(),
   isActive: z.boolean(),
+    workMode: z.string().min(1, "חובה לבחור אופן עבודה"),
 });
 
 

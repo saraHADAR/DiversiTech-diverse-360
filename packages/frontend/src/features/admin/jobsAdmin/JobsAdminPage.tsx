@@ -49,7 +49,7 @@ const JobsAdminPage: React.FC = () => {
   const handleCloseModal = () => setIsModalOpen(false);
 
   return (
-    <div style={{ direction: "rtl", padding: "20px" }}>
+    <div style={{ direction: "rtl", padding: "20px" ,textAlign:"center"}}>
       <h1>🔧 ניהול משרות</h1>
       <button onClick={handleOpenModal} style={{ marginBottom: "20px" }}>
         הוספת משרה

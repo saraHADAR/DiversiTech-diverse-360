@@ -32,7 +32,7 @@ const EditProjectCarouselForm: React.FC<Props> = ({ projectItem, onClose, onSucc
   const {
     register,
     handleSubmit,
-    setValue,
+    setValue,reset,
     formState: { errors }
   } = useForm<ProjectCarouselSchemaType>({
     resolver: zodResolver(ProjectCarouselSchema),
@@ -46,17 +46,15 @@ const EditProjectCarouselForm: React.FC<Props> = ({ projectItem, onClose, onSucc
 
   // לנקות את ה-URL שהוקצה ל-preview כשקובץ משתנה או קומפוננטה מתפרקת
   useEffect(() => {
-    if (!selectedImageFile) {
-      setImagePreviewUrl(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(selectedImageFile);
-    setImagePreviewUrl(objectUrl);
-
-    return () => {
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [selectedImageFile]);
+  if (projectItem) {
+    reset({
+      title: projectItem.projectName,
+      description: projectItem.description || '',
+      referenceLinkURL: projectItem.referenceLinkURL || '',
+      imageURL: undefined, // לא צריך כי לא עורכים את הקובץ ידנית
+    });
+  }
+}, [projectItem, reset]);
 
   const sanitizeFileName = (fileName: string): string => {
     return fileName
@@ -97,6 +95,8 @@ const EditProjectCarouselForm: React.FC<Props> = ({ projectItem, onClose, onSucc
         created_at: projectItem?.created_at,
         updated_at: new Date().toISOString()
       };
+      console.log('payload:', payload);
+
       if (projectItem) {
         await updateProject(payload).unwrap();
       } else {

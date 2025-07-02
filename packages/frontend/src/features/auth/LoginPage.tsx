@@ -10,9 +10,9 @@ import {
 import { signInWithPopup } from "firebase/auth";
 import { useLoginMutation, useRegisterMutation } from './authApi';
 import { setCredentials, logout } from './authSlice';
-import { LogInValues, SignUpFormValues } from './authTypes';
+import { LogInValues } from './authTypes';
 import { RootState } from '../../app/store';
-import { Button, Typography, Box } from '@mui/material';
+import { Box } from '@mui/material';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
@@ -21,7 +21,13 @@ export default function LogInPage() {
   const navigate = useNavigate();
   const [login] = useLoginMutation();
   const [register] = useRegisterMutation();
-  const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
+  const { isLoggedIn } = useSelector((state: RootState) => state.auth);
+
+  const extractFirstName = (user: any) =>
+    user.first_name ||
+    user.firstName ||
+    user.displayName ||
+    (user.email ? user.email.split('@')[0] : 'משתמש');
 
   const handleLogIn = async (data: LogInValues) => {
     setLoading(true);
@@ -31,7 +37,7 @@ export default function LogInPage() {
       dispatch(setCredentials({
         user: {
           ...response.data.user,
-          firstName: response.data.user.firstName || response.data.user.displayName || (response.data.user.email ? response.data.user.email.split('@')[0] : 'משתמש')
+          firstName: extractFirstName(response.data.user),
         },
         token: response.data.token,
       }));
@@ -56,7 +62,7 @@ export default function LogInPage() {
       const response = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           idToken,
           user: {
             uid: loggedInUser.uid,
@@ -70,20 +76,17 @@ export default function LogInPage() {
 
       if (data.success) {
         if (data.isNewUser) {
-          console.log('🆕 New user needs registration');
-
-          navigate('/signup', { 
-            state: { 
+          navigate('/signup', {
+            state: {
               googleUser: data.data.user,
-              fromGoogle: true 
-            } 
+              fromGoogle: true
+            }
           });
         } else {
-          console.log('👤 Existing user logging in');
           dispatch(setCredentials({
             user: {
               ...data.data.user,
-              firstName: data.data.user.firstName || data.data.user.displayName || (data.data.user.email ? data.data.user.email.split('@')[0] : 'משתמש')
+              firstName: extractFirstName(data.data.user),
             },
             token: data.data.token,
           }));
@@ -126,20 +129,18 @@ export default function LogInPage() {
 
       if (data.success) {
         if (data.isNewUser) {
-          console.log('🆕 New user needs registration (GitHub)');
           navigate('/signup', {
             state: {
-              googleUser: data.data.user, // for compatibility with signup page
+              googleUser: data.data.user,
               fromGoogle: false,
               fromGithub: true
             }
           });
         } else {
-          console.log('👤 Existing user logging in (GitHub)');
           dispatch(setCredentials({
             user: {
               ...data.data.user,
-              firstName: data.data.user.firstName || data.data.user.displayName || (data.data.user.email ? data.data.user.email.split('@')[0] : 'משתמש')
+              firstName: extractFirstName(data.data.user),
             },
             token: data.data.token,
           }));
@@ -157,45 +158,13 @@ export default function LogInPage() {
     }
   };
 
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate('/');
-  };
-
   return (
-    <div
-    style={{
-      minHeight: "100vh",
-      width: "100vw",
-      backgroundImage: "url('/images/login.png')",
-      backgroundSize: "cover",
-      marginTop: "-80px",
-    }}
-  >
-    <Box sx={{ maxWidth: 600, mx: 'auto', p: 3 }}>
-      {isLoggedIn && (
-        <Box sx={{ mb: 4, textAlign: 'center'}}>
-          <Typography variant="h5" gutterBottom>
-            {`ברוך הבא ${user?.firstName || 'משתמש'}!`}
-          </Typography>
-          <Button
-            variant="contained"
-            color="secondary"
-            onClick={handleLogout}
-            disabled={loading}
-            sx={{ mt: 2 }}
-          >
-            התנתק
-          </Button>
-        </Box>
-      )}
+    <Box>
       <LogInForm
         onSubmit={handleLogIn}
         isLoading={loading}
         errorMessage={loginError}
       />
     </Box>
-    </div>
-
   );
 }
