@@ -30,4 +30,5 @@ html, body, #root {
   box-sizing: border-box;
   overflow-x: hidden;
   background: none;
+  font-family: 'Heebo', sans-serif !important;
 }
