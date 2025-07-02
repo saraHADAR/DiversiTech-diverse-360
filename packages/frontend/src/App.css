@@ -40,6 +40,7 @@ code {
 
 
 
+
 .main-nav {
   background-image: url('../public/images/nav.png');
 height: 65px;
@@ -59,7 +60,7 @@ background-repeat: no-repeat;
 .main-nav button,
 .main-nav span {
   color: #fff !important;
-  font-weight: bold;
+  font-weight: 450;
   font-size: 1.25rem;
   text-decoration: none;
   background: none;
@@ -78,4 +79,15 @@ background-repeat: no-repeat;
 .main-nav a:focus,
 .main-nav a:visited {
   color: #fff !important;
+}
+
+.main-nav.transparent {
+  background: transparent !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  /* position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 10; */
 }

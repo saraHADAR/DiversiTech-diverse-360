@@ -104,15 +104,15 @@ const CoursesPage = () => {
         style={{
           backgroundImage: 'url("/images/home.png")',
           backgroundSize: "cover",
-          // backgroundColor: "#442063",
           backgroundPosition: "center",
           padding: "2rem 1rem",
           borderBottom: "4px solid #ccc",
           height: "50vh",
+          marginTop: "-80px",
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <h1 style={{ marginBottom: "0.5rem", color: "white" }}>
+          <h1 style={{ marginBottom: "0.5rem", color: "white",marginTop: "100px" }}>
             ספריית קורסים והדרכות
           </h1>
           <h3 style={{ color: "white", fontWeight: "normal" }}>
