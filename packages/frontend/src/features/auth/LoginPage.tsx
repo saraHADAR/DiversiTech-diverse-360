@@ -164,13 +164,13 @@ export default function LogInPage() {
 
   return (
     <div
-    style={{
-      minHeight: "100vh",
-      width: "100vw",
-      backgroundImage: "url('/images/login.png')",
-      backgroundSize: "cover",
-      marginTop: "-80px",
-    }}
+    // style={{
+    //   minHeight: "100vh",
+    //   width: "100vw",
+    //   backgroundImage: "url('/images/login.png')",
+    //   backgroundSize: "cover",
+    //   marginTop: "-80px",
+    // }}
   >
     <Box sx={{ maxWidth: 600, mx: 'auto', p: 3 }}>
       {isLoggedIn && (

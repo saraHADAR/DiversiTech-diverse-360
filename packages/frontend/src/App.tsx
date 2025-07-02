@@ -28,8 +28,9 @@ import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
 
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
-
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
+import ProfileMenu from 'features/auth/ProfileMenu';  
+
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 
@@ -52,6 +53,8 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
           <nav>
+                          <ProfileMenu />
+
             {isLoggedIn ? (
               <>
                 <Link to="/">Home</Link> | <Link to="/ForumPage">Forums</Link> | <Link to="/courses">courses</Link> | <Link to="/jobs">jobs</Link>
@@ -68,6 +71,7 @@ function App() {
                 <Link to="/login">Log In</Link> | <Link to="/">Home</Link> | <Link to="/about">About</Link>
               </>
             )}
+
           </nav>
  
         <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
