@@ -11,6 +11,6 @@ export interface Job {
 
 export interface JobCardProps {
   job: Job;
-  onDetailsClick: (job: Job) => void;
-  onUploadCV: (job: Job, file: File) => void;
+  onDetailsClick?: (job: Job) => void;
+  onUploadCV?: (job: Job, file: File) => void;
 }
