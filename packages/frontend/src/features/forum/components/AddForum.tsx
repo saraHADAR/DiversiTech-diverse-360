@@ -24,7 +24,7 @@ const forumSchema = z.object({
 
 type ForumFormValues = z.infer<typeof forumSchema>;
 type DecodedToken = {
-  userId: string;
+ id: string;
   role: string;
   [key: string]: any;
 };
@@ -40,12 +40,12 @@ export default function CreateForumForm() {
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
     userRole = decodedToken.role;
-    userId = decodedToken.userId;
+    userId = decodedToken.id;
   }
 
 if (token) {
   const decodedToken = jwtDecode<DecodedToken>(token);
-  userId = decodedToken.userId;
+  userId = decodedToken.id;
 }
 
   const [createForum] = useCreateForumMutation();

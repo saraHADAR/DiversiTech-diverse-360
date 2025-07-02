@@ -1,4 +1,3 @@
-// 📄 DisplayAllForums.tsx
 import React, { useEffect, useState } from "react";
 import {
   useLazyGetAllForumsQuery,
@@ -19,10 +18,10 @@ interface DisplayAllForumsProps {
 }
 interface CustomJwtPayload {
   role: string;
-  userId: string;
+  id: string;
 }
 
-const LIMIT = 10;
+const LIMIT = 20;
 
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
@@ -48,22 +47,26 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
-    userId = decoded.userId;
+    userId = decoded.id;
   }
+
   const { data: viewedForumIds = [], isLoading: loadingViews, error: viewsError } =
     useGetViewedForumIdsByUserQuery(userId ?? "", { skip: !userId });
 
- 
   useEffect(() => {
     setOffset(0);
     setForums([]);
-    trigger({ limit: 10, offset: 0 });
+    trigger({ limit: LIMIT, offset: 0 });
   }, [trigger]);
 
-  
   useEffect(() => {
     if (pageData?.data) {
-      setForums(prev => [...prev, ...pageData.data]);
+      setForums((prev) => {
+        const newForums = pageData.data.filter(
+          (forum) => !prev.some((f) => f.id === forum.id)
+        );
+        return [...prev, ...newForums];
+      });
       setTotalCount(pageData.total);
     }
   }, [pageData]);
@@ -93,15 +96,17 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     ...f,
     wasOpened: viewedForumIds.includes(f.id),
   }));
+
   const filtered = enriched.filter(f =>
     f.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
   const forumToEdit = forums.find(f => f.id === editingForumId) || null;
   const forumToDelete = forums.find(f => f.id === deleteForumId) || null;
 
   return (
     <div>
-     <input
+      <input
         type="text"
         placeholder="חפש פורום..."
         value={searchTerm}
@@ -116,8 +121,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         }}
       />
 
-
-      <div style={{ maxHeight: 500, overflowY: "auto", /* ... */ }}>
+      <div style={{ maxHeight: 500, overflowY: "auto" }}>
         {filtered.map((forum, idx) => (
           <div key={forum.id} style={{ marginBottom: 20 }}>
             <ForumCard
