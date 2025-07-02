@@ -1,11 +1,15 @@
 import apiSlice from "../../app/apiSlice";
 import { Forum } from "./forumTypes";
 
+interface ForumListResponse {
+  data: Forum[];
+  total: number;
+}
+
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-
-    getAllForums: builder.query<Forum[], void>({
-      query: () => "api/forums",
+    getAllForums: builder.query<ForumListResponse, { limit: number; offset: number }>({
+      query: ({ limit, offset }) => `api/forums?limit=${limit}&offset=${offset}`,
       providesTags: ["Forum"],
     }),
 
@@ -37,7 +41,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
         return {
           url: "api/forums",
           method: "POST",
-          body: forumToInsert
+          body: forumToInsert,
         };
       },
       invalidatesTags: ["Forum"],
@@ -59,13 +63,12 @@ const forumApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Forum"],
     }),
-
-    
   }),
 });
 
 export const {
   useGetAllForumsQuery,
+  useLazyGetAllForumsQuery,
   useGetViewedForumIdsByUserQuery,
   useMarkForumViewedMutation,
   useGetForumByIdQuery,
@@ -76,5 +79,3 @@ export const {
 } = forumApiSlice;
 
 export default forumApiSlice;
-
-

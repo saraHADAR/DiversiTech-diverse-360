@@ -18,8 +18,16 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const signUpSchema = z.object({
-  firstName: z.string().min(2, 'שם פרטי חובה').regex(/^[A-Za-zא-ת]+$/, 'שם פרטי חייב להכיל אותיות בלבד'),
-  lastName: z.string().min(2, 'שם משפחה חובה').regex(/^[A-Za-zא-ת]+$/, 'שם משפחה חייב להכיל אותיות בלבד'),
+  firstName: z
+  .string()
+  .min(2, 'שם פרטי חובה')
+  .regex(/^[A-Za-zא-ת\s]+$/, 'שם פרטי חייב להכיל אותיות ורווחים בלבד'),
+
+lastName: z
+  .string()
+  .min(2, 'שם משפחה חובה')
+  .regex(/^[A-Za-zא-ת\s]+$/, 'שם משפחה חייב להכיל אותיות ורווחים בלבד'),
+
   email: z.string().email('כתובת אימייל לא תקינה'),
   password: z.string()
     .min(8, 'הסיסמה חייבת להיות לפחות 8 תווים')
@@ -173,7 +181,7 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
           {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
         </FormControl>
 
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined">
+        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.phone} >
           <OutlinedInput
             id="phone"
             type="text"

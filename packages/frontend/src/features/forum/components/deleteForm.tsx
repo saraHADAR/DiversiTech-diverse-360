@@ -85,7 +85,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({
       }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [errorMessage, closeErrorDialog]); // ✅ תוקן כאן
+  }, [errorMessage, closeErrorDialog]);
 
   useEffect(() => {
     if (openSuccessDialog) {
@@ -95,7 +95,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({
       }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [openSuccessDialog, closeSuccessDialog]); // ✅ תוקן כאן
+  }, [openSuccessDialog, closeSuccessDialog]); 
 
   return (
     <div>
@@ -103,7 +103,7 @@ const DeleteForm: React.FC<DeleteFormProps> = ({
         <DialogTitle>אישור מחיקה</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            האם אתה בטוח שברצונך למחוק את הטופס?
+            האם אתה בטוח שברצונך למחוק את טופס <strong>{forum?.title}</strong>?
           </DialogContentText>
         </DialogContent>
         <DialogActions>

@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  ReactNode
+} from 'react';
 import { Job } from '../../../../types/jobsTypes';
 import { SavedJob, SavedJobsContextType } from '../../../../types/savedJobsTypes';
 
@@ -13,12 +20,7 @@ export const SavedJobsProvider: React.FC<SavedJobsProviderProps> = ({ children, 
   const [savedJobs, setSavedJobs] = useState<SavedJob[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // טעינת משרות שמורות מהשרת בטעינת הדף
-  useEffect(() => {
-    loadSavedJobs();
-  }, [userId]);
-
-  const loadSavedJobs = async () => {
+  const loadSavedJobs = useCallback(async () => {
     setLoading(true);
     try {
       // כאן תחליפי בקריאה לשרת שלך
@@ -30,7 +32,12 @@ export const SavedJobsProvider: React.FC<SavedJobsProviderProps> = ({ children, 
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
+
+  // טעינת משרות שמורות מהשרת בטעינת הדף
+  useEffect(() => {
+    loadSavedJobs();
+  }, [loadSavedJobs]);
 
   const saveJob = async (job: Job) => {
     try {
@@ -75,13 +82,15 @@ export const SavedJobsProvider: React.FC<SavedJobsProviderProps> = ({ children, 
   };
 
   return (
-    <SavedJobsContext.Provider value={{
-      savedJobs,
-      saveJob,
-      unsaveJob,
-      isJobSaved,
-      loading
-    }}>
+    <SavedJobsContext.Provider
+      value={{
+        savedJobs,
+        saveJob,
+        unsaveJob,
+        isJobSaved,
+        loading
+      }}
+    >
       {children}
     </SavedJobsContext.Provider>
   );
@@ -94,3 +103,4 @@ export const useSavedJobs = () => {
   }
   return context;
 };
+

@@ -3,7 +3,8 @@ import { Stack, Box, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectCarousel from "./components/ProjectCarousel";
-import "../../globalComponents/ui/global.css";
+// import "../../globalComponents/ui/global.css";
+
 import LogoCarousel from "./components/LogoCarousel";
 
 const HomePage: React.FC = () => {
@@ -11,6 +12,7 @@ const HomePage: React.FC = () => {
   const userAcademicCycleId = "12345";
 
   const handleInfoSelect = () => {};
+
   const handleProjectSelect = () => {};
   const handleLogoSelect = () => {};
   const handleLogoClick = (projectId: string) => {

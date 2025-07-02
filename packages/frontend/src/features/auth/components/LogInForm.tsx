@@ -27,7 +27,7 @@ const outlinedInputSx = {
   paddingRight: '14px',
   display: 'flex',
   alignItems: 'center',
-  '& .MuiOutlinedInput-input': { 
+  '& .MuiOutlinedInput-input': {
     padding: 0,
     height: '100%',
     display: 'flex',
@@ -70,7 +70,7 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
 
   return (
     <Box sx={{
-      minHeight: '100vh',
+      width: '100%',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -85,120 +85,119 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
       </Typography>
       <form className="loginForm" onSubmit={handleSubmit(onSubmit)} noValidate>
 
-          <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.userName}>
-            <OutlinedInput
-              id="username"
-              type="text"
-              {...register('userName')}
-              placeholder="אימייל"
-              disabled={isLoading}
-sx={{
-  // textAlign: 'right',
-  ...outlinedInputSx
-}}
+        <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.userName}>
+          <OutlinedInput
+            id="username"
+            type="text"
+            {...register('userName')}
+            placeholder="אימייל"
+            disabled={isLoading}
+            sx={{
+              // textAlign: 'right',
+              ...outlinedInputSx
+            }}
 
+          />
+          {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
+        </FormControl>
+
+        <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.password}>
+          <OutlinedInput
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            {...register('password')}
+            endAdornment={
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label="toggle password visibility"
+                  onClick={handleClickShowPassword}
+                  onMouseDown={handleMouseDownPassword}
+                  edge="end"
+                  disabled={isLoading}
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            }
+            placeholder="סיסמה"
+            disabled={isLoading}
+            sx={{
+              ...outlinedInputSx
+            }}
+          />
+          {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
+        </FormControl>
+
+        {errorMessage && (
+          <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
+            {errorMessage}
+          </Typography>
+        )}
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={isLoading}
+          sx={{
+            bgcolor: '#442063',
+            mt: 2,
+            mb: 2,
+            height: '48px',
+            fontSize: '1.1rem',
+            position: 'relative',
+            borderRadius: '30px', // זה ייתן מראה כפתור מעוגל יפה
+            '&:hover': {
+              bgcolor: '#442063',
+            },
+          }}
+        >
+
+          {isLoading ? (
+            <CircularProgress
+              size={24}
+              sx={{
+                bgcolor: '#442063',
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                marginTop: '-12px',
+                marginLeft: '-12px',
+              }}
             />
-            {errors.userName && <FormHelperText>{errors.userName.message}</FormHelperText>}
-          </FormControl>
-
-          <FormControl sx={{ m: 1, width: '95%' }} variant="outlined" error={!!errors.password}>
-            <OutlinedInput
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              {...register('password')}
-              endAdornment={
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label="toggle password visibility"
-                    onClick={handleClickShowPassword}
-                    onMouseDown={handleMouseDownPassword}
-                    edge="end"
-                    disabled={isLoading}
-                  >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              }
-              placeholder="סיסמה"
-              disabled={isLoading}
-sx={{
-  ...outlinedInputSx
-}}
-            />
-            {errors.password && <FormHelperText>{errors.password.message}</FormHelperText>}
-          </FormControl>
-
-          {errorMessage && (
-            <Typography color="error" sx={{ width: '100%', textAlign: 'center', mt: 1 }}>
-              {errorMessage}
-            </Typography>
-          )}
-
-          <Button
-  type="submit"
-  variant="contained"
-  fullWidth
-  disabled={isLoading}
-  sx={{
-    bgcolor: '#442063',
-    mt: 2,
-    mb: 2,
-    height: '48px',
-    fontSize: '1.1rem',
-    position: 'relative',
-    borderRadius: '30px', // זה ייתן מראה כפתור מעוגל יפה
-    '&:hover': {
-      bgcolor: '#442063',
-    },
-  }}
->
-
-            {isLoading ? (
-              <CircularProgress
-                size={24}
-                sx={{
-                  bgcolor: '#442063',
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  marginTop: '-12px',
-                  marginLeft: '-12px',
-                }}
-              />
-            ) 
-            : 
+          )
+            :
             (
               'התחבר'
             )}
-          </Button>
-          <GoogleLoginButton disabled={isLoading} />
+        </Button>
+        <GoogleLoginButton disabled={isLoading} />
 
-          {/* SIGN UP LINK */}
-          <Typography variant="body2" align="center" sx={{ mt: 2 }}>
-            אין לך חשבון במערכת?{' '}
-           <Link
-  component={RouterLink}
-  to="/signup"
-  sx={{
-    color: '#442063',
-    fontWeight: 'bold',
-    '&:hover': {
-      color: '#442063',  // צבע סגול כהה גם בהובר
-      textDecoration: 'underline', // אם רוצה להוסיף הדגשה בהובר, אופציונלי
-    },
-  }}
->
-              להרשמה
-            </Link>
-          </Typography>
+        {/* SIGN UP LINK */}
+        <Typography variant="body2" align="center" sx={{ mt: 2 }}>
+          אין לך חשבון במערכת?{' '}
+          <Link
+            component={RouterLink}
+            to="/signup"
+            sx={{
+              color: '#442063',
+              fontWeight: 'bold',
+              '&:hover': {
+                color: '#442063',  // צבע סגול כהה גם בהובר
+                textDecoration: 'underline', // אם רוצה להוסיף הדגשה בהובר, אופציונלי
+              },
+            }}
+          >
+            להרשמה
+          </Link>
+        </Typography>
 
 
 
         </form>
       </Box>
- 
   );
-  
+
 };
 
 

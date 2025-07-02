@@ -1,6 +1,4 @@
 
-
-// export default EditJobModal;
 import React from "react";
 import {
   Box,
@@ -14,11 +12,17 @@ import {
   TextField,
   Typography,
   CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { jobsFormSchema, FormValues, Job } from "../../../schemas/jobsModel";
+
 import { useUpdateJobMutation } from "./adminJobsApi";
+
 
 interface EditJobModalProps {
   job: Job;
@@ -48,10 +52,10 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
       location: job.location,
       requirements: job.requirements,
       isActive: job.isActive ?? true,
+      workMode: job.workMode,
     },
   });
 
-  // מרענן את הטופס כשנפתחת משרה חדשה לעריכה
   React.useEffect(() => {
     if (job) {
       reset({
@@ -60,6 +64,7 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
         location: job.location,
         requirements: job.requirements,
         isActive: job.isActive ?? true,
+        workMode: job.workMode,
       });
     }
   }, [job, reset]);
@@ -68,7 +73,6 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
     try {
       const updatedData = {
         ...data,
-       
       };
       delete (updatedData as any).isActive;
 
@@ -78,6 +82,7 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
       console.error("Error updating job:", e);
     }
   };
+
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
       <DialogTitle>עריכת משרה</DialogTitle>
@@ -125,6 +130,27 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
             error={!!errors.requirements}
             helperText={errors.requirements?.message}
           />
+
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="work-mode-label">אופן העבודה</InputLabel>
+            <Select
+              labelId="work-mode-label"
+              label="אופן העבודה"
+              defaultValue={job.workMode}
+              {...register("workMode")}
+              error={!!errors.workMode}
+            >
+              <MenuItem value="משרד">משרד</MenuItem>
+              <MenuItem value="היברידי">היברידי</MenuItem>
+              <MenuItem value="מהבית">מהבית</MenuItem>
+            </Select>
+            {errors.workMode && (
+              <Typography color="error" variant="caption">
+                {errors.workMode.message}
+              </Typography>
+            )}
+          </FormControl>
+
           <FormControlLabel
             control={
               <Checkbox
@@ -153,5 +179,5 @@ const EditJobModal: React.FC<EditJobModalProps> = ({
     </Dialog>
   );
 };
-export default EditJobModal;
 
+export default EditJobModal;

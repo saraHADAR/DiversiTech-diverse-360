@@ -159,7 +159,16 @@ const VideoReveal = () => {
 
   return (
     <>
-      <div style={{ display: "flex", direction: "rtl" }}>
+      <div style={{
+        display: "flex",
+        direction: "rtl",
+        backgroundImage: 'url("/images/rignt.png")',
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        minHeight: "90vh",
+        width: "100vw",
+
+      }}>
         <div
           style={{
             width: "260px",
@@ -173,7 +182,7 @@ const VideoReveal = () => {
           <div
             style={{
               padding: "1rem",
-              backgroundColor: "#fff", 
+              backgroundColor: "#fff",
               borderBottom: "1px solid #ccc",
               zIndex: 1,
               marginTop: "30px",
@@ -252,15 +261,34 @@ const VideoReveal = () => {
             {course.description}
           </p>
 
-          <div style={{ width: "80%", height: "auto", marginLeft: "20vw", margin: "auto", overflow: "hidden", borderRadius: "12px" , marginRight: 0}}>
+          <div style={{ width: "80%", height: "auto", marginLeft: "20vw", margin: "auto", overflow: "hidden", borderRadius: "12px", marginRight: 0 }}>
             {/* נגן הווידאו */}
-            <ReactPlayer
-              key={videos![currentIndex].id}
-              url={videos![currentIndex].video_url}
-              controls
-              width="100%"
-              height="60vh"
-            />
+            <div
+              style={{
+                maxWidth: "900px",
+                // margin: "2rem auto",
+                borderRadius: "20px",
+                overflow: "hidden",
+                // boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
+                border: "4px solid #442063",
+                backgroundColor: "#000", // רקע כהה סביב הווידאו
+                transition: "transform 0.3s ease-in-out",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLDivElement).style.transform = "scale(1)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLDivElement).style.transform = "scale(1)";
+              }}
+            >
+              <ReactPlayer
+                key={videos![currentIndex].id}
+                url={videos![currentIndex].video_url}
+                controls
+                width="100%"
+                height="65vh"
+              />
+            </div>
           </div>
 
           <div
@@ -357,7 +385,7 @@ const VideoReveal = () => {
               marginBottom: "1rem",
               display: "flex",
               flexDirection: "column-reverse",
-              direction: "rtl", 
+              direction: "rtl",
             }}
           >
             {CommentsByCourse?.slice().reverse().map((comment) => {
@@ -385,8 +413,8 @@ const VideoReveal = () => {
                       onClick={() => handleDeleteComment(comment.id!)}
                       style={{
                         position: "absolute",
-                        top: "-24px",    
-                        left: "2",      
+                        top: "-24px",
+                        left: "2",
                         cursor: "pointer",
                         zIndex: 10,
                         borderRadius: "50%",
@@ -412,9 +440,9 @@ const VideoReveal = () => {
                       backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
                       padding: "0.8rem 1rem",
                       borderRadius: 16,
-                      wordBreak: "break-word",   
+                      wordBreak: "break-word",
                       whiteSpace: "normal",
-                      overflowWrap: "break-word" 
+                      overflowWrap: "break-word"
                     }}
                   >
                     {comment.text}

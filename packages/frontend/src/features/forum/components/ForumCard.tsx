@@ -7,11 +7,9 @@ interface ForumCardProps {
   onViewDetails: (id: string) => void;
   onClick?: () => void;
   onDeleteClick: () => void;
-  isDropdownOpen: boolean; 
-  onDropdownToggle: () => void; 
-
-  getCreatererName:(id: string)=>string;
-
+  isDropdownOpen: boolean;
+  onDropdownToggle: () => void;
+  getCreatererName: (id: string) => string;
 }
 
 const shortenText = (text: string) => {
@@ -27,12 +25,12 @@ const ForumCard: React.FC<ForumCardProps> = ({
   isDropdownOpen,
   onDropdownToggle,
   getCreatererName,
-
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
   const [isHovered2, setIsHovered2] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
+  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const styles = {
     card: {
@@ -122,19 +120,26 @@ const ForumCard: React.FC<ForumCardProps> = ({
   };
 
   return (
-    <div style={styles.card} onClick={onClick}>
+    <div
+      style={styles.card}
+      onClick={onClick}
+      onMouseEnter={() => setIsCardHovered(true)}
+      onMouseLeave={() => setIsCardHovered(false)}
+    >
       <div style={styles.header}>
         <h3 style={styles.title}>{shortenText(forum.title)}</h3>
         <div style={styles.menuWrapper}>
-          <button
-            style={styles.menuButton}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDropdownToggle(); 
-            }}
-          >
-            ⋮
-          </button>
+          {isCardHovered && (
+            <button
+              style={styles.menuButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDropdownToggle();
+              }}
+            >
+              ⋮
+            </button>
+          )}
           {isDropdownOpen && (
             <div style={styles.dropdown}>
               <button
@@ -144,7 +149,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDropdownToggle(); 
+                  onDropdownToggle();
                   onEditClick();
                 }}
                 onMouseEnter={() => setIsHovered1(true)}
@@ -152,7 +157,6 @@ const ForumCard: React.FC<ForumCardProps> = ({
               >
                 ✏️ עדכן
               </button>
-
               <button
                 style={{
                   ...styles.dropdownItemBase,
@@ -160,7 +164,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDropdownToggle(); 
+                  onDropdownToggle();
                   setShowPopup(true);
                 }}
                 onMouseEnter={() => setIsHovered2(true)}
@@ -168,7 +172,6 @@ const ForumCard: React.FC<ForumCardProps> = ({
               >
                 📄 פרטי הפורום
               </button>
-
               <button
                 style={{
                   ...styles.dropdownItemBase,
@@ -178,6 +181,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                   e.stopPropagation();
                   onDropdownToggle();
                   onDeleteClick();
+                  debugger
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -194,7 +198,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
           <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
             <h2>{forum.title}</h2>
             <p><strong>תיאור:</strong> {forum.description}</p>
-            <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
+            <p><strong>נוצר עה:</strong> {getCreatererName(forum.created_by_user_id)}</p>
             <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
             <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
             <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
