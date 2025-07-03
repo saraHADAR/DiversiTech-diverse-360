@@ -50,7 +50,7 @@ function App() {
 
   return (
     <>
-      <nav className="main-nav">
+      <nav className={location.pathname === '/courses' ? 'main-nav transparent' : 'main-nav'}>
       <ProfileMenu />
         {isLoggedIn ? (
           <>
