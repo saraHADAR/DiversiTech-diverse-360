@@ -106,9 +106,15 @@ export const styles: Record<string, SxProps<Theme>> = {
     boxShadow: "rgba(196, 205, 215, 0.4) 0px 0px 0px 2px, rgba(255, 255, 255, 0.65) 0px 4px 6px -1px, rgba(255, 255, 255, 0.08) 0px 1px 0px inset;",
     '& .MuiOutlinedInput-root': {
       borderRadius: 2, },
-    '& .MuiOutlinedInput-input': { color: '#fff' },
+    '& .MuiOutlinedInput-input': { color: '#251b43' },
    },
-
+  tableContainer:{
+     mt: 4,
+     mx: 'auto',
+     maxWidth: 1200,
+     borderRadius: 3,
+     boxShadow: 3,
+  },
   container:{
     display: "flex",
     flexDirection: "column",
@@ -118,7 +124,7 @@ export const styles: Record<string, SxProps<Theme>> = {
   },
   sortingOption:{
     width: "fitContent",
-    color:"white",
+    color:"#251b43",
     maxWidth:"max-content",
     boxShadow: "rgba(196, 205, 215, 0.4) 0px 0px 0px 2px, rgba(255, 255, 255, 0.65) 0px 4px 6px -1px, rgba(255, 255, 255, 0.08) 0px 1px 0px inset;",
   },
@@ -126,6 +132,6 @@ export const styles: Record<string, SxProps<Theme>> = {
     display: "flex",
     gap: "2%",
     marginBottom: "2%",
-    color:"white",
+    color:"#251b43",
   },
 };

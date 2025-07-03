@@ -58,6 +58,10 @@ const AdminPage = () => {
         >
           פרויקטים
         </NavLink>
+        <NavLink
+        to="users">
+          משתמשים
+        </NavLink>
       </nav>
       <Outlet />
     </div>

@@ -11,6 +11,7 @@ import { jwtDecode } from 'jwt-decode';
 import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
+import { TextField } from "@mui/material";
 
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
@@ -105,23 +106,42 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const forumToDelete = forums.find(f => f.id === deleteForumId) || null;
 
   return (
-    <div>
-      <input
-        type="text"
-        placeholder="חפש פורום..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        style={{
-          width: "95%",
-          border: "1px solid #ccc",
-          borderRadius: "8px",
-          backgroundColor: "#f0f0f0",
-          padding: "10px",
-          marginBottom: "10px",
-        }}
-      />
+    <div >
+      <div style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
 
-      <div style={{ maxHeight: 500, overflowY: "auto" }}>
+      <TextField
+  variant="outlined"
+  placeholder="חפש פורום..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+  fullWidth
+  sx={{
+    "& .MuiOutlinedInput-root": {
+      borderRadius: "30px",
+      backgroundColor: "#f0f0f0",
+      paddingRight: "10px",
+      paddingLeft: "10px",
+      "& fieldset": {
+        borderColor: "#442063",
+      },
+      "&:hover fieldset": {
+        borderColor: "#6c3483",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: "#442063",
+        borderWidth: "2px",
+      },
+    },
+    input: {
+      textAlign: "right",
+      fontFamily: "Arial",
+    },
+    mb: 2, 
+  }}
+/>
+      </div>
+
+      <div style={{ height: 500, overflowY: "auto" , backgroundColor:"#f0f0f5", borderRadius:"8px", boxShadow: "0 4px 8px rgba(0,0,0,0.1)", padding:"5%"}}>
         {filtered.map((forum, idx) => (
           <div key={forum.id} style={{ marginBottom: 20 }}>
             <ForumCard

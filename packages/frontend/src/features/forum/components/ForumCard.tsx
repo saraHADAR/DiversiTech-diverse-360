@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Forum } from "../forumTypes";
+import { alignItems, color, display, flexDirection, justifyContent, textAlign } from "@mui/system";
 
 interface ForumCardProps {
   forum: Forum;
@@ -7,9 +8,11 @@ interface ForumCardProps {
   onViewDetails: (id: string) => void;
   onClick?: () => void;
   onDeleteClick: () => void;
-  isDropdownOpen: boolean;
-  onDropdownToggle: () => void;
-  getCreatererName: (id: string) => string;
+  isDropdownOpen: boolean; 
+  onDropdownToggle: () => void; 
+
+  getCreatererName:(id: string)=>string;
+
 }
 
 const shortenText = (text: string) => {
@@ -25,17 +28,18 @@ const ForumCard: React.FC<ForumCardProps> = ({
   isDropdownOpen,
   onDropdownToggle,
   getCreatererName,
+
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
   const [isHovered2, setIsHovered2] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
-  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const styles = {
     card: {
-      border: "1px solid #ccc",
-      borderRadius: "8px",
+
+      width:"100%",
+      borderRadius: "12px",
       padding: "16px",
       margin: "12px 0",
       backgroundColor: "#f9f9f9",
@@ -43,6 +47,8 @@ const ForumCard: React.FC<ForumCardProps> = ({
       fontFamily: "sans-serif",
       position: "relative" as const,
       cursor: "pointer",
+     boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
+
     },
     header: {
       display: "flex",
@@ -50,9 +56,10 @@ const ForumCard: React.FC<ForumCardProps> = ({
       alignItems: "center",
     },
     title: {
+         
       margin: 0,
       fontSize: "20px",
-      color: forum.wasOpened ? "#333" : "#000",
+      color: forum.wasOpened ? "#442063" : "#000",
       fontWeight: forum.wasOpened ? "normal" : "bold",
     },
     description: {
@@ -73,15 +80,15 @@ const ForumCard: React.FC<ForumCardProps> = ({
       top: "100%",
       left: 0,
       backgroundColor: "#fff",
-      border: "1px solid #ccc",
+     border: "1px solid #ccc",
       borderRadius: "4px",
       boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
       zIndex: 10,
     },
     dropdownItemBase: {
-      padding: "8px 12px",
+     
       display: "block",
-      width: "81%",
+      width: "65%",
       background: "none",
       border: "none",
       textAlign: "right" as const,
@@ -102,15 +109,19 @@ const ForumCard: React.FC<ForumCardProps> = ({
       zIndex: 999,
     },
     popupContent: {
+      justifyContent:"center",
+      alignItems:"center",
       backgroundColor: "#fff",
       padding: "2rem",
       borderRadius: "12px",
       width: "400px",
       direction: "rtl" as const,
+     
     },
     closeButton: {
+     
       marginTop: "1rem",
-      background: "#f44336",
+      background: "#442063",
       color: "#fff",
       border: "none",
       padding: "0.5rem 1rem",
@@ -120,26 +131,20 @@ const ForumCard: React.FC<ForumCardProps> = ({
   };
 
   return (
-    <div
-      style={styles.card}
-      onClick={onClick}
-      onMouseEnter={() => setIsCardHovered(true)}
-      onMouseLeave={() => setIsCardHovered(false)}
-    >
+    <div style={{display:"flex", alignItems:"center", justifyContent:"center"}}>
+    <div style={styles.card} onClick={onClick}>
       <div style={styles.header}>
         <h3 style={styles.title}>{shortenText(forum.title)}</h3>
         <div style={styles.menuWrapper}>
-          {isCardHovered && (
-            <button
-              style={styles.menuButton}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDropdownToggle();
-              }}
-            >
-              ⋮
-            </button>
-          )}
+          <button
+            style={styles.menuButton}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDropdownToggle(); 
+            }}
+          >
+            ⋮
+          </button>
           {isDropdownOpen && (
             <div style={styles.dropdown}>
               <button
@@ -149,14 +154,15 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDropdownToggle();
+                  onDropdownToggle(); 
                   onEditClick();
                 }}
                 onMouseEnter={() => setIsHovered1(true)}
                 onMouseLeave={() => setIsHovered1(false)}
               >
-                ✏️ עדכן
+                 עדכן
               </button>
+
               <button
                 style={{
                   ...styles.dropdownItemBase,
@@ -164,14 +170,15 @@ const ForumCard: React.FC<ForumCardProps> = ({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDropdownToggle();
+                  onDropdownToggle(); 
                   setShowPopup(true);
                 }}
                 onMouseEnter={() => setIsHovered2(true)}
                 onMouseLeave={() => setIsHovered2(false)}
               >
-                📄 פרטי הפורום
+                 פרטי הפורום
               </button>
+
               <button
                 style={{
                   ...styles.dropdownItemBase,
@@ -181,12 +188,11 @@ const ForumCard: React.FC<ForumCardProps> = ({
                   e.stopPropagation();
                   onDropdownToggle();
                   onDeleteClick();
-                  debugger
                 }}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
-                🗑️ מחק
+                 מחק
               </button>
             </div>
           )}
@@ -196,15 +202,16 @@ const ForumCard: React.FC<ForumCardProps> = ({
       {showPopup && (
         <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
           <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
-            <h2>{forum.title}</h2>
+            <h2 style={{textAlign:"center"}}>{forum.title}</h2>
             <p><strong>תיאור:</strong> {forum.description}</p>
-            <p><strong>נוצר עה:</strong> {getCreatererName(forum.created_by_user_id)}</p>
+            <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
             <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
             <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
             <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 };
