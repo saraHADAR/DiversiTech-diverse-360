@@ -13,32 +13,33 @@ const CarouselAdmin = () => {
       <Box sx={styles.mainContainer}>
         <Button
           variant={active === 'info' ? 'contained' : 'outlined'}
-          onClick={() => setActive('info')}
+          onClick={() => {setActive('info')}}
+          className={active === 'info' ? 'active' : ''}
           sx={{
             ...styles.navItems,
             ...styles.button,
-            backgroundColor: '#fff !important',
-            color: '#442063 !important',
-            border: '1px solid #442063',
-            boxShadow: 'none',
-            '&.MuiButton-contained': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&.MuiButton-outlined': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&:hover': {
-              backgroundColor: '#f5f5f5 !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
+            // backgroundColor: '#fff !important',
+            // color: '#442063 !important',
+            // border: '1px solid #442063',
+            // boxShadow: 'none',
+            // '&.MuiButton-contained': {
+            //   backgroundColor: '#fff !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
+            // '&.MuiButton-outlined': {
+            //   backgroundColor: '#fff !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
+            // '&:hover': {
+            //   backgroundColor: '#f5f5f5 !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
           }}
         >
           קרוסלת מידע
@@ -46,31 +47,10 @@ const CarouselAdmin = () => {
         <Button
           variant={active === 'projects' ? 'contained' : 'outlined'}
           onClick={() => setActive('projects')}
+          className={active === 'projects' ? 'active' : ''}
           sx={{
             ...styles.navItems,
             ...styles.button,
-            backgroundColor: '#fff !important',
-            color: '#442063 !important',
-            border: '1px solid #442063',
-            boxShadow: 'none',
-            '&.MuiButton-contained': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&.MuiButton-outlined': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&:hover': {
-              backgroundColor: '#f5f5f5 !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
           }}
         >
           קרוסלת פרויקטים
@@ -78,31 +58,32 @@ const CarouselAdmin = () => {
         <Button
           variant={active === 'logos' ? 'contained' : 'outlined'}
           onClick={() => setActive('logos')}
+          className={active === 'logos' ? 'active' : ''}
           sx={{
             ...styles.navItems,
             ...styles.button,
-            backgroundColor: '#fff !important',
-            color: '#442063 !important',
-            border: '1px solid #442063',
-            boxShadow: 'none',
-            '&.MuiButton-contained': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&.MuiButton-outlined': {
-              backgroundColor: '#fff !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
-            '&:hover': {
-              backgroundColor: '#f5f5f5 !important',
-              color: '#442063 !important',
-              border: '1px solid #442063',
-              boxShadow: 'none',
-            },
+            // backgroundColor: '#fff !important',
+            // color: '#442063 !important',
+            // border: '1px solid #442063',
+            // boxShadow: 'none',
+            // '&.MuiButton-contained': {
+            //   backgroundColor: '#fff !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
+            // '&.MuiButton-outlined': {
+            //   backgroundColor: '#fff !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
+            // '&:hover': {
+            //   backgroundColor: '#f5f5f5 !important',
+            //   color: '#442063 !important',
+            //   border: '1px solid #442063',
+            //   boxShadow: 'none',
+            // },
           }}
         >
           קרוסלת לוגואים
