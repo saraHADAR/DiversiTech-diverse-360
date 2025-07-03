@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { courseService } from "../services/CourseService";
 import { videoService } from "../services/videoService";
 import { Course, CourseVideo } from "../models/CourseModel";
+import { uploadFile } from "../services/supabaseUploadIntoStorageService";
 
 export class CourseController {
 
@@ -91,6 +92,7 @@ export class CourseController {
     }
   }
 
+
   async updateCourseController(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
     try {
@@ -163,7 +165,52 @@ export class CourseController {
       });
     }
   }
-
-
-
 }
+export const generateCourseImage = async (req: Request, res: Response) => {
+  try {
+    const { subject, description } = req.body;
+
+    if (!subject && !description) {
+      return res.status(400).json({ error: "Missing subject and description" });
+    }
+
+    // לבנות prompt משולב:
+    const promptParts = [];
+    if (subject) promptParts.push(`Subject: ${subject}`);
+    if (description) promptParts.push(`Description: ${description}`);
+    const prompt = promptParts.join(". ") + ".";
+
+    const openAiRes = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        prompt,
+        model: "dall-e-3",
+        n: 1,
+        size: "1024x1024",
+      }),
+    });
+
+    const aiData = await openAiRes.json() as {
+      data: { url: string }[];
+    };
+    const imageUrl = aiData?.data?.[0]?.url;
+    if (!imageUrl) throw new Error("No image returned from OpenAI");
+
+    const imageRes = await fetch(imageUrl);
+    const arrayBuffer = await imageRes.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const fileName = `ai/${Date.now()}.png`;
+
+    await uploadFile("course-images", fileName, buffer, "image/png");
+
+    const publicUrl = `${process.env.SUPABASE_URL}/storage/v1/object/public/course-images/${fileName}`;
+    res.status(200).json({ publicUrl });
+  } catch (error: any) {
+    console.error("❌ Error generating course image:", error);
+    res.status(500).json({ error: error.message || "Internal server error" });
+  }
+};

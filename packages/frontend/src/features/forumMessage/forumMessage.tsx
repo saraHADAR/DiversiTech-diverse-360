@@ -40,47 +40,113 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
   if (error) return <p>שגיאה בטעינת ההודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height:"87vh" }}>
-        <div style={{ padding: "1rem", backgroundColor: "#f5f5f5", height:"50px",display: "flex",alignItems: "center",justifyContent: "center"
-          ,flexDirection:"column",
+    <div style={{ display: "flex", flexDirection: "column", height:"92vh" }}>
+        <div style={{ padding: "1rem", height:"70px",display: "flex",alignItems: "center",justifyContent: "center"
+          ,flexDirection:"column",borderBottom:"1px solid #cccccc",boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
          }}>
           <h2 style={{margin:0}}>{forum.title}</h2>
           <p style={{margin:0}}>{forum.description}</p>
         </div>
-        <div style={{ flexGrow: 1, marginBottom: "1rem" ,overflowY:"auto"}}>
-            {messages.length === 0 ? (
-            <p>אין הודעות בפורום זה עדיין.</p>
-            ) : (
-            messages.map((msg) => (
-            <div key={msg.id} style={{ marginBottom: "1rem" ,whiteSpace: 'normal',wordBreak: 'break-word',  overflowWrap: 'break-word',textAlign:"right" }}>
-              <p>
-                <strong>{getSenderName(msg.sender_id )|| "מישהו"}</strong>{" "}
-                 {/* לפני{" "} */}
-                {formatDistanceToNow(new Date(msg.sent_at), {
-                  addSuffix: true,
-                  locale: he,
-                })}
-              </p>
-              <div
-                dangerouslySetInnerHTML={{ __html: msg.content }}
-                style={{
+<div
+  style={{
+    width:"98%",
+    flexGrow: 1,
+    marginBottom: "1rem",
+    overflowY: "scroll",
+    padding: "1rem",
+    display: "flex",
+    flexDirection: "column",
+     alignItems: "flex-end"
+  }}
+  ref={messagesEndRef}
+>
+  {[...messages]
+    .sort((a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime())
+    .map((msg) => {
+      const senderName = getSenderName(msg.sender_id);
+      const firstLetter = senderName.trim().charAt(0);
+
+      return (
+        
+        <div
+          key={msg.id}
+style={{
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "flex-start",
+  alignSelf: "flex-end",
+  marginBottom: "1rem",
+  width: "100%",
+  direction: "rtl",
+gap:"20px"
+}}
+        >
+          {/* עיגול פרופיל */}
+          <div
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "50%",
+              backgroundColor: "#886688",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: "bold",
+              fontSize: "1rem",
+              marginInlineStart: "0.5rem",
+              flexShrink: 0,
+              
+            }}
+          >
+            {firstLetter}
+          </div>
+
+          {/* תוכן ההודעה */}
+          <div style={{ maxWidth: "75%" }}>
+            <div
+              style={{
+                fontSize: "0.8rem",
+                color: "#444",
+                marginBottom: "0.25rem",
+                textAlign: "right",
+              }}
+            >
+              <strong>{senderName}</strong> ·{" "}
+              {formatDistanceToNow(new Date(msg.sent_at), {
+                addSuffix: true,
+                locale: he,
+              })}
+            </div>
+
+            <div
+              style={{
+                backgroundColor: "#fff",
+                color: "#000",
+                borderRadius: "1rem",
+                padding: "0.75rem 1rem",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
                 overflowWrap: "break-word",
-                textAlign: "right",
-                direction: "rtl",
                 fontFamily: "Arial",
                 fontSize: "1rem",
-                }}
-              />
-                <hr />
-              </div>
-              ))
-             )}
+                textAlign: "right",
+              }}
+              dangerouslySetInnerHTML={{ __html: msg.content }}
+            />
+          </div>
+          
         </div>
-      <div style={{ borderTop: "1px solid #ccc", paddingTop: "1rem" }}>
+      );
+    })}
+  <div ref={messagesEndRef} />
+</div>
+
+      <div style={{paddingTop: "1rem" }}>
         <MessageInput forumId={forum.id} onMessageSent={refetch} />
       </div>
+      
     </div>
   );
 }

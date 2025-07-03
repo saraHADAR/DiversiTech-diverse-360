@@ -1,50 +1,79 @@
 import { SxProps, Theme } from "@mui/material";
+import { techBlue, lightBlue, accentGreen, backgroundLight, darkText } from "./coursesAdmin.styles";
 
 export const styles = {
   formContainer: {
-    maxWidth: 500,
+    maxWidth: 600,
     mx: "auto",
     my: 6,
-    p: { xs: 2, sm: 4 },
+    p: 4,
     background: "#fff",
     borderRadius: 8,
-    border: "3.5px solid #18181b",
-    boxShadow: "0 2px 16px 0 #e0e0e055",
+    border: `1.5px solid ${lightBlue}`,
+    boxShadow: `0 2px 8px ${lightBlue}33`,
     display: "flex",
     flexDirection: "column",
-    gap: 2,
-    alignItems: "center",
+    gap: 3,
+    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    overflowY: "auto",
+    "&::-webkit-scrollbar": {
+      width: 6,
+      height: 6,
+    },
+    "&::-webkit-scrollbar-track": {
+      backgroundColor: backgroundLight,
+    },
+    "&::-webkit-scrollbar-thumb": {
+      backgroundColor: techBlue,
+      borderRadius: 10,
+    },
+    "&::-webkit-scrollbar-thumb:hover": {
+      backgroundColor: lightBlue,
+    },
+    scrollbarWidth: "thin",
+    scrollbarColor: `${techBlue} ${backgroundLight}`,
   } as SxProps<Theme>,
 
   textField: {
-    input: { color: "#222", fontWeight: 500 },
-    label: { color: "#444", fontWeight: 600 },
+    input: {
+      color: darkText,
+      fontWeight: 500,
+    },
+    label: {
+      color: techBlue,
+      fontWeight: 600,
+    },
     "& .MuiOutlinedInput-root": {
-      background: "#fafbfc",
-      borderRadius: 2,
-      "& fieldset": { borderColor: "#e0e0e0" },
-      "&:hover fieldset": { borderColor: "#ff4e8e" },
+      background: backgroundLight,
+      borderRadius: 6,
+      "& fieldset": {
+        borderColor: lightBlue,
+      },
+      "&:hover fieldset": {
+        borderColor: techBlue,
+      },
       "&.Mui-focused fieldset": {
-        borderColor: "#ff4e8e",
+        borderColor: techBlue,
         borderWidth: 2,
       },
     },
     "& .MuiFormHelperText-root": {
-      color: "#ff4e8e",
+      color: accentGreen,
       fontWeight: 500,
     },
   } as SxProps<Theme>,
 
   fileButton: {
-    color: "#ff4e8e",
-    borderColor: "#ff4e8e",
+    color: techBlue,
+    borderColor: techBlue,
     fontWeight: 700,
-    borderRadius: 2,
+    borderRadius: 6,
     width: "100%",
     py: 1.5,
+    transition: "background-color 0.3s ease, color 0.3s ease",
     "&:hover": {
-      background: "#ffecf3",
-      borderColor: "#ff4e8e",
+      background: `${techBlue}11`,
+      borderColor: techBlue,
     },
   } as SxProps<Theme>,
 
@@ -57,29 +86,34 @@ export const styles = {
   } as SxProps<Theme>,
 
   submitButton: {
-    background: "#ff4e8e",
+    backgroundColor: techBlue,
     color: "#fff",
     fontWeight: 700,
-    borderRadius: 2,
-    px: 3,
-    py: 1,
+    borderRadius: 6,
+    px: 4,
+    py: 1.5,
+    fontSize: 16,
     flex: 1,
+    transition: "all 0.3s ease",
     "&:hover": {
-      background: "#fff",
-      color: "#ff4e8e",
-      border: "2px solid #ff4e8e",
-      boxShadow: "none",
+      backgroundColor: lightBlue,
     },
   } as SxProps<Theme>,
 
   cancelButton: {
-    color: "#ff4e8e",
-    borderColor: "#ff4e8e",
-    fontWeight: 700,
-    borderRadius: 2,
+    borderColor: techBlue,
+    color: techBlue,
+    fontWeight: 600,
+    borderRadius: 6,
     flex: 1,
+    px: 4,
+    py: 1.5,
+    fontSize: 16,
+    background: "transparent",
+    transition: "background-color 0.3s ease, color 0.3s ease",
     "&:hover": {
-      background: "#ffecf3",
+      backgroundColor: techBlue,
+      color: "#fff",
     },
   } as SxProps<Theme>,
 };
