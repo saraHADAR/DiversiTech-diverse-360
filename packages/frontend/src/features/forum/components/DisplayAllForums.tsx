@@ -11,6 +11,9 @@ import { jwtDecode } from 'jwt-decode';
 import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
+// import { User } from "firebase/auth";
+import {User} from '../../users/usersTypes'
+
 
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
@@ -37,7 +40,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
 
   const navigate = useNavigate();
-  const { data: users = [] } = useGetAllUsersQuery();
+  const { data: users = [] } = useGetAllUsersQuery({});
 
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] =
     useLazyGetAllForumsQuery();
@@ -133,7 +136,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               isDropdownOpen={openDropdownIndex === idx}
               onDropdownToggle={() => handleDropdownToggle(idx)}
               getCreatererName={id => {
-                const u = users.find(x => x.id === id);
+                const u = users.find((x:User) => x.id === id);
                 return u ? `${u.firstName} ${u.lastName}` : "משתמש לא ידוע";
               }}
             />
