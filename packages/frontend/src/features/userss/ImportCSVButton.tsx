@@ -18,7 +18,7 @@ const ImportCSVButton: React.FC<Props> = ({ onImport, sx, variant = 'contained' 
       Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
-        complete: (results) => {
+        complete: (results:any) => {
           const data = results.data as Omit<User, 'id' | 'created_at'>[];
           onImport(data);
         },
