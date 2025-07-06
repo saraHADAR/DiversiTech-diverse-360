@@ -1,19 +1,21 @@
 import React, { useState } from "react";
-import { Forum } from "../forumTypes";
+import { Forum, ForumView } from "../forumTypes";
+import '../style.css';
 import { alignItems, color, display, flexDirection, justifyContent, textAlign } from "@mui/system";
 
 interface ForumCardProps {
   forum: Forum;
+  forumView?: ForumView;
+  hasUnread: boolean;
   onEditClick: () => void;
   onViewDetails: (id: string) => void;
   onClick?: () => void;
   onDeleteClick: () => void;
-  isDropdownOpen: boolean; 
-  onDropdownToggle: () => void; 
-
-  getCreatererName:(id: string)=>string;
-
+  isDropdownOpen: boolean;
+  onDropdownToggle: () => void;
+  getCreatererName: (id: string) => string;
 }
+
 
 const shortenText = (text: string) => {
   return text.length > 16 ? text.slice(0, 16) + "..." : text;
@@ -21,10 +23,12 @@ const shortenText = (text: string) => {
 
 const ForumCard: React.FC<ForumCardProps> = ({
   forum,
+  // forumView,
+  hasUnread,
   onEditClick,
   onClick,
   onDeleteClick,
-  onViewDetails,
+  // onViewDetails,
   isDropdownOpen,
   onDropdownToggle,
   getCreatererName,
@@ -38,7 +42,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
   const styles = {
     card: {
 
-      width:"100%",
+      width: "100%",
       borderRadius: "12px",
       padding: "16px",
       margin: "12px 0",
@@ -47,7 +51,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
       fontFamily: "sans-serif",
       position: "relative" as const,
       cursor: "pointer",
-     boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
+      boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
 
     },
     header: {
@@ -56,11 +60,11 @@ const ForumCard: React.FC<ForumCardProps> = ({
       alignItems: "center",
     },
     title: {
-         
+
       margin: 0,
       fontSize: "20px",
-      color: forum.wasOpened ? "#442063" : "#000",
-      fontWeight: forum.wasOpened ? "normal" : "bold",
+      color: hasUnread ? "#000" : "#333",
+      fontWeight: hasUnread ? "bold" : "normal",
     },
     description: {
       margin: "4px 0",
@@ -80,13 +84,13 @@ const ForumCard: React.FC<ForumCardProps> = ({
       top: "100%",
       left: 0,
       backgroundColor: "#fff",
-     border: "1px solid #ccc",
+      border: "1px solid #ccc",
       borderRadius: "4px",
       boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
       zIndex: 10,
     },
     dropdownItemBase: {
-     
+
       display: "block",
       width: "65%",
       background: "none",
@@ -109,17 +113,17 @@ const ForumCard: React.FC<ForumCardProps> = ({
       zIndex: 999,
     },
     popupContent: {
-      justifyContent:"center",
-      alignItems:"center",
+      justifyContent: "center",
+      alignItems: "center",
       backgroundColor: "#fff",
       padding: "2rem",
       borderRadius: "12px",
       width: "400px",
       direction: "rtl" as const,
-     
+
     },
     closeButton: {
-     
+
       marginTop: "1rem",
       background: "#442063",
       color: "#fff",
@@ -131,89 +135,97 @@ const ForumCard: React.FC<ForumCardProps> = ({
   };
 
   return (
-    <div style={{display:"flex", alignItems:"center", justifyContent:"center"}}>
-    <div style={styles.card} onClick={onClick}>
-      <div style={styles.header}>
-        <h3 style={styles.title}>{shortenText(forum.title)}</h3>
-        <div style={styles.menuWrapper}>
-          <button
-            style={styles.menuButton}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDropdownToggle(); 
-            }}
-          >
-            ⋮
-          </button>
-          {isDropdownOpen && (
-            <div style={styles.dropdown}>
-              <button
-                style={{
-                  ...styles.dropdownItemBase,
-                  backgroundColor: isHovered1 ? "#f0f0f0" : "#ffffff",
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDropdownToggle(); 
-                  onEditClick();
-                }}
-                onMouseEnter={() => setIsHovered1(true)}
-                onMouseLeave={() => setIsHovered1(false)}
-              >
-                 עדכן
-              </button>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {/* <div
+        className={`forum-card${hasUnread ? " unread" : ""}`}
+        onClick={onClick}
+      > */}
+          <div style={styles.card} onClick={onClick}>
 
-              <button
-                style={{
-                  ...styles.dropdownItemBase,
-                  backgroundColor: isHovered2 ? "#f0f0f0" : "#ffffff",
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDropdownToggle(); 
-                  setShowPopup(true);
-                }}
-                onMouseEnter={() => setIsHovered2(true)}
-                onMouseLeave={() => setIsHovered2(false)}
-              >
-                 פרטי הפורום
-              </button>
+        <div style={styles.header}>
+          <h3 style={styles.title}>{shortenText(forum.title)}</h3>
+          <div style={styles.menuWrapper}>
+            <button
+              style={styles.menuButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDropdownToggle();
+              }}
+            >
+              ⋮
+            </button>
+            {isDropdownOpen && (
+              <div style={styles.dropdown}>
+                <button
+                  style={{
+                    ...styles.dropdownItemBase,
+                    backgroundColor: isHovered1 ? "#f0f0f0" : "#ffffff",
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDropdownToggle();
+                    onEditClick();
+                  }}
+                  onMouseEnter={() => setIsHovered1(true)}
+                  onMouseLeave={() => setIsHovered1(false)}
+                >
+                  עדכן
+                </button>
 
-              <button
-                style={{
-                  ...styles.dropdownItemBase,
-                  backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDropdownToggle();
-                  onDeleteClick();
-                }}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-              >
-                 מחק
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+                <button
+                  style={{
+                    ...styles.dropdownItemBase,
+                    backgroundColor: isHovered2 ? "#f0f0f0" : "#ffffff",
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDropdownToggle();
+                    setShowPopup(true);
+                  }}
+                  onMouseEnter={() => setIsHovered2(true)}
+                  onMouseLeave={() => setIsHovered2(false)}
+                >
+                  פרטי הפורום
+                </button>
 
-      {showPopup && (
-        <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
-          <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{textAlign:"center"}}>{forum.title}</h2>
-            <p><strong>תיאור:</strong> {forum.description}</p>
-            <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
-            <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
-            <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
-            <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
+                <button
+                  style={{
+                    ...styles.dropdownItemBase,
+                    backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
+                  }}
+                  onClick={(e) => {
+                        debugger
+                    e.stopPropagation();
+                    onDropdownToggle();
+                    onDeleteClick();
+                  }}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
+                >
+                  מחק
+                </button>
+              </div>
+            )}
           </div>
         </div>
-      )}
-    </div>
+
+        {showPopup && (
+          <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
+            <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
+              <h2 style={{ textAlign: "center" }}>{forum.title}</h2>
+              <p><strong>תיאור:</strong> {forum.description}</p>
+              <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
+              <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
+              <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
+              <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
 export default ForumCard;
+// export default React.memo(ForumCard);
+

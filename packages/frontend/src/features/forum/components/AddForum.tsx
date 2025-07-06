@@ -59,13 +59,11 @@ useEffect(() => {
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
     userRole = decodedToken.role;
-    userId = decodedToken.id;
+    userId = decodedToken.userId;
+    console.log("userId",userId)
   }
 
-if (token) {
-  const decodedToken = jwtDecode<DecodedToken>(token);
-  userId = decodedToken.id;
-}
+
 
   const [createForum] = useCreateForumMutation();
 
@@ -85,18 +83,23 @@ if (token) {
 
   const onSubmit = async (data: ForumFormValues) => {
     window.dispatchEvent(new Event("forumCreated"));
-    const newForum: Forum = {
+    if(userId==undefined)
+      console.log("userId not found")
+else{
+   const newForum: Forum = {
       id: "",
       title: data.title,
       description: data.description ?? "",
-      created_by_user_id: userId!,
+      created_by_user_id: userId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
+      last_message_time: new Date().toISOString(),
       Forum_Permissions: {
         isPublic: data.isPublic,
         allowedUserIds: data.allowedUserIds,
         academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
       },
+      // last_message_time: new Date().toISOString(),
     };
 
     try {
@@ -108,7 +111,7 @@ if (token) {
       console.error(e);
      toast.error("שגיאה ביצירת הפורום");
     }
-  };
+  }};
 
   return (
   <FormProvider {...methods}>

@@ -1,5 +1,5 @@
 import apiSlice from "../../app/apiSlice";
-import { Forum } from "./forumTypes";
+import { Forum, ForumView } from "./forumTypes";
 
 interface ForumListResponse {
   data: Forum[];
@@ -13,16 +13,18 @@ const forumApiSlice = apiSlice.injectEndpoints({
       providesTags: ["Forum"],
     }),
 
-    getViewedForumIdsByUser: builder.query<string[], string>({
+    getViewedForumViewsByUser: builder.query<ForumView[], string>({
       query: (userId) => `api/forums/viewed?user_id=${userId}`,
     }),
 
-    markForumViewed: builder.mutation<void, { forum_id: string; user_id: string }>({
-      query: ({ forum_id, user_id }) => ({
+
+    markForumViewed: builder.mutation<void, { forum_id: string; user_id: string; viewed_at: string; was_opened: boolean }>({
+      query: ({ forum_id, user_id, viewed_at, was_opened }) => ({
         url: "/api/forums/mark-viewed",
         method: "POST",
-        body: { forum_id, user_id },
+        body: { forum_id, user_id, viewed_at, was_opened },
       }),
+      invalidatesTags: ["Forum"],
     }),
 
     getForumById: builder.query<Forum, string>({
@@ -38,6 +40,7 @@ const forumApiSlice = apiSlice.injectEndpoints({
     createForum: builder.mutation<Forum, Forum>({
       query: (newForum) => {
         const { id, created_at, updated_at, ...forumToInsert } = newForum;
+        console.log("Trying to create forum with:", newForum);
         return {
           url: "api/forums",
           method: "POST",
@@ -68,9 +71,10 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetAllForumsQuery,
+  useGetViewedForumViewsByUserQuery,
   useLazyGetAllForumsQuery,
-  useGetViewedForumIdsByUserQuery,
   useMarkForumViewedMutation,
+  // useMarkViewedBulkMutation,
   useGetForumByIdQuery,
   useGetForumByTitleQuery,
   useCreateForumMutation,
