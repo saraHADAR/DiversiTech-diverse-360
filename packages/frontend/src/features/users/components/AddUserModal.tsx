@@ -30,23 +30,83 @@ export default function AddUserModal({ initialData, onSave, onCancel }: Props) {
     if (initialData) setForm(initialData);
   }, [initialData]);
 
-  const validate = () => {
-    const errs: Record<string, string> = {};
-    if (!form.first_name) errs.first_name = "שם פרטי חובה";
-    if (!form.last_name) errs.last_name = "שם משפחה חובה";
-    if (!form.email) errs.email = "אימייל חובה";
-    else if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = "פורמט אימייל לא תקין";
-    if (!form.phone) errs.phone = "טלפון חובה";
-    else if (!/^\+?\d{7,15}$/.test(form.phone)) errs.phone = "טלפון לא תקין";
-    if (!form.role) errs.role = "תפקיד חובה";
-    if (!initialData) {
-      if (!form.password) errs.password = "סיסמה חובה";
-      else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}/.test(form.password))
-        errs.password = "סיסמה חייבת לפחות 8 תווים, אות גדולה, אות קטנה ותו מיוחד";
+const validate = () => {
+  const errs: Record<string, string> = {};
+
+  // first_name - שם פרטי
+  if (!form.first_name) {
+    errs.first_name = "שם פרטי חובה";
+  } else {
+    if (form.first_name.length < 2) {
+      errs.first_name = "שם פרטי חייב להכיל לפחות 2 תווים";
+    } else if (!/^[A-Za-zא-ת\s]+$/.test(form.first_name)) {
+      errs.first_name = "שם פרטי חייב להכיל אותיות ורווחים בלבד";
     }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
+  }
+
+  // last_name - שם משפחה
+  if (!form.last_name) {
+    errs.last_name = "שם משפחה חובה";
+  } else {
+    if (form.last_name.length < 2) {
+      errs.last_name = "שם משפחה חייב להכיל לפחות 2 תווים";
+    } else if (!/^[A-Za-zא-ת\s]+$/.test(form.last_name)) {
+      errs.last_name = "שם משפחה חייב להכיל אותיות ורווחים בלבד";
+    }
+  }
+
+  // email - אימייל
+  if (!form.email) {
+    errs.email = "אימייל חובה";
+  } else {
+    // בדיקת אימייל תקין
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+      errs.email = "פורמט אימייל לא תקין";
+    }
+  }
+
+  // password - סיסמה (רק בהוספה, לא בעריכה)
+  if (!initialData) {
+    if (!form.password) {
+      errs.password = "סיסמה חובה";
+    } else {
+      if (form.password.length < 8) {
+        errs.password = "הסיסמה חייבת להיות לפחות 8 תווים";
+      } else {
+        if (!/[A-Z]/.test(form.password)) {
+          errs.password = "הסיסמה חייבת לכלול לפחות אות גדולה אחת";
+        }
+        if (!/[a-z]/.test(form.password)) {
+          errs.password = "הסיסמה חייבת לכלול לפחות אות קטנה אחת";
+        }
+        if (!/[0-9]/.test(form.password)) {
+          errs.password = "הסיסמה חייבת לכלול לפחות ספרה אחת";
+        }
+        if (!/[\W_]/.test(form.password)) {
+          errs.password = "הסיסמה חייבת לכלול לפחות תו מיוחד אחד";
+        }
+      }
+    }
+  }
+
+  // phone - טלפון
+  if (!form.phone) {
+    errs.phone = "טלפון חובה";
+  } else {
+    if (!/^\d{10}$/.test(form.phone)) {
+      errs.phone = "מספר טלפון חייב להכיל 10 ספרות בדיוק";
+    }
+  }
+
+  // role - תפקיד
+  if (!form.role) {
+    errs.role = "תפקיד חובה";
+  }
+
+  setErrors(errs);
+  return Object.keys(errs).length === 0;
+};
+
 
   const onChange = (field: keyof User) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm(f => ({ ...f, [field]: e.target.value }));

@@ -18,12 +18,12 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const signUpSchema = z.object({
-  firstName: z
+  first_name: z
   .string()
   .min(2, 'שם פרטי חובה')
   .regex(/^[A-Za-zא-ת\s]+$/, 'שם פרטי חייב להכיל אותיות ורווחים בלבד'),
 
-lastName: z
+last_name: z
   .string()
   .min(2, 'שם משפחה חובה')
   .regex(/^[A-Za-zא-ת\s]+$/, 'שם משפחה חייב להכיל אותיות ורווחים בלבד'),
@@ -82,8 +82,8 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
 
   useEffect(() => {
     if (googleUser) {
-      setValue('firstName', googleUser.first_name || '');
-      setValue('lastName', googleUser.last_name || '');
+      setValue('first_name', googleUser.first_name || '');
+      setValue('last_name', googleUser.last_name || '');
       setValue('email', googleUser.email || '');
     }
   }, [googleUser, setValue]);
@@ -122,28 +122,28 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ width: '100%' }}>
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.firstName}>
+        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.first_name}>
           <OutlinedInput
-            id="firstName"
+            id="first_name"
             type="text"
-            {...register('firstName')}
+            {...register('first_name')}
             placeholder="שם פרטי"
             disabled={isLoading}
             sx={outlinedInputSx}
           />
-          {errors.firstName && <FormHelperText>{errors.firstName.message}</FormHelperText>}
+          {errors.first_name && <FormHelperText>{errors.first_name.message}</FormHelperText>}
         </FormControl>
 
-        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.lastName}>
+        <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.last_name}>
           <OutlinedInput
-            id="lastName"
+            id="last_name"
             type="text"
-            {...register('lastName')}
+            {...register('last_name')}
             placeholder="שם משפחה"
             disabled={isLoading}
             sx={outlinedInputSx}
           />
-          {errors.lastName && <FormHelperText>{errors.lastName.message}</FormHelperText>}
+          {errors.last_name && <FormHelperText>{errors.last_name.message}</FormHelperText>}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '100%' }} variant="outlined" error={!!errors.email}>
