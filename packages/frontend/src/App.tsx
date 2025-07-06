@@ -52,7 +52,14 @@ function App() {
 
   return (
     <>
-      <nav className={location.pathname === '/courses' ? 'main-nav transparent' : 'main-nav'}>
+      <nav className={
+        ['/courses', '/jobs', '/ForumPage','/'].includes(location.pathname)
+          ? 'main-nav transparent'
+          : 'main-nav'
+      }>
+        <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
+          <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
+        </Link>
         <ProfileMenu />
         {isLoggedIn ? (
           <>
