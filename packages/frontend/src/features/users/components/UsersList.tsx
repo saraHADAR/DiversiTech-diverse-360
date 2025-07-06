@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Box,
   Button,
@@ -49,7 +49,7 @@ export default function UsersList() {
     }, 3000);
   };
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch("/api/users");
@@ -61,11 +61,11 @@ export default function UsersList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   const onSaveUser = async (user: Partial<User>) => {
     try {
@@ -122,7 +122,6 @@ export default function UsersList() {
         </Button>
 
         <ImportCsvButton onUsersAdded={fetchUsers} />
-
         <ExportCsvButton users={users} />
       </Box>
 
