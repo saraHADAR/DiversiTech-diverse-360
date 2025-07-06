@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import CourseCard from "./components/CourseCard";
 import { useGetAllCoursesQuery } from "./coursesApi";
 import { Course, OPTIONS } from "../../types/coursesTypes";
@@ -22,7 +22,7 @@ const CoursesPage = () => {
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
   const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
-  const [hover, setHover] = useState(false);
+
   const getFilterLabelStyle = (id: string): React.CSSProperties => ({
     padding: "6px 10px",
     borderRadius: "8px",
@@ -59,36 +59,39 @@ const CoursesPage = () => {
     setQuery("");
   };
 
-  const applyFilters = (
-    categories: string[],
-    lecturers: string[],
-    date: string
-  ) => {
-    let filtered = AllCourses ?? [];
-    if (query) {
-      filtered = filtered.filter((course) =>
-        course.title.toLowerCase().includes(query.toLowerCase())
-      );
-    }
-    if (categories.length > 0) {
-      filtered = filtered.filter((course) =>
-        categories.includes(course.subject)
-      );
-    }
-    if (lecturers.length > 0) {
-      filtered = filtered.filter((course) =>
-        lecturers.includes(course.lecturer)
-      );
-    }
-    if (date) {
-      filtered = filtered.filter(
-        (course) => new Date(course.uploadedAt) >= new Date(date)
-      );
-    }
+  const applyFilters = useCallback(
+    (categories: string[], lecturers: string[], date: string) => {
+      let filtered = AllCourses ?? [];
+      if (query) {
+        filtered = filtered.filter((course) =>
+          course.title.toLowerCase().includes(query.toLowerCase())
+        );
+      }
+      if (categories.length > 0) {
+        filtered = filtered.filter((course) =>
+          categories.includes(course.subject)
+        );
+      }
+      if (lecturers.length > 0) {
+        filtered = filtered.filter((course) =>
+          lecturers.includes(course.lecturer)
+        );
+      }
+      if (date) {
+        filtered = filtered.filter(
+          (course) => new Date(course.uploadedAt) >= new Date(date)
+        );
+      }
+      setResults(filtered);
+    },
+    [AllCourses, query]
+  );
 
-    setResults(filtered);
-    setStatus({ status: "SEARCH" });
-  };
+  useEffect(() => {
+    if (status.status !== "ALL") {
+      applyFilters(selectedCategories, selectedLecturers, sortByDate);
+    }
+  }, [applyFilters, selectedCategories, selectedLecturers, sortByDate, status.status]);
 
   if (isLoading) {
     return <CircularProgress color="success" />;
@@ -97,9 +100,8 @@ const CoursesPage = () => {
   const coursesToShow = status.status === "ALL" ? AllCourses : results;
 
   return (
-    <div style={{ direction: "rtl",
-      
-     }}>
+    <div style={{ direction: "rtl" }}>
+      {/* כותרת + חיפוש */}
       <div
         style={{
           backgroundImage: 'url("/images/home.png")',
@@ -112,7 +114,7 @@ const CoursesPage = () => {
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <h1 style={{ marginBottom: "0.5rem", color: "white",marginTop: "100px" }}>
+          <h1 style={{ marginBottom: "0.5rem", color: "white", marginTop: "100px" }}>
             ספריית קורסים והדרכות
           </h1>
           <h3 style={{ color: "white", fontWeight: "normal" }}>
@@ -152,25 +154,23 @@ const CoursesPage = () => {
             />
           </div>
           <button
-
             onClick={handleSearch}
             style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
               backgroundColor: "#e0e0e0",
-              color: "black"
+              color: "black",
             }}
           >
             חיפוש
           </button>
           <button
-
             onClick={handleReset}
             style={{
               borderRadius: "30px",
               padding: "0.5rem 2rem",
               backgroundColor: "#e0e0e0",
-              color: "black"
+              color: "black",
             }}
           >
             אפס
@@ -178,12 +178,13 @@ const CoursesPage = () => {
         </div>
       </div>
 
+      {/* סינון + כרטיסים */}
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
+        {/* פילטרים */}
         <div
           style={{
             width: "20%",
             padding: "1rem",
-            boxSizing: "border-box",
             paddingTop: "7vh",
             backgroundColor: "rgb(243, 243, 243)",
           }}
@@ -228,7 +229,7 @@ const CoursesPage = () => {
                               ? selectedCategories.filter((c) => c !== category)
                               : [...selectedCategories, category];
                             setSelectedCategories(newSelection);
-                            applyFilters(newSelection, selectedLecturers, sortByDate);
+                            setStatus({ status: "SEARCH" });
                           }}
                           style={{ marginLeft: "6px" }}
                         />
@@ -254,7 +255,7 @@ const CoursesPage = () => {
                               ? selectedLecturers.filter((l) => l !== lecturer)
                               : [...selectedLecturers, lecturer];
                             setSelectedLecturers(newSelection);
-                            applyFilters(selectedCategories, newSelection, sortByDate);
+                            setStatus({ status: "SEARCH" });
                           }}
                           style={{ marginLeft: "6px" }}
                         />
@@ -271,9 +272,8 @@ const CoursesPage = () => {
                     fullWidth
                     value={sortByDate}
                     onChange={(e) => {
-                      const selectedDate = e.target.value;
-                      setSortByDate(selectedDate);
-                      applyFilters(selectedCategories, selectedLecturers, selectedDate);
+                      setSortByDate(e.target.value);
+                      setStatus({ status: "SEARCH" });
                     }}
                   />
                 )}
@@ -287,7 +287,7 @@ const CoursesPage = () => {
               setSelectedLecturers([]);
               setSelectedCategories([]);
               setSortByDate("");
-              applyFilters([], [], "");
+              setStatus({ status: "ALL" });
             }}
             sx={{
               marginTop: "0.5rem",
@@ -307,6 +307,7 @@ const CoursesPage = () => {
           </Button>
         </div>
 
+        {/* תצוגת קורסים */}
         <div
           style={{
             width: "75%",
@@ -314,7 +315,6 @@ const CoursesPage = () => {
             display: "flex",
             justifyContent: "space-around",
             flexWrap: "wrap",
-            // marginTop: "5vh",
             marginBottom: "20vh",
           }}
         >
