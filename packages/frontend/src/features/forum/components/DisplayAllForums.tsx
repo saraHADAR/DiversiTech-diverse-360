@@ -1,31 +1,35 @@
-import React, { useEffect, useState } from "react";
+// קובץ ממוזג: DisplayAllForums.tsx
+import React, { useEffect, useMemo, useState } from "react";
+import { jwtDecode } from "jwt-decode";
 import {
   useLazyGetAllForumsQuery,
-  useGetViewedForumIdsByUserQuery,
+  useGetViewedForumViewsByUserQuery,
+  useMarkForumViewedMutation,
 } from "../fourmApi";
-import ForumCard from "../components/ForumCard";
-import EditForum from "../components/EditForum";
 import { Forum } from "../forumTypes";
+import ForumCard from "./ForumCard";
+import EditForum from "./EditForum";
 import DeleteForm from "./deleteForm";
-import { jwtDecode } from 'jwt-decode';
 import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
 // import { User } from "firebase/auth";
 import {User} from '../../users/usersTypes'
 
+import { TextField } from "@mui/material";
+import { Console, log } from "console";
 
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
 }
+
 interface CustomJwtPayload {
   role: string;
-  id: string;
+  userId: string;
 }
 
 const LIMIT = 20;
-
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
@@ -45,16 +49,21 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] =
     useLazyGetAllForumsQuery();
 
-  const token = localStorage.getItem('token');
-  let userRole: string | null = null, userId: string | null = null;
+  const token = localStorage.getItem("token");
+  let userRole: string | null = null,
+    userId: string | null = null;
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
-    userId = decoded.id;
+    userId = decoded.userId;
+    console.log("userId",decoded.userId)
+
   }
 
-  const { data: viewedForumIds = [], isLoading: loadingViews, error: viewsError } =
-    useGetViewedForumIdsByUserQuery(userId ?? "", { skip: !userId });
+  const { data: forumViews = [], isLoading: loadingViews, refetch } =
+    useGetViewedForumViewsByUserQuery(userId ?? "", { skip: !userId });
+
+  const [markForumViewed] = useMarkForumViewedMutation();
 
   useEffect(() => {
     setOffset(0);
@@ -78,6 +87,59 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     if (userRole === "manager") setIsAdmin(true);
   }, [userRole]);
 
+  const forumToEdit = forums.find((f) => f.id === editingForumId) ?? null;
+  const forumToDelete = forums.find((f) => f.id === deleteForumId) ?? null;
+
+  const enriched = useMemo(() => {
+    return forums
+      .filter((f) => f.title.toLowerCase().includes(searchTerm.toLowerCase()))
+      .map((forum) => {
+        const forumView = forumViews.find((v) => v.forum_id === forum.id);
+        let hasUnread = false;
+        const last = forum.last_message_time ? Date.parse(forum.last_message_time) : 0;
+        const viewed = forumView?.viewed_at ? Date.parse(forumView.viewed_at) : 0;
+        hasUnread =
+          (forumView ? forumView.was_opened === false : true) &&
+          forum.last_message_sender_id !== userId &&
+          last > viewed;
+
+        const lastActivity = Math.max(
+          ...["last_message_time", "updated_at", "created_at"]
+            .map((key) => forum[key as keyof Forum])
+            .filter(Boolean)
+            .map((d) => Date.parse(d as string))
+        );
+
+        return { forum, forumView, hasUnread, lastActivity };
+      })
+      .sort((a, b) => {
+        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
+        return b.lastActivity - a.lastActivity;
+      });
+  }, [forums, searchTerm, forumViews, loadingViews]);
+
+  if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
+  if (pageError) return <p>שגיאה בטעינת פורומים</p>;
+
+  const handleForumClick = async (forum: Forum) => {
+    // debugger
+    if (!userId) return;
+    const now = new Date().toISOString();
+    try {
+      await markForumViewed({
+        forum_id: forum.id,
+        user_id: userId,
+        viewed_at: now,
+        was_opened: true,
+      }).unwrap();
+
+      await refetch();
+    } catch (e) {
+      console.error("שגיאה בסימון כנצפה:", e);
+    }
+    onSelectForum(forum);
+  };
+
   const handleLoadMore = () => {
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
@@ -90,49 +152,59 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleDeleteCancel = () => setDeleteForumId(null);
   const handleDropdownToggle = (index: number) =>
     setOpenDropdownIndex(openDropdownIndex === index ? null : index);
-  const handleViewDetails = (id: string) => navigate(`/forums/${id}`);
-
-  if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
-  if (pageError || viewsError) return <p>שגיאה בטעינת פורומים</p>;
-
-  const enriched = forums.map(f => ({
-    ...f,
-    wasOpened: viewedForumIds.includes(f.id),
-  }));
-
-  const filtered = enriched.filter(f =>
-    f.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const forumToEdit = forums.find(f => f.id === editingForumId) || null;
-  const forumToDelete = forums.find(f => f.id === deleteForumId) || null;
 
   return (
     <div>
-      <input
-        type="text"
+      <TextField
+        variant="outlined"
         placeholder="חפש פורום..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        style={{
-          width: "95%",
-          border: "1px solid #ccc",
-          borderRadius: "8px",
-          backgroundColor: "#f0f0f0",
-          padding: "10px",
-          marginBottom: "10px",
+        fullWidth
+        sx={{
+          "& .MuiOutlinedInput-root": {
+            borderRadius: "30px",
+            backgroundColor: "#f0f0f0",
+            paddingRight: "10px",
+            paddingLeft: "10px",
+            "& fieldset": {
+              borderColor: "#442063",
+            },
+            "&:hover fieldset": {
+              borderColor: "#6c3483",
+            },
+            "&.Mui-focused fieldset": {
+              borderColor: "#442063",
+              borderWidth: "2px",
+            },
+          },
+          input: {
+            textAlign: "right",
+            fontFamily: "Arial",
+          },
+          mb: 2,
         }}
       />
-
-      <div style={{ maxHeight: 500, overflowY: "auto" }}>
-        {filtered.map((forum, idx) => (
+      <div
+        style={{
+          maxHeight: "500px",
+          overflowY: "auto",
+          border: "1px solid #ccc",
+          padding: "10px",
+          borderRadius: "8px",
+          backgroundColor: "#f0f0f0",
+        }}
+      >
+        {enriched.map(({ forum, forumView, hasUnread }, idx) => (
           <div key={forum.id} style={{ marginBottom: 20 }}>
             <ForumCard
               forum={forum}
+              forumView={forumView}
+              hasUnread={hasUnread}
               onEditClick={() => handleEditClick(forum.id)}
-              onClick={() => onSelectForum(forum)}
+              onClick={() => handleForumClick(forum)}
               onDeleteClick={() => handleDeleteClick(forum.id)}
-              onViewDetails={handleViewDetails}
+              onViewDetails={() => navigate(`/forums/${forum.id}`)}
               isDropdownOpen={openDropdownIndex === idx}
               onDropdownToggle={() => handleDropdownToggle(idx)}
               getCreatererName={id => {
@@ -150,7 +222,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onCancel={handleEditCancel}
               onSave={handleEditCancel}
               userAcademicCycleId={userAcademicCycleId}
-              currentUserId={userId}
+              currentUserId={userId!}
               isAdmin={isAdmin}
             />
           </Modal>
@@ -159,7 +231,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         {deleteForumId && forumToDelete && (
           <DeleteForm
             forum={forumToDelete}
-            currentUserId={userId}
+            currentUserId={userId!}
             isAdmin={isAdmin}
             onsave={handleDeleteCancel}
           />

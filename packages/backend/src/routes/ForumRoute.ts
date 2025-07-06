@@ -6,7 +6,7 @@ import {
   getForumByExactTitle,
   updateForumPermissions,
   markViewed,
-  getViewedForumsByUser
+  getViewedForumsByUser,
 } from '../controllers/ForumController';
 
 const router: Router = express.Router();

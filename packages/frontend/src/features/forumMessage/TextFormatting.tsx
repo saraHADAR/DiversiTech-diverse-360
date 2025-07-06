@@ -25,8 +25,8 @@ export default function TextFormattingToolbar({
     <div
       style={{
         position: "absolute",
-        bottom: "90%",
-        right: "-115vh",
+        bottom:"2vh",
+        right: "-90vh",
         marginBottom: "0.5rem",
         display: "flex",
         gap: "0.5rem",
@@ -77,7 +77,7 @@ export default function TextFormattingToolbar({
         <div
           style={{
             position: "absolute",
-            top: "-130%",
+            top: "100%",
             left: "-10vh",
             background: "#fff",
             padding: "0.25rem 0.5rem",

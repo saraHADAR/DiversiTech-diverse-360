@@ -42,6 +42,9 @@ export const userService = {
     return data as User | null;
   },
 
+
+
+
   async createUser(newUser: Omit<User, "id">): Promise<void> {
   const userToInsert = {
     first_name: newUser.first_name,

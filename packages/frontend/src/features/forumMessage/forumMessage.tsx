@@ -79,6 +79,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
       <div style={{ borderTop: "1px solid #ccc", paddingTop: "1rem" }}>
         <MessageInput forumId={forum.id} onMessageSent={refetch} />
       </div>
+
     </div>
   );
 }

@@ -6,15 +6,19 @@ import AddForum from "../components/AddForum";
 import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
 import {
   useMarkForumViewedMutation,
-  useGetViewedForumIdsByUserQuery,
+  useGetViewedForumViewsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
+import ForumMessages from "features/forumMessage/forumMessage";
+import { textAlign } from "@mui/system";
+import { Button } from "@mui/material";
+import { jwtDecode } from "jwt-decode";
 
-import ForumMessages from "../../forumMessage/forumMessage";
-import ForumChat from "./ForumChat";
 
-
-import ForumSocket from "../forumSocket";
+interface CustomJwtPayload {
+  role: string;
+  userId: string;
+}
 
 export default function ForumPage() {
 
@@ -24,13 +28,25 @@ export default function ForumPage() {
     useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
       skip: !selectedForum?.id,
     });
-  const userId = useSelector((state: RootState) => state.auth.user?.id);
-  const { refetch: refetchViewedForums } = useGetViewedForumIdsByUserQuery(
+  // const userId = useSelector((state: RootState) => state.auth.user?.id);
+
+
+  const [markViewed] = useMarkForumViewedMutation();
+  const token = localStorage.getItem("token");
+  let userRole: string | null = null,
+    userId: string | null = null;
+  if (token) {
+    const decoded = jwtDecode<CustomJwtPayload>(token);
+    userRole = decoded.role;
+    userId = decoded.userId;
+    console.log("userId",decoded.userId)
+
+  }
+
+    const { refetch: refetchViewedForums } = useGetViewedForumViewsByUserQuery(
     userId ?? "",
     { skip: !userId }
   );
-  const [markViewed] = useMarkForumViewedMutation();
-
   useEffect(() => {
     const handleCloseForm = () => setShowForm(false);
     window.addEventListener("forumCreated", handleCloseForm);
@@ -39,14 +55,14 @@ export default function ForumPage() {
     };
   }, []);
 
-  const userAcademicCycleId = "12345"; // TODO: לקבל מהיוזר
+  let userAcademicCycleId = "12345"; // TODO: לקבל מהיוזר
 
   const handleSelectForum = async (forum: Forum) => {
     setSelectedForum(forum);
 
     if (userId && forum.id) {
       try {
-        await markViewed({ forum_id: forum.id, user_id: userId }).unwrap();
+        await markViewed({ forum_id: forum.id, user_id: userId as string, viewed_at: new Date().toISOString(), was_opened: true }).unwrap();
         await refetchViewedForums();
       } catch (error: any) {
         console.error("שגיאה בסימון פורום כנצפה:", error.message);
@@ -55,22 +71,19 @@ export default function ForumPage() {
   };
 
   return (
-    <div style={{
-      display: "flex", margin: 0, padding: 0,
-      flexDirection: "column", gap: 0
-    }}>
-      <ForumSocket />
+    <div style={{ display: "flex", margin: 0, padding: 0, flexDirection: "column", gap: 0 }}>
       <div
         style={{
-          height: "100%",
+          height: "110%",
           gap: 0,
           color: "#DE1380",
-          background: "black",
           boxShadow: "none",
+          backgroundImage: 'url("/images/home.png")'
         }}
       >
-        <h2> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
+        <h2 style={{ textAlign: "center", color: "white" }}> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
       </div>
+
       <div
         style={{
           width: "100%",
@@ -80,36 +93,48 @@ export default function ForumPage() {
           direction: "rtl",
           boxShadow: "none",
           background: "#fff",
-          border: "2.5px solid #18181b",
+
+
         }}
       >
         {/* ימין - פורומים */}
         <div
           style={{
+
             flex: 1,
             padding: "1rem",
             borderLeft: "1px solid #eee",
-            backgroundColor: "#fafbfc",
+            backgroundColor: "#f5f5f5",
             position: "relative",
           }}
         >
           <div style={{ marginBottom: "1rem" }}>
-            <button
+
+
+            <Button
               onClick={() => setShowForm(true)}
-              style={{
-                width: "90%",
+              fullWidth
+              sx={{
                 padding: "0.75rem 1.25rem",
-                backgroundColor: "#DE1380",
-                color: "#fff",
-                border: "none",
-                borderRadius: "8px",
+                borderRadius: "30px",
                 fontSize: "1rem",
-                cursor: "pointer",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                color: "#fff",
+                backgroundColor: "#442063",
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "1rem center",
+                backgroundSize: "24px",
+                paddingRight: "3rem", // מקום לאייקון בצד ימין
+                textAlign: "right",
+                fontFamily: "Arial",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                "&:hover": {
+                  backgroundColor: "#5b2a83",
+                },
               }}
             >
               צור פורום חדש
-            </button>
+            </Button>
+
           </div>
 
           <DisplayAllForums
@@ -121,23 +146,67 @@ export default function ForumPage() {
         {/* שמאל - תוכן הפורום */}
         <div
           style={{
+
             flex: 2,
             display: "flex",
             flexDirection: "column",
-            padding: "1rem",
-            backgroundColor: "#fff",
+            backgroundColor: "#f0f0f5",
             color: "#222",
             overflow: "hidden",
+
           }}
         >
 
-   
-{selectedForum ? (
-  <ForumChat forumId={selectedForum.id} />
-) : (
-  <p>בחרי פורום מהצד הימני כדי לצפות בהודעות</p>
-)}
-
+          {selectedForum ? (
+            <ForumMessages forum={selectedForum} />
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                height: "100%",
+                gap: "24px",
+                backgroundColor: "#f0f0f5",
+                borderRadius: "20px",
+                padding: "40px",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "5rem",
+                  opacity: 0.3,
+                  background: "linear-gradient(135deg, #442063, #6B2C91)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.1))",
+                }}
+              >
+                💬
+              </div>
+              <div style={{ textAlign: "center" }}>
+                <p
+                  style={{
+                    fontSize: "1.3rem",
+                    margin: "0 0 8px 0",
+                    fontWeight: "600",
+                    color: "#495057",
+                  }}
+                > לא נבחר פורום</p>
+                <p
+                  style={{
+                    fontSize: "1rem",
+                    margin: 0,
+                    opacity: 0.7,
+                    color: "#6c757d",
+                  }}
+                >
+                  בחרי פורום מהצד הימני כדי לשוחח
+                </p>
+              </div>
+            </div>
+          )}
 
         </div >
 

@@ -8,6 +8,7 @@ import { jwtDecode } from "jwt-decode";
 import  { useState } from "react";
 import EmojiPicker from "emoji-picker-react";
 import { toast } from "react-toastify";
+import { useRef, useEffect } from "react";
 
 const token = localStorage.getItem("token");
 
@@ -32,6 +33,24 @@ type DecodedToken = {
 
 export default function CreateForumForm() {
 
+
+  const emojiPickerRef = useRef<HTMLDivElement | null>(null);
+
+// סגירה בלחיצה מחוץ לפיקר
+useEffect(() => {
+  function handleClickOutside(event: MouseEvent) {
+    if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+      setShowEmojiPicker(false);
+    }
+  }
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
+
   let userRole: string | null = null;
   let userId: string | null = null;
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -40,13 +59,11 @@ export default function CreateForumForm() {
   if (token) {
     const decodedToken = jwtDecode<DecodedToken>(token);
     userRole = decodedToken.role;
-    userId = decodedToken.id;
+    userId = decodedToken.userId;
+    console.log("userId",userId)
   }
 
-if (token) {
-  const decodedToken = jwtDecode<DecodedToken>(token);
-  userId = decodedToken.id;
-}
+
 
   const [createForum] = useCreateForumMutation();
 
@@ -66,18 +83,23 @@ if (token) {
 
   const onSubmit = async (data: ForumFormValues) => {
     window.dispatchEvent(new Event("forumCreated"));
-    const newForum: Forum = {
+    if(userId==undefined)
+      console.log("userId not found")
+else{
+   const newForum: Forum = {
       id: "",
       title: data.title,
       description: data.description ?? "",
-      created_by_user_id: userId!,
+      created_by_user_id: userId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
+      last_message_time: new Date().toISOString(),
       Forum_Permissions: {
         isPublic: data.isPublic,
         allowedUserIds: data.allowedUserIds,
         academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
       },
+      // last_message_time: new Date().toISOString(),
     };
 
     try {
@@ -89,10 +111,11 @@ if (token) {
       console.error(e);
      toast.error("שגיאה ביצירת הפורום");
     }
-  };
+  }};
 
   return (
   <FormProvider {...methods}>
+    <h2 style={{textAlign:"center"}}>צור פורום משלך!</h2>
     <form
       onSubmit={handleSubmit(onSubmit)}
       style={{
@@ -102,9 +125,9 @@ if (token) {
         direction: "rtl",
         fontFamily: "Arial, sans-serif",
       }}
-    ><br></br>
+    >
        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
-                <span style={{ fontWeight: 500 }}>שם הפורום</span>
+                <span style={{  fontWeight: "600", fontSize: "1.1rem" }}>שם הפורום:</span>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", position: "relative" }}>
                   <div style={{
                     width: "40px",
@@ -137,7 +160,9 @@ if (token) {
                 </div>
       
                 {showEmojiPicker && (
-                  <div style={{
+                  <div
+                   ref={emojiPickerRef} 
+                  style={{
                     position: "absolute",
                     top: "calc(100% + 10px)",
                     zIndex: 999,
@@ -181,7 +206,7 @@ if (token) {
         style={{
           padding: "0.9rem",
           fontSize: "1.1rem",
-           backgroundColor: "#DE1380",
+           backgroundColor: "#442063",
           color: "white",
           border: "none",
           borderRadius: "8px",
