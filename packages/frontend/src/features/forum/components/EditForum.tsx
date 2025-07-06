@@ -115,6 +115,7 @@ useEffect(() => {
         created_by_user_id: forum.created_by_user_id,
         created_at: forum.created_at,
         updated_at: new Date().toISOString(),
+        last_message_time: forum.last_message_time,
         Forum_Permissions: {
           isPublic: data.isPublic,
           allowedUserIds: data.allowedUserIds,
