@@ -14,7 +14,7 @@ const jobApiSlice = apiSlice.injectEndpoints({
         }),
 
         createJob: builder.mutation<
-        any, // או string, אם את מחזירה רק id מהשרת
+        Job,
         Pick<Job, "title" | "description" | "location" | "requirements">
       >({
         query: (newJob) => ({
@@ -23,7 +23,8 @@ const jobApiSlice = apiSlice.injectEndpoints({
           body: newJob,
         }),
         invalidatesTags: ["Job"]
-    }),
+      }),
+      
 
         updateJob: builder.mutation<Job, Job>({
             query: (updateJob) => ({

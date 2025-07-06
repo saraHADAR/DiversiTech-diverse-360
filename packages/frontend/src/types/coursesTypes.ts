@@ -21,7 +21,11 @@ export interface Course {
   videoPath?: string;   
   imageUrl: string  
 }
-
+export interface GenerateCourseImageOptions {
+  subject: string;
+  description: string;
+  prompt: string;
+}
 export interface OPTIONS {
   status: "ALL" | "SEARCH";
 }

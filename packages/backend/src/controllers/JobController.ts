@@ -5,107 +5,140 @@ import { Job } from '../models/JobModel';
 import { jobService } from "../services/JobService";
 import { z } from "zod";
 
-
-export const jobSchema = z.object({
+const jobSchema = z.object({
   title: z.string().min(2),
   description: z.string().min(10),
   location: z.string().min(2),
   requirements: z.string().min(5),
+  workMode: z.enum(["מרחוק", "היברידי", "משרד"]).optional(),
+  isActive: z.boolean().optional(),
 });
 
 export class JobController {
-
-    // שליפת כל המשרות
-    async getAllJobs(req: Request, res: Response): Promise<void> {
-        try {
-            const jobs: Job[] = await jobService.getAllJobs();
-            res.status(200).json(jobs);
-        } catch (err: any) {
-            console.error("Error fetching all jobs:", err);
-            res.status(500).json({ error: err.message || "Internal server error" });
-        }
+  // שליפת כל המשרות
+  async getAllJobs(req: Request, res: Response): Promise<void> {
+    try {
+      const jobs: Job[] = await jobService.getAllJobs();
+      res.status(200).json(jobs);
+    } catch (err: any) {
+      console.error("Error fetching all jobs:", err);
+      res.status(500).json({ error: err.message || "Internal server error" });
     }
-
-    // עדכון משרה לפי ID
-     async updateJob(req: Request, res: Response): Promise<void> {
-        const { id } = req.params;
-        const updatedData = req.body;
-
-        try {
-            if (!id || typeof id !== 'string') {
-                res.status(400).json({ message: 'Invalid job id' });
-                return;
-            }
-            if ('isActive' in updatedData) {
-                updatedData.iActive = updatedData.isActive;
-                delete updatedData.isActive;
-            }
-        const updatedJob: Job = await jobService.updateJob(id, updatedData);
-
-res.status(200).json({
-    message: 'המשרה עודכנה בהצלחה',
-    data: updatedJob
-});
-
-
-            if (!updatedJob || updatedJob== null) {
-                res.status(404).json({ message: `משרה עם מזהה ${id} לא נמצאה` });
-                return;
-            }
-
-            // res.status(200).json({
-            //     message: 'המשרה עודכנה בהצלחה',
-            //     data: updatedJob
-            // });
-        } catch (error: any) {
-            if (error.message && error.message.includes('לא נמצאה')) {
-                res.status(404).json({ message: error.message });
-            } else {
-                console.error('Error updating job:', error);
-                res.status(500).json({ message: error.message || 'Internal server error' });
-            }
-        }
-    }
-//  יצירת משרה חדשה
-async createJob (req: Request, res: Response): Promise<void> {
-  const parsed = jobSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.errors });
-    return;
   }
 
-  const { title, description, location, requirements } = parsed.data;
+  // שליפת משרה לפי ID
+  async getJobById(req: Request, res: Response): Promise<void> {
+    const { id } = req.params;
 
-  const id = uuidv4();
-  const newJob = {
-    id,
-    title,
-    description,
-    location,
-    requirements,
-    createdAt: new Date(),
-    isActive: true,
-  };
+    try {
+      if (!id || typeof id !== 'string') {
+        res.status(400).json({ message: 'Invalid job id' });
+        return;
+      }
 
-  const { data, error } = await supabase.from('jobs').insert([newJob]);
+      const job: Job | null = await jobService.getJobById(id);
+      if (!job) {
+        res.status(404).json({ message: 'Job not found' });
+        return;
+      }
 
-  if (error) {
-    console.error('שגיאה ביצירת משרה:', error);
-    res.status(500).json({ error: 'Error creating job', details: error.message });
-    return;
+      res.status(200).json(job);
+    } catch (error: any) {
+      console.error('Error fetching job by ID:', error);
+      res.status(500).json({ message: error.message || 'Internal server error' });
+    }
   }
 
-  res.status(201).json(data?.[0]);
-}
-// מחיקת משרה לפי ID
- async deleteJob(req: Request, res: Response) {
+  // יצירת משרה חדשה (מתוקנת)
+  async createJob(req: Request, res: Response): Promise<void> {
+    const parsed = jobSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors });
+      return;
+    }
+
+    const {
+      title,
+      description,
+      location,
+      requirements,
+      workMode = "מרחוק",
+      isActive = true,
+    } = parsed.data;
+
+    const id = uuidv4();
+    const createdAt = new Date();
+
+    const newJob = {
+      id,
+      title,
+      description,
+      location,
+      requirements,
+      workMode,
+      isActive,
+      createdAt,
+    };
+
+    const { data, error } = await supabase.from("jobs").insert([newJob]);
+
+    if (error) {
+      console.error("שגיאה ביצירת משרה:", error);
+      res.status(500).json({ error: "Error creating job", details: error.message });
+      return;
+    }
+
+    res.status(201).json(data?.[0]);
+  }
+
+  // עדכון משרה לפי ID
+  async updateJob(req: Request, res: Response): Promise<void> {
+    const { id } = req.params;
+    const updatedData = req.body;
+
+    try {
+      if (!id || typeof id !== 'string') {
+        res.status(400).json({ message: 'Invalid job id' });
+        return;
+      }
+
+      if ('isActive' in updatedData) {
+        updatedData.iActive = updatedData.isActive;
+        delete updatedData.isActive;
+      }
+
+      const updatedJob: Job | null = await jobService.updateJob(id, updatedData);
+
+      if (!updatedJob) {
+        res.status(404).json({ message: `משרה עם מזהה ${id} לא נמצאה` });
+        return;
+      }
+
+      res.status(200).json({
+        message: 'המשרה עודכנה בהצלחה',
+        data: updatedJob
+      });
+
+    } catch (error: any) {
+      if (error.message && error.message.includes('לא נמצאה')) {
+        res.status(404).json({ message: error.message });
+      } else {
+        console.error('Error updating job:', error);
+        res.status(500).json({ message: error.message || 'Internal server error' });
+      }
+    }
+  }
+
+  // מחיקת משרה לפי ID
+  async deleteJob(req: Request, res: Response): Promise<void> {
     try {
       const id = req.params.id;
       const success = await jobService.deleteJob(id);
-      if (!success)
-        return res.status(404).json({ success: false, message: "job not found" });
-      res.json({ success: true, message: "User deleted" });
+      if (!success) {
+         res.status(404).json({ success: false, message: "job not found" });
+      }
+      res.json({ success: true, message: "Job deleted" });
     } catch (error: unknown) {
       if (error instanceof Error) {
         res.status(500).json({ success: false, message: error.message });
@@ -114,28 +147,4 @@ async createJob (req: Request, res: Response): Promise<void> {
       }
     }
   }
-// שליפת משרה לפי Id
-async getJobById(req: Request, res: Response): Promise<void> {
-    const { id } = req.params;
-
-    try {
-        if (!id || typeof id !== 'string') {
-            res.status(400).json({ message: 'Invalid job id' });
-            return;
-        }
-
-        const job: Job | null = await jobService.getJobById(id);
-        if (!job) {
-            res.status(404).json({ message: 'Job not found' });
-            return;
-        }
-
-        res.status(200).json(job);
-    } catch (error: any) {
-        console.error('Error fetching job by ID:', error);
-        res.status(500).json({ message: error.message || 'Internal server error' });
-    }
 }
-}
-
-

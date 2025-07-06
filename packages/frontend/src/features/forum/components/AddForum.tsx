@@ -8,6 +8,7 @@ import { jwtDecode } from "jwt-decode";
 import  { useState } from "react";
 import EmojiPicker from "emoji-picker-react";
 import { toast } from "react-toastify";
+import { useRef, useEffect } from "react";
 
 const token = localStorage.getItem("token");
 
@@ -31,6 +32,24 @@ type DecodedToken = {
 
 
 export default function CreateForumForm() {
+
+
+  const emojiPickerRef = useRef<HTMLDivElement | null>(null);
+
+// סגירה בלחיצה מחוץ לפיקר
+useEffect(() => {
+  function handleClickOutside(event: MouseEvent) {
+    if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+      setShowEmojiPicker(false);
+    }
+  }
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
 
   let userRole: string | null = null;
   let userId: string | null = null;
@@ -93,6 +112,7 @@ if (token) {
 
   return (
   <FormProvider {...methods}>
+    <h2 style={{textAlign:"center"}}>צור פורום משלך!</h2>
     <form
       onSubmit={handleSubmit(onSubmit)}
       style={{
@@ -102,9 +122,9 @@ if (token) {
         direction: "rtl",
         fontFamily: "Arial, sans-serif",
       }}
-    ><br></br>
+    >
        <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
-                <span style={{ fontWeight: 500 }}>שם הפורום</span>
+                <span style={{  fontWeight: "600", fontSize: "1.1rem" }}>שם הפורום:</span>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", position: "relative" }}>
                   <div style={{
                     width: "40px",
@@ -137,7 +157,9 @@ if (token) {
                 </div>
       
                 {showEmojiPicker && (
-                  <div style={{
+                  <div
+                   ref={emojiPickerRef} 
+                  style={{
                     position: "absolute",
                     top: "calc(100% + 10px)",
                     zIndex: 999,
@@ -181,7 +203,7 @@ if (token) {
         style={{
           padding: "0.9rem",
           fontSize: "1.1rem",
-           backgroundColor: "#DE1380",
+           backgroundColor: "#442063",
           color: "white",
           border: "none",
           borderRadius: "8px",

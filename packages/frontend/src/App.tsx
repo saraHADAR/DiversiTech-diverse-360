@@ -29,8 +29,10 @@ import Modal from './globalComponents/ui/Modal';
 
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
-import ProfileMenu from 'features/auth/ProfileMenu';  
+import ProfileMenu from 'features/auth/ProfileMenu';
+import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
+import UsersList from 'features/userss/UsersList';
 
 function App() {
   const navigate = useNavigate();
@@ -51,7 +53,7 @@ function App() {
   return (
     <>
       <nav className={location.pathname === '/courses' ? 'main-nav transparent' : 'main-nav'}>
-      <ProfileMenu />
+        <ProfileMenu />
         {isLoggedIn ? (
           <>
             <Link to="/">דף הבית</Link>
@@ -81,42 +83,42 @@ function App() {
           </>
         )}
       </nav>
-      <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-      <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/signup" element={null} />
-            {/* <Route path="/login" element={null} /> */}
-            <Route path="/ForumPage" element={<CreateForumPage />} />
-            <Route path="/forums/:id" element={<ForumDetailsPage />} />
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route path="/courses/:title" element={<VideoReveal />} />
 
-            <Route path="/jobs"  element={ <SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider> }/>
+          <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/signup" element={null} />
+              <Route path="/login" element={null} />
+              <Route path="/ForumPage" element={<CreateForumPage />} />
+              <Route path="/forums/:id" element={<ForumDetailsPage />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/courses/:title" element={<VideoReveal />} />
+              <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
+              <Route path="/projects/:id" element={<ProjectPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              {/* <Route path="/profile" element={<ProfilePage />} /> */}
+              {user?.role === "manager" && (
+                <Route path="/admin" element={<AdminPage />}>
+                  <Route index element={<div></div>} />
+                  <Route path="jobs" element={<JobsAdminPage />} />
+                  <Route path="courses" element={<CoursesAdmin />} />
+                  <Route path="carousels" element={<CarouselAdmin />} />
+                  <Route path="projectsAdmin" element={<ProjectsAdmin />} />
+                  <Route path="users" element={<UsersList />} />
 
+                </Route>
+              )}
+            </Routes>
+          </main>
+          <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
+          <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
+          <footer>
+            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+          </footer>
+          <ToastContainer />
+        </>
 
-
-            <Route path="/projects/:id" element={<ProjectPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            {/* <Route path="/profile" element={<ProfilePage />} /> */}
-            {user?.role === "manager" && (
-              <Route path="/admin" element={<AdminPage />}>
-                <Route index element={<div></div>} />
-                <Route path="jobs" element={<JobsAdminPage />} />
-                <Route path="courses" element={<CoursesAdmin />} />
-                <Route path="carousels" element={<CarouselAdmin />} />
-                <Route path="projectsAdmin" element={<ProjectsAdmin />} />
-              </Route>
-            )}
-          </Routes>
-      </main>
-      <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
-      <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
-      <footer>
-        <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-      </footer>
-      <ToastContainer />
-    </>
-  );
+        );
 }
 
-export default App;
+        export default App;

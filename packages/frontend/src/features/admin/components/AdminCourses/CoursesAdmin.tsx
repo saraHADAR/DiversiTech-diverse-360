@@ -5,17 +5,7 @@ import EditCourseForm from "./EditCourseForm";
 import CoursesTable from "./CoursesTable";
 import AddVideoToCourseForm from "./AddVideoToCourseForm";
 import { useGetVideosByCourseIdQuery } from "../../videosApiSlice";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  Button,
-  CircularProgress,
-  Box,
-  Typography,
-  ThemeProvider,
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, IconButton, Button, CircularProgress, Box, Typography, ThemeProvider } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
 import { styles, adminTheme } from "../../../../styles/courses/admin/coursesAdmin.styles";
@@ -32,103 +22,109 @@ const CoursesAdmin: React.FC = () => {
     { skip: !editCourse }
   );
 
-  const handleEditCourse = (course: Course) => setEditCourse(course);
-  const handleAddVideo = (course_id: string, courseName: string) => setAddVideoData({ course_id, courseName });
-  const handleCreateClose = () => setCreateOpen(false);
-  const handleEditClose = () => setEditCourse(null);
-  const handleAddVideoClose = () => setAddVideoData(null);
-
   return (
     <ThemeProvider theme={adminTheme}>
-      <Box sx={styles.rootContainer}>
-        <Box sx={styles.headerBox}>
-          <Typography variant="h3" component="h1" sx={styles.headerTitle}>
-            ניהול קורסים
+      <Box sx={styles.container}>
+        <Box sx={styles.header}>
+          <Typography variant="h3" sx={styles.title}>ניהול קורסים</Typography>
+          <Typography variant="h6" sx={styles.subtitle}>
+            מערכת ניהול מתקדמת לקורסי וידאו - עיצוב טכנולוגי מקצועי
           </Typography>
-          <Typography variant="h6" sx={styles.headerSubtitle}>
-            מערכת ניהול מתקדמת לקורסים וידאו
-          </Typography>
-          <Box sx={styles.addCourseButtonWrapper}>
-            <Button
-              variant="contained"
-              size="large"
-              startIcon={<AddIcon />}
-              onClick={() => setCreateOpen(true)}
-              sx={styles.addCourseButton}
-            >
-              הוסף קורס חדש
-            </Button>
-          </Box>
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<AddIcon />}
+            onClick={() => setCreateOpen(true)}
+            sx={styles.addButton}
+          >
+            הוסף קורס חדש
+          </Button>
         </Box>
 
         <CoursesTable
-          onEdit={handleEditCourse}
-          onAddVideo={handleAddVideo}
+          onEdit={setEditCourse}
+          onAddVideo={(id, name) => setAddVideoData({ course_id: id, courseName: name })}
           onManageVideos={setSelectedCourseForVideos}
         />
 
-        <Dialog open={createOpen} onClose={handleCreateClose} fullWidth maxWidth="sm" PaperProps={{ sx: styles.dialogPaper }}>
+        {/* יצירת קורס */}
+        <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="sm">
           <DialogTitle sx={styles.dialogTitle}>
-            <Typography variant="h6" component="div" sx={styles.dialogTitleText}>צור קורס חדש</Typography>
-            <IconButton aria-label="close" onClick={handleCreateClose} sx={styles.closeButton}><CloseIcon /></IconButton>
+            <Box sx={styles.dialogTitleBox}>
+              <Typography variant="h6" sx={styles.dialogTitleText}>צור קורס חדש</Typography>
+              <IconButton onClick={() => setCreateOpen(false)}><CloseIcon /></IconButton>
+            </Box>
           </DialogTitle>
           <DialogContent dividers sx={styles.dialogContent}>
-            <CreateCourseForm onSuccess={handleCreateClose} />
+            <CreateCourseForm onSuccess={() => setCreateOpen(false)} />
           </DialogContent>
         </Dialog>
 
-        <Dialog open={!!editCourse} onClose={handleEditClose} fullWidth maxWidth="md" PaperProps={{ sx: styles.editDialogPaper }}>
-          <DialogTitle sx={styles.editDialogTitle}>
-            <Typography variant="h6" component="div" sx={styles.editDialogTitleText}>ערוך קורס</Typography>
-            <IconButton aria-label="close" onClick={handleEditClose} sx={styles.editCloseButton}><CloseIcon /></IconButton>
+        {/* עריכת קורס */}
+        <Dialog open={!!editCourse} onClose={() => setEditCourse(null)} fullWidth maxWidth="md">
+          <DialogTitle sx={styles.dialogTitle}>
+            <Box sx={styles.dialogTitleBox}>
+              <Typography variant="h6" sx={styles.dialogTitleText}>ערוך קורס</Typography>
+              <IconButton onClick={() => setEditCourse(null)}><CloseIcon /></IconButton>
+            </Box>
           </DialogTitle>
-          <DialogContent dividers sx={styles.editDialogContent}>
-            {editCourse && (isVideosLoading ? (
-              <Box sx={styles.loadingBox}><CircularProgress sx={{ color: "#667eea" }} /></Box>
-            ) : (
-              <EditCourseForm
-                editCourse={editCourse}
-                videos={courseVideos || []}
-                setEditCourse={setEditCourse}
-                onSuccess={handleEditClose}
-              />
-            ))}
+          <DialogContent dividers sx={styles.dialogContent}>
+            {editCourse && (
+              isVideosLoading ? (
+                <Box textAlign="center" py={4}><CircularProgress sx={styles.loader} /></Box>
+              ) : (
+                <EditCourseForm
+                  editCourse={editCourse}
+                  videos={courseVideos || []}
+                  setEditCourse={setEditCourse}
+                  onSuccess={() => setEditCourse(null)}
+                />
+              )
+            )}
           </DialogContent>
         </Dialog>
 
-        <Dialog open={!!addVideoData} onClose={handleAddVideoClose} fullWidth maxWidth="sm" PaperProps={{ sx: styles.editDialogPaper }}>
-          <DialogTitle sx={styles.editDialogTitle}>
-            <Typography variant="h6" component="div" sx={styles.editDialogTitleText}>הוסף וידאו לקורס</Typography>
-            <IconButton aria-label="close" onClick={handleAddVideoClose} sx={styles.editCloseButton}><CloseIcon /></IconButton>
+        {/* הוספת וידאו */}
+        <Dialog open={!!addVideoData} onClose={() => setAddVideoData(null)} fullWidth maxWidth="sm">
+          <DialogTitle sx={styles.dialogTitle}>
+            <Box sx={styles.dialogTitleBox}>
+              <Typography variant="h6" sx={styles.dialogTitleText}>הוסף וידאו לקורס</Typography>
+              <IconButton onClick={() => setAddVideoData(null)}><CloseIcon /></IconButton>
+            </Box>
           </DialogTitle>
-          <DialogContent dividers sx={styles.editDialogContent}>
+          <DialogContent dividers sx={styles.dialogContent}>
             {addVideoData && (
               <AddVideoToCourseForm
                 course_id={addVideoData.course_id}
                 courseName={addVideoData.courseName}
-                onSuccess={handleAddVideoClose}
-                onCancel={handleAddVideoClose}
+                onSuccess={() => setAddVideoData(null)}
+                onCancel={() => setAddVideoData(null)}
               />
             )}
           </DialogContent>
         </Dialog>
 
-        <Dialog open={!!selectedCourseForVideos} onClose={() => setSelectedCourseForVideos(null)} fullWidth maxWidth="md" PaperProps={{ sx: styles.videosDialogPaper }}>
-          <DialogTitle sx={styles.videosDialogTitle}>
-            <span>ניהול סרטונים - {selectedCourseForVideos?.title}</span>
-            <Box>
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={() => selectedCourseForVideos && setAddVideoData({ course_id: selectedCourseForVideos.id, courseName: selectedCourseForVideos.title })}
-                sx={styles.manageAddVideoButton}
-              >
-                הוסף סרטון
-              </Button>
-              <IconButton aria-label="close" onClick={() => setSelectedCourseForVideos(null)} sx={styles.videosCloseButton}><CloseIcon /></IconButton>
+        {/* ניהול סרטונים */}
+        <Dialog open={!!selectedCourseForVideos} onClose={() => setSelectedCourseForVideos(null)} fullWidth maxWidth="md">
+          <DialogTitle sx={styles.dialogTitle}>
+            <Box sx={styles.dialogTitleBox}>
+              <Typography variant="h6" sx={styles.dialogTitleText}>
+                ניהול סרטונים - {selectedCourseForVideos?.title}
+              </Typography>
+              <Box>
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={() => selectedCourseForVideos && setAddVideoData({ course_id: selectedCourseForVideos.id, courseName: selectedCourseForVideos.title })}
+                  sx={styles.manageVideoButton}
+                >
+                  הוסף סרטון
+                </Button>
+                <IconButton onClick={() => setSelectedCourseForVideos(null)}><CloseIcon /></IconButton>
+              </Box>
             </Box>
           </DialogTitle>
-          <DialogContent dividers>
+          <DialogContent dividers sx={styles.dialogContent}>
             {selectedCourseForVideos && <VideoListForCourse courseId={selectedCourseForVideos.id} />}
           </DialogContent>
         </Dialog>

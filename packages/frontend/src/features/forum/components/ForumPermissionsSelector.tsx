@@ -13,8 +13,9 @@ const ForumPermissionsSelector: React.FC = () => {
 
   return (
     <div style={{ direction: "rtl" }}>
-      <label>
+      <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>
         הרשאות גישה:
+        <br/>
         <select {...register("accessType")}
           style={{ marginTop: "0.5rem", padding: "0.5rem", borderRadius: "8px" }}
         >

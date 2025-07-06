@@ -92,26 +92,18 @@ export const videoService = {
     oldFilePath?: string,
     fileType: 'video' | 'audio' = 'video'
   ): Promise<CourseVideo[]> {
-    // אם יש קובץ חדש, נמחק את הישן מה־Storage ונעלה את החדש
     if (newFileBuffer && originalFileName && oldFilePath) {
-      // מחיקת הקובץ הישן
       const rem = await supabase.storage
         .from(STORAGE_BUCKETS[fileType])
         .remove([oldFilePath]);
       if (rem.error) throw rem.error;
-
-      // יצירת נתיב חדש עם סיומת
       const ext = originalFileName.split('.').pop();
       const filePath = `${id}-${Date.now()}.${ext}`;
       const contentType = CONTENT_TYPES[ext?.toLowerCase() || ''] || 'application/octet-stream';
-
-      // העלאת הקובץ החדש
       const up = await supabase.storage
         .from(STORAGE_BUCKETS[fileType])
         .upload(filePath, newFileBuffer, { contentType, upsert: true });
       if (up.error) throw up.error;
-
-      // עדכון הנתיב בעדכון הנתונים
       (updatedData as any).video_path = filePath;
     }
 
