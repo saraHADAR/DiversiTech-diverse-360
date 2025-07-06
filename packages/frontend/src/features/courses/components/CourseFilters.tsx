@@ -1,11 +1,9 @@
-import React from 'react'
-
 const CourseFilters = () => {
   return (
-    <div>
-      
+    <div role="region" aria-label="filters">
+      {/* future filters UI */}
     </div>
-  )
-}
+  );
+};
 
 export default CourseFilters

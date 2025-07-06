@@ -141,7 +141,7 @@ const LogoCarouselAdminTable: React.FC = () => {
               ))}
             </Box>
           ) : (
-            <TableContainer component={Paper} sx={{ mt: 4 }}>
+            <TableContainer component={Paper} sx={styles.tableContainer}>
               <Table>
                 <TableHead>
                   <TableRow>
