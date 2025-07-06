@@ -20,7 +20,9 @@ const forumMessageApiSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: newMessage,
       }),
-      invalidatesTags: ["ForumMessage"],
+      // invalidatesTags: ["ForumMessage"],
+        invalidatesTags: ["ForumMessage", "Forum"], // הוסיפי גם Forum!
+
     }),
 
     updateForumMessage: builder.mutation<ForumMessage, Partial<Omit<ForumMessage, 'id'>> & { id: string }>({
