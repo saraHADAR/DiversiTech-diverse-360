@@ -133,14 +133,16 @@ useEffect(() => {
 
   return (
     <FormProvider {...methods}>
+      <h2 style={{textAlign:"center"}}>עדכון פורום</h2>
       <form
         onSubmit={methods.handleSubmit(onSubmit)}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "1rem",
-          position: "relative",
-        }}
+style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "1.5rem",
+        direction: "rtl",
+        fontFamily: "Arial, sans-serif",
+      }}
       >
         <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
           <span style={{ fontWeight: 500 }}>שם הפורום</span>
@@ -195,12 +197,13 @@ useEffect(() => {
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-          <span style={{ fontWeight: 500 }}>תיאור</span>
+          <span style={{ fontWeight: 500 , }}>תיאור</span>
           <textarea
             {...methods.register("description")}
             rows={3}
             placeholder="כמה מילים על מה הפורום עוסק..."
             style={{
+              fontFamily:"Arial",
               padding: "0.75rem 1rem",
               border: "1px solid #ccc",
               borderRadius: "8px",
