@@ -155,8 +155,38 @@ const VideoReveal = () => {
   };
 
   if (isLoading) return <div>טוען...</div>;
-  if (isError || !videos || videos.length === 0) return <div>לא נמצאו סרטונים.</div>;
 
+  if (isError || !videos || videos.length === 0) {
+    return (
+      <div
+        style={{
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "1rem",
+          backgroundColor: "#f7f4fc",
+        }}
+      >
+        <h2 style={{ color: "#6d3c98" }}>אין סרטונים זמינים לקורס זה</h2>
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            color: "white",
+            border: "none",
+            padding: "10px 16px",
+            borderRadius: "8px",
+            cursor: "pointer",
+            fontSize: "1rem",
+            backgroundColor: "#6d3c98",
+          }}
+        >
+          ← חזור לקורסים
+        </button>
+      </div>
+    );
+  }
   return (
     <>
       <div style={{
@@ -185,7 +215,7 @@ const VideoReveal = () => {
               backgroundColor: "#fff",
               borderBottom: "1px solid #ccc",
               zIndex: 1,
-              marginTop: "30px",
+              // marginTop: "30px",
               marginRight: "-17px",
             }}
           >
@@ -218,8 +248,7 @@ const VideoReveal = () => {
             }}
           >
             <div style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#4b2a6a", textAlign: "center" }}>
-              עוד סרטונים בנושא
-            </div>
+              סרטונים נוספים בקורס            </div>
 
             {thumbnails.map((thumb, index) => {
               const isCurrent = index === currentIndex;
@@ -231,7 +260,7 @@ const VideoReveal = () => {
                   onClick={() => goToIndex(index)}
                   style={{
                     width: "100%",
-                    height: "16vh",
+                    aspectRatio: "16 / 9", // יחס קלאסי לווידאו
                     objectFit: "cover",
                     border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
                     cursor: "pointer",
@@ -297,7 +326,7 @@ const VideoReveal = () => {
               display: "flex",
               justifyContent: "center",
               gap: "1rem",
-              marginLeft: "16vw",
+              marginLeft: "28vw",
             }}
           >
             <button
