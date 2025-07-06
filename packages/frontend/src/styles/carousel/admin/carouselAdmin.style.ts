@@ -37,10 +37,6 @@ export const styles = {
     color: "#442063",
     border: "1px solid #442063",
     '&:hover': {
-<<<<<<< HEAD
-      backgroundColor: "#f5f5f5"
-    }
-=======
       backgroundColor: '#f5f5f5 !important',
       color: '#442063 !important',
       border: '1px solid #442063',
@@ -62,6 +58,5 @@ export const styles = {
     '&.active': {
       backgroundColor: "#e0d3ec !important", // צבע רקע שונה כאשר הכפתור פעיל
     },
->>>>>>> fa42f78b17700839e934187a2277b8b805c670b0
   },
 };
