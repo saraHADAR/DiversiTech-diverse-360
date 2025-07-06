@@ -5,9 +5,8 @@
 
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:'Heebo', sans-serif;
+  
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   height: 100vh;
@@ -23,8 +22,7 @@ footer {
 
 }
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family:'Heebo', sans-serif;
 }
 
 /* Responsive design */
@@ -42,18 +40,23 @@ code {
 
 
 .main-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 1000;
+  background: rgba(30,30,30,0.7); /* רקע זמני לבדיקה */
+  color: #fff;
   background-image: url('../public/images/nav.png');
-height: 65px;
-width: 100vw;
-background-repeat: no-repeat;
+  height: 65px;
+  background-repeat: no-repeat;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 32px;
   padding: 16px 0;
   direction: rtl;
-  margin-top: -25px;
-  
+  margin-top: 0;
 }
 
 .main-nav a,
@@ -85,9 +88,34 @@ background-repeat: no-repeat;
   background: transparent !important;
   box-shadow: none !important;
   background-image: none !important;
-  /* position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  z-index: 10; */
 }
+
+.profile-avatar {
+  background: linear-gradient(135deg, #361950 0%, #3c155c 60%, #291238 100%) !important;
+  color: #fff !important;
+  border: 0.1px solid #fff;
+  box-shadow: 0 0 6px 1px rgba(255,255,255,0.45);
+  outline: none;
+  font-weight: bold;
+  font-family:'Heebo', sans-serif !important;
+  width: 46px !important;
+  height: 46px !important;
+  font-size: 0.95rem !important;
+  transition: box-shadow 0.3s, transform 0.3s, outline-color 0.3s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.5px;
+  overflow: visible;
+  text-decoration: none !important;
+}
+
+.profile-avatar:hover {
+  transform: scale(1.08);
+  cursor: pointer;
+  text-decoration: none !important;
+  font-family:'Heebo', sans-serif;
+
+}
+
