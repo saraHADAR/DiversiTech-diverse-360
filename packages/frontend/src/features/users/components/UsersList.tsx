@@ -54,6 +54,7 @@ export default function UsersList() {
       setLoading(true);
       const res = await fetch("/api/users");
       const data = await res.json();
+      console.log("///")
       if (data.success) setUsers(data.data);
       else showMessage(data.message || "שגיאה בטעינה", "error");
     } catch {
@@ -84,12 +85,12 @@ export default function UsersList() {
         showMessage(data.message || "נשמר בהצלחה", "success");
       } else showMessage(data.message || "שגיאה", "error");
     } catch {
-      showMessage("שגיאה בחיבור לשרת", "error");
+      showMessage(" שגיאה בחיבור לשרת", "error");
     }
   };
 
   const onDelete = async (id: string) => {
-    if (!window.confirm("בטוח למחוק?")) return;
+    if (!window.confirm("בטוח שלמחוק?")) return;
     try {
       const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
       const data = await res.json();
