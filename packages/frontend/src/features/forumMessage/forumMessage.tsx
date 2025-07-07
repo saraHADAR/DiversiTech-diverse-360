@@ -4,6 +4,7 @@ import { useGetAllUsersQuery } from "../users/usersApi";
 import { useRef, useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
+import socket from "../../app/socket"
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 
@@ -16,6 +17,18 @@ interface ForumMessagesProps {
 }
 
 export default function ForumMessages({ forum }: ForumMessagesProps) {
+  useEffect(() => {
+  if (forum?.id) {
+    socket.emit("joinForum", forum.id);
+    console.log("📥 הצטרפת לחדר פורום", forum.id);
+
+    return () => {
+      socket.emit("leaveForum", forum.id);
+      console.log("📤 עזבת את חדר פורום", forum.id);
+    };
+  }
+}, [forum?.id]);
+
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { data: users = [] } = useGetAllUsersQuery();

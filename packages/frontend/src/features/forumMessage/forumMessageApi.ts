@@ -1,7 +1,7 @@
 import apiSlice from "../../app/apiSlice";
 import { ForumMessage } from "./forumMessageTypes";
 
-const forumMessageApiSlice = apiSlice.injectEndpoints({
+const forumMessageApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
 
     getAllForumMessagesByForumId: builder.query<ForumMessage[], string>({
@@ -51,6 +51,6 @@ export const {
   useAddForumMessageMutation,
   useUpdateForumMessageMutation,
   useDeleteForumMessageMutation,
-} = forumMessageApiSlice;
+} = forumMessageApi;
 
-export default forumMessageApiSlice;
+export default forumMessageApi;

@@ -26,13 +26,14 @@ import theme from './globalComponents/ui/muiTheme';
 import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
-
+import ForumSocket from './features/forum/forumSocket';
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
 import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/userss/UsersList';
+import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 
 function App() {
   const navigate = useNavigate();
@@ -92,6 +93,8 @@ function App() {
       </nav>
 
           <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+            <ForumSocket />
+            <ForumMessageSocket/>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/signup" element={null} />
