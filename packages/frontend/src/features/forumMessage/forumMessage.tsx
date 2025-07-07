@@ -103,10 +103,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
               ? Math.abs(new Date(msg.sent_at).getTime() - new Date(previousMsg.sent_at).getTime())
               : Infinity;
 
-            const groupWithPrevious = isSameSender && timeDiff < 60000; // פחות מדקה
-
-            // תמיד נשים רווח קטן בין הודעות
-            // אבל נוסיף רווח גדול רק אם יש מעבר קבוצה
+            const groupWithPrevious = isSameSender && timeDiff < 60000;
             const marginTop = !groupWithPrevious ? "1rem" : "0.25rem";
 
             return (
@@ -116,7 +113,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                   display: "flex",
                   flexDirection: isOwnMessage ? "row-reverse" : "row",
                   alignSelf: isOwnMessage ? "flex-start" : "flex-end",
-                  marginTop, // <--- כאן הקסם
+                  marginTop, 
                   width: "100%",
                   direction: "rtl",
                   gap: "10px",

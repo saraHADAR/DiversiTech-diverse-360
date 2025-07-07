@@ -1,4 +1,3 @@
-// קובץ ממוזג: DisplayAllForums.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import {
@@ -14,13 +13,10 @@ import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
 import { TextField } from "@mui/material";
-import { Console, log } from "console";
-
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
 }
-
 interface CustomJwtPayload {
   role: string;
   userId: string;
@@ -53,8 +49,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
-    console.log("userId",decoded.userId)
-
+    console.log("userId", decoded.userId)
   }
 
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
@@ -119,7 +114,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
 
   const handleForumClick = async (forum: Forum) => {
-    // debugger
     if (!userId) return;
     const now = new Date().toISOString();
     try {

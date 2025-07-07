@@ -21,4 +21,3 @@ router.get('/:id', getForumMessagesById);
 router.put('/update/:id', updateForumMessage);
 
 export default router;
-// export{}
