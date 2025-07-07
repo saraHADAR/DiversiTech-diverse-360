@@ -1,4 +1,4 @@
-import { Forum } from '../models/ForumModel';
+
 import { supabase } from '../config/supabaseConfig';
 import { ForumMessage } from '../models/ForumMessage';
 
@@ -6,7 +6,7 @@ export class ForumMessageService {
   private readonly tableName = 'forumMessages';
 
   async addForumMessage(
-    message: Omit<ForumMessage, 'id' | 'sent_at' | 'updated_at'>
+    message: Omit<ForumMessage, 'id' | 'created_at' | 'updated_at'>
   ): Promise<ForumMessage> {
     const { data, error } = await supabase
       .from(this.tableName)
@@ -15,6 +15,8 @@ export class ForumMessageService {
       .single();
 
     console.log("insert message result", { data, error });
+
+
 
     if (error) throw error;
 
@@ -38,6 +40,7 @@ export class ForumMessageService {
 
 
     if (viewUpdateError) throw viewUpdateError;
+
 
     return data;
   }
@@ -82,3 +85,4 @@ export class ForumMessageService {
 }
 
 export const forumMessageService = new ForumMessageService();
+

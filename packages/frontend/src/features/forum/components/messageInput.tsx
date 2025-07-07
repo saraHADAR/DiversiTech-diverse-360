@@ -97,9 +97,11 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
 
   const onInput = () => {
     if (contentRef.current) setMessageHtml(contentRef.current.innerHTML);
+
+
   };
 
-  const sendMessage = async () => {
+ /* const sendMessage = async () => {
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
     try {
       await addForumMessage({
@@ -117,7 +119,38 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
     } catch (error: any) {
       console.error("שגיאה בשליחת הודעה:", error);
     }
+>>>>>>> d98ced80310ac91822f0abb3d3af7b581799ebab
   };
+  */
+
+ const sendMessage = async () => {
+  if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
+
+  try {
+    const formData = new FormData();
+    formData.append("forum_id", forumId);
+    formData.append("sender_id", user.id);
+    formData.append("content", messageHtml);
+    if (selectedFile) {
+      formData.append("file", selectedFile);
+    }
+
+    await fetch("/api/messages", {
+      method: "POST",
+      body: formData,
+    });
+
+    setMessageHtml("");
+    if (contentRef.current) contentRef.current.innerHTML = "";
+    setToolbarVisible(false);
+    setSelectedFile(null);
+    setFilePreview(null);
+    onMessageSent?.();
+  } catch (error: any) {
+    console.error("שגיאה בשליחת הודעה:", error);
+  }
+};
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,8 +179,10 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
   };
 
   return (
+
     <div style={{display:"flex", justifyContent:"center"}}>
     <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} style={{ display: 'flex', alignItems: "center",width:"80%" }}>
+
       <div
         style={{
           display: "flex",
@@ -285,4 +320,4 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
     </form>
     </div>
   );
-}
+  }

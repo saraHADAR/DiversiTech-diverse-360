@@ -1,13 +1,51 @@
 import { Request, Response } from 'express';
 import { forumMessageService } from '../services/ForumMessageService';
-import { io } from '../index';
+import { io } from '../index';import { uploadFile } from '../services/supabaseUploadIntoStorageService';
+import iconv from 'iconv-lite';
+
+
+// מחליף תווים בעייתיים בשם הקובץ כדי שלא יהיו ב־URL
+function sanitizeFileNameForPath(filename: string): string {
+  return filename.normalize("NFKD").replace(/[^a-zA-Z0-9.\-_]/g, "_");
+}
+
 export const addForumMessage = async (req: Request, res: Response) => {
   try {
-    const forumMessage = await forumMessageService.addForumMessage(req.body);
-    res.status(201).json(forumMessage);
-    io.to(forumMessage.forum_id).emit("newMessage", forumMessage);
+    const { forum_id, sender_id, content } = req.body;
+
+    let file_url: string | null = null;
+    let file_name: string | null = null;
+
+    
+if (req.file) {
+  const file = req.file;
+
+  // Decode name to UTF-8
+  const decodedName = iconv.decode(Buffer.from(file.originalname, 'binary'), 'utf8');
+  console.log("📁 שם מתוקן:", decodedName);
+
+  file_name = decodedName;
+
+  const cleanName = sanitizeFileNameForPath(decodedName);
+  const filePath = `forum-files/${Date.now()}-${cleanName}`;
+  const uploadResult = await uploadFile('forum-uploads', filePath, file.buffer, file.mimetype);
+
+  file_url = `${process.env.SUPABASE_URL}/storage/v1/object/public/forum-uploads/${uploadResult.path}`;
+}
+
+    const newMessage = await forumMessageService.addForumMessage({
+      forum_id,
+      sender_id,
+      content,
+      file_url,
+      file_name,
+      sent_at: new Date().toISOString(),
+    });
+
+    res.status(201).json(newMessage);
 
   } catch (error) {
+    console.error("❌ שגיאה בהעלאת הודעה:", error);
     res.status(500).json({ error: 'Failed to add forum message' });
   }
 };

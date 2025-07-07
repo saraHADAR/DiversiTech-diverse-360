@@ -27,7 +27,7 @@ const forumMessageApi = apiSlice.injectEndpoints({
 
     updateForumMessage: builder.mutation<ForumMessage, Partial<Omit<ForumMessage, 'id'>> & { id: string }>({
       query: ({ id, ...patch }) => ({
-        url: `/api/messages/update/${id}`,
+        url:`/api/messages/update/${id}` ,
         method: "PUT",
         body: patch,
       }),

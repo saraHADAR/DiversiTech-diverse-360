@@ -1,3 +1,4 @@
+
 import { useGetAllForumMessagesByForumIdQuery } from "./forumMessageApi";
 import MessageInput from "../forum/components/messageInput";
 import { useGetAllUsersQuery } from "../users/usersApi";
@@ -7,6 +8,7 @@ import he from "date-fns/locale/he";
 import socket from "../../app/socket"
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
+import FilePreviewMessage from "./FilePreviewMessage";
 
 interface ForumMessagesProps {
   forum: {
@@ -35,7 +37,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
 
   const getSenderName = (id: string): string => {
     const user = users.find((u) => u.id === id);
-    return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+    return user ? `${user.firstName} ${user.lastName} `: "משתמש לא ידוע";
   };
 
   const {
@@ -162,24 +164,31 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                     </div>
                   )}
 
-                  <div
-                    style={{
-                      backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
-                      color: "#000",
-                      borderRadius: isOwnMessage
-                        ? "18px 18px 0px 18px"
-                        : "18px 18px 18px 0px",
-                      padding: "0.75rem 1rem",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                      whiteSpace: "pre-wrap",
-                      wordBreak: "break-word",
-                      overflowWrap: "break-word",
-                      fontFamily: "Arial, sans-serif",
-                      fontSize: "1rem",
-                      textAlign: "right",
-                    }}
-                    dangerouslySetInnerHTML={{ __html: msg.content }}
-                  />
+                  {(msg.content?.trim().replace(/<[^>]*>/g, "").length > 0) && (
+  <div
+    style={{
+      backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
+      color: "#000",
+      borderRadius: isOwnMessage
+        ? "18px 18px 0px 18px"
+        : "18px 18px 18px 0px",
+      padding: "0.75rem 1rem",
+      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+      whiteSpace: "pre-wrap",
+      wordBreak: "break-word",
+      overflowWrap: "break-word",
+      fontFamily: "Arial, sans-serif",
+      fontSize: "1rem",
+      textAlign: "right",
+    }}
+    dangerouslySetInnerHTML={{ __html: msg.content }}
+  />
+)}
+
+{msg.file_url && msg.file_name && (
+  <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
+)}
+
                 </div>
               </div>
             );
