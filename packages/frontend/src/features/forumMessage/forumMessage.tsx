@@ -1,4 +1,3 @@
-
 import { useGetAllForumMessagesByForumIdQuery } from "./forumMessageApi";
 import MessageInput from "../forum/components/messageInput";
 import { useGetAllUsersQuery } from "../users/usersApi";
@@ -20,16 +19,16 @@ interface ForumMessagesProps {
 
 export default function ForumMessages({ forum }: ForumMessagesProps) {
   useEffect(() => {
-  if (forum?.id) {
-    socket.emit("joinForum", forum.id);
-    console.log("📥 הצטרפת לחדר פורום", forum.id);
+    if (forum?.id) {
+      socket.emit("joinForum", forum.id);
+      console.log("📥 הצטרפת לחדר פורום", forum.id);
 
-    return () => {
-      socket.emit("leaveForum", forum.id);
-      console.log("📤 עזבת את חדר פורום", forum.id);
-    };
-  }
-}, [forum?.id]);
+      return () => {
+        socket.emit("leaveForum", forum.id);
+        console.log("📤 עזבת את חדר פורום", forum.id);
+      };
+    }
+  }, [forum?.id]);
 
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -37,7 +36,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
 
   const getSenderName = (id: string): string => {
     const user = users.find((u) => u.id === id);
-    return user ? `${user.firstName} ${user.lastName} `: "משתמש לא ידוע";
+    return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
   };
 
   const {
@@ -111,81 +110,92 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                 key={msg.id}
                 style={{
                   display: "flex",
-                  flexDirection: isOwnMessage ? "row-reverse" : "row",
-                  alignSelf: isOwnMessage ? "flex-start" : "flex-end",
-                  marginTop, 
+                  flexDirection: "row",
+                  justifyContent: isOwnMessage ? "flex-end" : "flex-start",
                   width: "100%",
-                  direction: "rtl",
-                  gap: "10px",
+                  marginTop,
                 }}
               >
-                {!isOwnMessage && !groupWithPrevious && (
-                  <div
-                    style={{
-                      width: "36px",
-                      height: "36px",
-                      borderRadius: "50%",
-                      backgroundColor: "#007bff",
-                      color: "#fff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: "bold",
-                      fontSize: "1rem",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {firstLetter}
-                  </div>
-                )}
-
-                <div style={{ maxWidth: "75%" }}>
-                  {!groupWithPrevious && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: isOwnMessage ? "row" : "row-reverse",
+                    alignItems: "flex-start",
+                    gap: "10px",
+                    direction: "rtl",
+                    maxWidth: "75%",
+                  }}
+                >
+                  {!isOwnMessage && (
                     <div
                       style={{
-                        fontSize: "0.75rem",
-                        color: "#666",
-                        marginBottom: "0.2rem",
+                        width: "36px",
+                        height: "36px",
+                        borderRadius: "50%",
+                        backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                        color: "#fff",
                         display: "flex",
-                        justifyContent: "flex-start",
-                        gap: "5px",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: "bold",
+                        fontSize: "1rem",
+                        flexShrink: 0,
+                        order: 2,
                       }}
                     >
-                      {!isOwnMessage && <strong>{senderName}</strong>}
-                      <span>
-                        {formatDistanceToNow(new Date(msg.sent_at), {
-                          addSuffix: true,
-                          locale: he,
-                        })}
-                      </span>
+                      {!groupWithPrevious ? firstLetter : null}
                     </div>
                   )}
 
-                  {(msg.content?.trim().replace(/<[^>]*>/g, "").length > 0) && (
-  <div
-    style={{
-      backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
-      color: "#000",
-      borderRadius: isOwnMessage
-        ? "18px 18px 0px 18px"
-        : "18px 18px 18px 0px",
-      padding: "0.75rem 1rem",
-      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-      whiteSpace: "pre-wrap",
-      wordBreak: "break-word",
-      overflowWrap: "break-word",
-      fontFamily: "Arial, sans-serif",
-      fontSize: "1rem",
-      textAlign: "right",
-    }}
-    dangerouslySetInnerHTML={{ __html: msg.content }}
-  />
-)}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: isOwnMessage ? "flex-end" : "flex-start" }}>
+                    {!groupWithPrevious && (
+                      <div
+                        style={{
+                          fontSize: "0.75rem",
+                          color: "#666",
+                          marginBottom: "0.2rem",
+                          display: "flex",
+                          justifyContent: "flex-start",
+                          gap: "5px",
+                        }}
+                      >
+                        {!isOwnMessage && <strong>{senderName}</strong>}
+                        <span>
+                          {formatDistanceToNow(new Date(msg.sent_at), {
+                            addSuffix: true,
+                            locale: he,
+                          })}
+                        </span>
+                      </div>
+                    )}
 
-{msg.file_url && msg.file_name && (
-  <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
-)}
+                    {msg.content?.trim().replace(/<[^>]*>/g, "").length > 0 && (
+                      <div
+                        style={{
+                          backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
+                          color: "#000",
+                          borderRadius: isOwnMessage
+                            ? "18px 18px 18px 0px"
+                            : "18px 18px 0px 18px",
+                          padding: "0.75rem 1rem",
+                          boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                          whiteSpace: "pre-wrap",
+                          wordBreak: "break-word",
+                          overflowWrap: "break-word",
+                          fontFamily: "Arial, sans-serif",
+                          fontSize: "1rem",
+                          textAlign: "right",
+                          direction: "rtl",
+                          alignSelf: isOwnMessage ? "flex-end" : "flex-start",
+                        }}
+                        dangerouslySetInnerHTML={{ __html: msg.content }}
+                      />
+                    )}
 
+                    {msg.file_url && msg.file_name && (
+                      <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
+                    )}
+                  </div>
                 </div>
               </div>
             );
