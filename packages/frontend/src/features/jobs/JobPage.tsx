@@ -50,9 +50,13 @@ const JobPage: React.FC = () => {
           justify-content: center;
           align-items: flex-start;
 <<<<<<< HEAD
+<<<<<<< HEAD
           
 =======
 >>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
+=======
+          
+>>>>>>> 75ce62e0 (update my branch)
         }
         .jobpage-header-title-box { text-align: center; margin-top: 2.5rem; }
         .jobpage-title   { color: #fff; font-size: 3rem; font-weight: 700; margin: 0;

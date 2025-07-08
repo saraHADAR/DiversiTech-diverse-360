@@ -58,32 +58,31 @@ const CarouselAdmin = () => {
         <Button
           variant={active === 'logos' ? 'contained' : 'outlined'}
           onClick={() => setActive('logos')}
-          className={active === 'logos' ? 'active' : ''}
           sx={{
             ...styles.navItems,
             ...styles.button,
-            // backgroundColor: '#fff !important',
-            // color: '#442063 !important',
-            // border: '1px solid #442063',
-            // boxShadow: 'none',
-            // '&.MuiButton-contained': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&.MuiButton-outlined': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&:hover': {
-            //   backgroundColor: '#f5f5f5 !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
+            backgroundColor: '#fff !important',
+            color: '#442063 !important',
+            border: '1px solid #442063',
+            boxShadow: 'none',
+            '&.MuiButton-contained': {
+              backgroundColor: '#fff !important',
+              color: '#442063 !important',
+              border: '1px solid #442063',
+              boxShadow: 'none',
+            },
+            '&.MuiButton-outlined': {
+              backgroundColor: '#fff !important',
+              color: '#442063 !important',
+              border: '1px solid #442063',
+              boxShadow: 'none',
+            },
+            '&:hover': {
+              backgroundColor: '#f5f5f5 !important',
+              color: '#442063 !important',
+              border: '1px solid #442063',
+              boxShadow: 'none',
+            },
           }}
         >
           קרוסלת לוגואים
