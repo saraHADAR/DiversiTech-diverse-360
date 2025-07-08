@@ -83,14 +83,14 @@ useEffect(() => {
 
   const onSubmit = async (data: ForumFormValues) => {
     window.dispatchEvent(new Event("forumCreated"));
-    if(userId===undefined)
+    if(userId==undefined)
       console.log("userId not found")
 else{
    const newForum: Forum = {
       id: "",
       title: data.title,
       description: data.description ?? "",
-      created_by_user_id: userId!,
+      created_by_user_id: userId,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       last_message_time: new Date().toISOString(),

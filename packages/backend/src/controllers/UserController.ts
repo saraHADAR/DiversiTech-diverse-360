@@ -1,155 +1,371 @@
-import { Request, Response } from "express";
-import { userService } from "../services/UserService";
-import bcrypt from "bcryptjs";
+import { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { supabase } from '../config/supabaseConfig';
 
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
-export class UserController {
-  async login(req: Request, res: Response) {
-    try {
-      const { email, password } = req.body;
-
-      if (!email || !password)
-        return res.status(400).json({ success: false, message: "חובה להזין אימייל וסיסמה" });
-
-      const user = await userService.getUserByEmail(email);
-      if (!user)
-        return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
-
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-      if (!isPasswordValid)
-        return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
-
-      const token = jwt.sign(
-        {  role: user.role, email: user.email },
-        process.env.JWT_SECRET as string,
-        { expiresIn: "1d" }
-      );
-
-      res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 24 * 60 * 60 * 1000
-      });
-
-      res.json({
-        success: true,
-        message: "התחברות הצליחה",
-        data: {
-          // id: user.id,
-          email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
-          role: user.role,
-        }
-      });
-
-    } catch (error) {
-      console.error("Login error:", error);
-      res.status(500).json({ success: false, message: "שגיאה בשרת" });
-    }
-  }
-
-  async getAllUsers(req: Request, res: Response) {
-    try {
-      const users = await userService.getAllUsers();
-      res.json({ success: true, data: users });
-    } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? 
-        error.message : "Unknown error" });
-    }
-  }
-
-  async getUserById(req: Request, res: Response) {
-    try {
-      const id: string = req.params.id;
-      const user = await userService.getUserById(id);
-      if (!user)
-        return res.status(404).json({ success: false, message: "User not found" });
-      res.json({ success: true, data: user });
-    } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
-    }
-  }
-
-  async getUserByEmail(req: Request, res: Response) {
-    try {
-      const email = req.params.email;
-      const user = await userService.getUserByEmail(email);
-      if (!user)
-        return res.status(404).json({ success: false, message: "User not found" });
-      res.json({ success: true, data: user });
-    } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
-    }
-  }
-
-  async createUser(req: Request, res: Response) {
-  console.log("📥 Received POST request:", req.body);
+export const register = async (req: Request, res: Response) => {
+  console.log("Register body:", req.body);
+  
   try {
-    const {
-      firstName,
-      lastName,
-      email,
-      password,
-      phone,
-      createdAt= new Date().toISOString(),
-    } = req.body;
-    const existingUser = await userService.getUserByEmail(email);
-    if (existingUser) {
-      return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
+    const { first_name, last_name, email, phone, password, role } = req.body;
+    
+    // בדיקת שדות חובה
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'אימייל וסיסמה הם שדות חובה' 
+      });
+    }
+    
+    if (!first_name || !last_name) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'שם פרטי ושם משפחה הם שדות חובה' 
+      });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // בדיקת תקינות אימייל
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'פורמט אימייל לא תקין' 
+      });
+    }
 
-    await userService.createUser({
-  firstName,
-  lastName,
-  email,
-  password: hashedPassword,
-  phone,
-   role: 'student', // Default role, can be changed later
-  createdAt: new Date()
-});
+    // בדיקת תקינות סיסמה
+    if (password.length < 8) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'סיסמה חייבת להכיל לפחות 8 תווים' 
+      });
+    }
 
+    // בדיקת קיום משתמש - שימוש ב-maybeSingle() לבדיקה נכונה
+    const { data: existingUser, error: checkError } = await supabase
+      .from('users')
+      .select('email')
+      .eq('email', email)
+      .maybeSingle();
 
+    if (checkError && checkError.code !== 'PGRST116') {
+      console.error('Database error:', checkError);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה בבדיקת המשתמש' 
+      });
+    }
+
+    if (existingUser) {
+      return res.status(409).json({ 
+        success: false, 
+        message: 'משתמש עם אימייל זה כבר קיים במערכת' 
+      });
+    }
+
+    // הצפנת סיסמה
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // יצירת משתמש חדש
+    const { data: newUser, error: insertError } = await supabase
+      .from('users')
+      .insert([{ 
+        first_name, 
+        last_name, 
+        email, 
+        phone: phone || null, 
+        role: role || 'student', 
+        password: hashedPassword,
+        created_at: new Date().toISOString()
+      }])
+      .select('id, first_name, last_name, email, phone, role, created_at')
+      .single();
+
+    if (insertError) {
+      console.error('Insert error:', insertError);
+      // בדיקה מיוחדת לשגיאת unique constraint
+      if (insertError.code === '23505') {
+        return res.status(409).json({ 
+          success: false, 
+          message: 'משתמש עם אימייל זה כבר קיים במערכת' 
+        });
+      }
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה ביצירת המשתמש' 
+      });
+    }
+
+    console.log('User created successfully:', newUser);
+    
     res.status(201).json({
       success: true,
-      message: `המשתמש ${firstName} נוצר בהצלחה`,
+      message: `המשתמש ${first_name} ${last_name} נוצר בהצלחה`,
+      data: newUser
     });
-
+    
   } catch (error) {
-    console.error("Error in createUser:", error);
-    res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
+    console.error("Register error:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית ביצירת המשתמש' 
+    });
   }
-}
+};
 
-
-  async updateUser(req: Request, res: Response) {
-    try {
-      const id: string = req.params.id;
-      const updatedUser = await userService.updateUser(id, req.body);
-      if (!updatedUser)
-        return res.status(404).json({ success: false, message: "User not found" });
-      res.json({ success: true, data: updatedUser });
-    } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
+export const login = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'אימייל וסיסמה הם שדות חובה' 
+      });
     }
-  }
 
-  async deleteUser(req: Request, res: Response) {
-    try {
-      const id: string = req.params.id;
-      const success = await userService.deleteUser(id);
-      if (!success)
-        return res.status(404).json({ success: false, message: "User not found" });
-      res.json({ success: true, message: "User deleted" });
-    } catch (error: unknown) {
-      res.status(500).json({ success: false, message: error instanceof Error 
-        ? error.message : "Unknown error" });
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Login database error:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה בבדיקת המשתמש' 
+      });
     }
-  }
-}
 
-export const userController = new UserController();
+    if (!user) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'אימייל או סיסמה שגויים' 
+      });
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'אימייל או סיסמה שגויים' 
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, role: user.role, email: user.email }, 
+      JWT_SECRET, 
+      { expiresIn: '24h' }
+    );
+    
+    // הסרת סיסמה מהתוצאה
+    const { password: _, ...userWithoutPassword } = user;
+
+    res.json({ 
+      success: true,
+      message: 'התחברות בוצעה בהצלחה',
+      token, 
+      user: userWithoutPassword 
+    });
+    
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית בהתחברות' 
+    });
+  }
+};
+
+export const getUsers = async (_req: Request, res: Response) => {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, first_name, last_name, email, phone, role, created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Get users error:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה בטעינת רשימת המשתמשים' 
+      });
+    }
+
+    res.json({
+      success: true,
+      data: data || []
+    });
+    
+  } catch (error) {
+    console.error('Get users error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית בטעינת המשתמשים' 
+    });
+  }
+};
+
+export const getUserById = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'מזהה משתמש חובה' 
+      });
+    }
+
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, first_name, last_name, email, phone, role, created_at')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Get user by ID error:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה בטעינת פרטי המשתמש' 
+      });
+    }
+
+    if (!data) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'משתמש לא נמצא' 
+      });
+    }
+
+    res.json({
+      success: true,
+      data: data
+    });
+    
+  } catch (error) {
+    console.error('Get user by ID error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית בטעינת המשתמש' 
+    });
+  }
+};
+
+export const updateUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+
+    if (!id) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'מזהה משתמש חובה' 
+      });
+    }
+
+    // אם יש עדכון לאימייל, יש לבדוק ייחודיות
+    if (updates.email) {
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', updates.email)
+        .neq('id', id)
+        .maybeSingle();
+
+      if (existingUser) {
+        return res.status(409).json({ 
+          success: false, 
+          message: 'אימייל זה כבר קיים במערכת' 
+        });
+      }
+    }
+
+    // אם יש עדכון לסיסמה, יש לבצע הצפנה
+    if (updates.password) {
+      if (updates.password.length < 8) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'סיסמה חייבת להכיל לפחות 8 תווים' 
+        });
+      }
+      updates.password = await bcrypt.hash(updates.password, 12);
+    }
+
+    const { data, error } = await supabase
+      .from('users')
+      .update(updates)
+      .eq('id', id)
+      .select('id, first_name, last_name, email, phone, role, created_at')
+      .maybeSingle();
+
+    if (error) {
+      console.error('Update user error:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה בעדכון המשתמש' 
+      });
+    }
+
+    if (!data) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'משתמש לא נמצא' 
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'המשתמש עודכן בהצלחה',
+      data: data
+    });
+    
+  } catch (error) {
+    console.error('Update user error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית בעדכון המשתמש' 
+    });
+  }
+};
+
+export const deleteUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'מזהה משתמש חובה' 
+      });
+    }
+
+    const { error } = await supabase
+      .from('users')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Delete user error:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'שגיאה במחיקת המשתמש' 
+      });
+    }
+
+    res.json({ 
+      success: true,
+      message: 'המשתמש נמחק בהצלחה' 
+    });
+    
+  } catch (error) {
+    console.error('Delete user error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'שגיאה כללית במחיקת המשתמש' 
+    });
+  }
+};

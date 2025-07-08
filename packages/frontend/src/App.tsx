@@ -26,14 +26,13 @@ import theme from './globalComponents/ui/muiTheme';
 import JobWebsite from 'features/jobs/components/JobWebsite';
 import { ToastContainer } from 'react-toastify';
 import Modal from './globalComponents/ui/Modal';
-import ForumSocket from './features/forum/forumSocket';
+
 // import SavedJobsProvider from './features/jobs/components/SavedJobsProvider';      
 import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJobsContext';
 import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
-import UsersList from 'features/userss/UsersList';
-import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
+import UsersList from 'features/users/components/UsersList';
 
 function App() {
   const navigate = useNavigate();
@@ -53,14 +52,7 @@ function App() {
 
   return (
     <>
-      <nav className={
-        ['/courses', '/jobs', '/ForumPage','/'].includes(location.pathname)
-          ? 'main-nav transparent'
-          : 'main-nav'
-      }>
-        <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
-          <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
-        </Link>
+      <nav className={location.pathname === '/courses' ? 'main-nav transparent' : 'main-nav'}>
         <ProfileMenu />
         {isLoggedIn ? (
           <>
@@ -93,8 +85,6 @@ function App() {
       </nav>
 
           <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-            <ForumSocket />
-            <ForumMessageSocket/>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/signup" element={null} />

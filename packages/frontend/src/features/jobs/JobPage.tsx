@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
@@ -42,22 +43,17 @@ const JobPage: React.FC = () => {
           display: flex;
           justify-content: center;
           align-items: flex-start;
-          margin-top: -80px;
+          
         }
 
         .jobpage-header-title-box {
           text-align: center;
-        }
-
-        .jobpage-header-title-box h1 {
-          margin-bottom: 0.5rem;
-          color: white;
-          margin-top: 130px;
+          margin-top: 2.5rem;
         }
 
         .jobpage-title {
           color: white;
-          font-size: 2rem;
+          font-size: 3rem;
           font-weight: 700;
           margin: 0;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);

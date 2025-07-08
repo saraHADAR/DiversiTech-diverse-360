@@ -1,3 +1,4 @@
+// קובץ ממוזג: DisplayAllForums.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import {
@@ -12,8 +13,10 @@ import DeleteForm from "./deleteForm";
 import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
-import { TextField } from "@mui/material";
+// import { User } from "firebase/auth";
+import {User} from '../../users/usersTypes'
 
+import { TextField } from "@mui/material";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
@@ -40,7 +43,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
 
   const navigate = useNavigate();
-  const { data: users = [] } = useGetAllUsersQuery();
+  const { data: users = [] } = useGetAllUsersQuery({});
 
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] =
     useLazyGetAllForumsQuery();
@@ -53,6 +56,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
+    console.log("userId", decoded.userId)
   }
 
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
@@ -103,17 +107,19 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           .map((d) => Date.parse(d as string))
       );
 
-      return { forum, forumView, hasUnread, lastActivity };
-    }).sort((a, b) => {
-      if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
-      return b.lastActivity - a.lastActivity;
-    });
-  }, [forums, forumViews, userId]);
+        return { forum, forumView, hasUnread, lastActivity };
+      })
+      .sort((a, b) => {
+        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
+        return b.lastActivity - a.lastActivity;
+      });
+  }, [forums, searchTerm, forumViews, userId]);
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
 
   const handleForumClick = async (forum: Forum) => {
+    // debugger
     if (!userId) return;
     const now = new Date().toISOString();
     try {
@@ -197,8 +203,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               onViewDetails={() => navigate(`/forums/${forum.id}`)}
               isDropdownOpen={openDropdownIndex === idx}
               onDropdownToggle={() => handleDropdownToggle(idx)}
-              getCreatererName={(id) => {
-                const u = users.find((x) => x.id === id);
+              getCreatererName={id => {
+                const u = users.find((x:User) => x.id === id);
                 return u ? `${u.firstName} ${u.lastName}` : "משתמש לא ידוע";
               }}
             />

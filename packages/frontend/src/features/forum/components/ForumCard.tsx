@@ -140,7 +140,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
         className={`forum-card${hasUnread ? " unread" : ""}`}
         onClick={onClick}
       > */}
-      <div style={styles.card} onClick={onClick}>
+          <div style={styles.card} onClick={onClick}>
 
         <div style={styles.header}>
           <h3 style={styles.title}>{shortenText(forum.title)}</h3>
@@ -194,7 +194,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                     backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
                   }}
                   onClick={(e) => {
-                    debugger
+                        debugger
                     e.stopPropagation();
                     onDropdownToggle();
                     onDeleteClick();
@@ -227,4 +227,5 @@ const ForumCard: React.FC<ForumCardProps> = ({
 };
 
 export default ForumCard;
+// export default React.memo(ForumCard);
 
