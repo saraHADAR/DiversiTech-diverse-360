@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from './app/store';
 import { logout } from './features/auth/authSlice';
+import { Settings } from "lucide-react";
 import EmailIcon from '@mui/icons-material/Email';
 import './App.css';
 import SignUpPage from './features/auth/SignUpPage';
@@ -32,7 +33,13 @@ import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJo
 import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
+
+import UsersList from 'features/userss/UsersList';
+import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
+import SettingPage from 'features/admin/setting/SettingPage';
+
 import UsersList from 'features/users/components/UsersList';
+
 
 function App() {
   const navigate = useNavigate();
@@ -52,7 +59,18 @@ function App() {
 
   return (
     <>
+
+      <nav className={
+        ['/courses', '/jobs', '/ForumPage', '/'].includes(location.pathname)
+          ? 'main-nav transparent'
+          : 'main-nav'
+      }>
+        <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
+          <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
+        </Link>
+
       <nav className={location.pathname === '/courses' ? 'main-nav transparent' : 'main-nav'}>
+
         <ProfileMenu />
         {isLoggedIn ? (
           <>
@@ -69,6 +87,8 @@ function App() {
               <>
                 <span>|</span>
                 <Link to="/admin">ניהול</Link>
+                <span>|</span>
+                <Link to="/setting"><Settings className="relative top-1" style={{ marginTop: "1vh" }} /></Link>
               </>
             )}
             <button onClick={handleLogout}>התנתק</button>
@@ -83,6 +103,22 @@ function App() {
           </>
         )}
       </nav>
+
+
+      <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+        <ForumSocket />
+        <ForumMessageSocket />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/signup" element={null} />
+          <Route path="/login" element={null} />
+          <Route path="/ForumPage" element={<CreateForumPage />} />
+          <Route path="/forums/:id" element={<ForumDetailsPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:title" element={<VideoReveal />} />
+          <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
+          <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/about" element={<AboutPage />} />
 
           <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
             <Routes>
@@ -106,19 +142,32 @@ function App() {
                   <Route path="projectsAdmin" element={<ProjectsAdmin />} />
                   <Route path="users" element={<UsersList />} />
 
-                </Route>
-              )}
-            </Routes>
-          </main>
-          <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
-          <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
-          <footer>
-            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-          </footer>
-          <ToastContainer />
-        </>
 
-        );
+          {/* <Route path="/profile" element={<ProfilePage />} /> */}
+          {user?.role === "manager" && (
+            <>
+              <Route path="/setting" element={<SettingPage />} />
+              <Route path="/admin" element={<AdminPage />}>
+                <Route index element={<div></div>} />
+                <Route path="jobs" element={<JobsAdminPage />} />
+                <Route path="courses" element={<CoursesAdmin />} />
+                <Route path="carousels" element={<CarouselAdmin />} />
+                <Route path="projectsAdmin" element={<ProjectsAdmin />} />
+                <Route path="users" element={<UsersList />} />
+              </Route>
+            </>
+          )}
+        </Routes>
+      </main>
+      <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
+      <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
+      <footer>
+        <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+      </footer>
+      <ToastContainer />
+    </>
+
+  );
 }
 
-        export default App;
+export default App;

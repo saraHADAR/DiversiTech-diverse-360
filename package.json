@@ -52,7 +52,11 @@
     "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^5.1.1",
     "@mui/icons-material": "^7.2.0",
+
+    "@mui/joy": "^5.0.0-beta.52",
+
     "@mui/lab": "^7.0.0-beta.14",
+
     "@mui/material": "^7.2.0",
     "@mui/styles": "^6.4.12",
     "@mui/system": "^7.2.0",
@@ -65,8 +69,13 @@
     "formidable": "^3.5.4",
     "formik": "^2.4.6",
     "framer-motion": "^12.19.1",
+
+    "iconv-lite": "^0.6.3",
+    "jspdf": "^3.0.1",
+
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
+
     "jss": "^10.10.0",
     "jss-rtl": "^0.3.0",
     "jwt-decode": "^4.0.0",
