@@ -60,4 +60,3 @@ export const downloadFile = async (bucketName: string, filePath: string) => {
   if (error) throw new Error(`Download error: ${error.message}`);
   return data;
 };
-

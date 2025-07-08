@@ -1,6 +1,8 @@
 import express, { Express } from "express";
 import cors from "cors";
 
+import dotenv from 'dotenv';
+
 import authRoutes from "./routes/authRoutes";
 import jobRouter from './routes/JobRoute';
 import forumRoute from './routes/ForumRoute';
@@ -43,5 +45,6 @@ app.use('/api/videos', videoRouter);
 app.use('/api/comments',commentsRoute)
 app.use('/api/coverLetter', coverLetterRouter);
 console.log('✅ Routes mounted successfully');
+
 
 export default app;
