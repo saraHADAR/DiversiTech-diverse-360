@@ -115,7 +115,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         return b.lastActivity - a.lastActivity;
       });
 
-  }, [forums, searchTerm, forumViews, loadingViews, userId]);
+  }, [forums, searchTerm, forumViews, userId]);
 
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
