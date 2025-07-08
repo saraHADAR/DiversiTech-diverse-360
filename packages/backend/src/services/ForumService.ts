@@ -5,12 +5,17 @@ import { log } from 'console';
 export class ForumService {
   private readonly tableName = 'forum';
 
-  async getAllForumsSortedByActivity(limit: number, offset: number): Promise<{ data: Forum[]; total: number }> {
-    const { data, count, error } = await supabase
+  async getAllForumsSortedByActivity(limit: number, offset: number, searchTerm?: string): Promise<{ data: Forum[]; total: number }> {
+    let query = supabase
       .from(this.tableName)
-      .select('*', { count: 'exact' }) // חשוב! זה מחזיר גם את total
-      .order('last_message_time', { ascending: false })
-      .range(offset, offset + limit - 1);
+      .select('*', { count: 'exact' })
+      .order('last_message_time', { ascending: false });
+
+    if (searchTerm) {
+      query = query.ilike('title', `%${searchTerm}%`);
+    }
+
+    const { data, count, error } = await query.range(offset, offset + limit - 1);
 
     if (error) throw error;
 

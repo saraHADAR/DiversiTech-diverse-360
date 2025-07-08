@@ -13,16 +13,19 @@ import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
 import { TextField } from "@mui/material";
+
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
 }
+
 interface CustomJwtPayload {
   role: string;
   userId: string;
 }
 
 const LIMIT = 20;
+
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
@@ -45,11 +48,11 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
     userId: string | null = null;
+
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
-    console.log("userId", decoded.userId)
   }
 
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
@@ -60,8 +63,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   useEffect(() => {
     setOffset(0);
     setForums([]);
-    trigger({ limit: LIMIT, offset: 0 });
-  }, [trigger]);
+    trigger({ limit: LIMIT, offset: 0, searchTerm });
+  }, [trigger, searchTerm]);
 
   useEffect(() => {
     if (pageData?.data) {
@@ -83,32 +86,29 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const forumToDelete = forums.find((f) => f.id === deleteForumId) ?? null;
 
   const enriched = useMemo(() => {
-    return forums
-      .filter((f) => f.title.toLowerCase().includes(searchTerm.toLowerCase()))
-      .map((forum) => {
-        const forumView = forumViews.find((v) => v.forum_id === forum.id);
-        let hasUnread = false;
-        const last = forum.last_message_time ? Date.parse(forum.last_message_time) : 0;
-        const viewed = forumView?.viewed_at ? Date.parse(forumView.viewed_at) : 0;
-        hasUnread =
-          (forumView ? forumView.was_opened === false : true) &&
-          forum.last_message_sender_id !== userId &&
-          last > viewed;
+    return forums.map((forum) => {
+      const forumView = forumViews.find((v) => v.forum_id === forum.id);
+      let hasUnread = false;
+      const last = forum.last_message_time ? Date.parse(forum.last_message_time) : 0;
+      const viewed = forumView?.viewed_at ? Date.parse(forumView.viewed_at) : 0;
+      hasUnread =
+        (forumView ? forumView.was_opened === false : true) &&
+        forum.last_message_sender_id !== userId &&
+        last > viewed;
 
-        const lastActivity = Math.max(
-          ...["last_message_time", "updated_at", "created_at"]
-            .map((key) => forum[key as keyof Forum])
-            .filter(Boolean)
-            .map((d) => Date.parse(d as string))
-        );
+      const lastActivity = Math.max(
+        ...["last_message_time", "updated_at", "created_at"]
+          .map((key) => forum[key as keyof Forum])
+          .filter(Boolean)
+          .map((d) => Date.parse(d as string))
+      );
 
-        return { forum, forumView, hasUnread, lastActivity };
-      })
-      .sort((a, b) => {
-        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
-        return b.lastActivity - a.lastActivity;
-      });
-  }, [forums, searchTerm, forumViews, userId]);
+      return { forum, forumView, hasUnread, lastActivity };
+    }).sort((a, b) => {
+      if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
+      return b.lastActivity - a.lastActivity;
+    });
+  }, [forums, forumViews, userId]);
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
@@ -123,7 +123,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         viewed_at: now,
         was_opened: true,
       }).unwrap();
-
       await refetch();
     } catch (e) {
       console.error("שגיאה בסימון כנצפה:", e);
@@ -134,7 +133,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleLoadMore = () => {
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
-    trigger({ limit: LIMIT, offset: newOffset });
+    trigger({ limit: LIMIT, offset: newOffset, searchTerm });
   };
 
   const handleEditClick = (id: string) => setEditingForumId(id);
