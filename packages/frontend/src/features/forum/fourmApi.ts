@@ -8,15 +8,23 @@ interface ForumListResponse {
 
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    getAllForums: builder.query<ForumListResponse, { limit: number; offset: number }>({
-      query: ({ limit, offset }) => `api/forums?limit=${limit}&offset=${offset}`,
+    getAllForums: builder.query<ForumListResponse, { limit: number; offset: number; searchTerm?: string }>({
+      query: ({ limit, offset, searchTerm }) => {
+        const params = new URLSearchParams({
+          limit: limit.toString(),
+          offset: offset.toString(),
+        });
+        if (searchTerm) {
+          params.append("searchTerm", searchTerm);
+        }
+        return `api/forums?${params.toString()}`;
+      },
       providesTags: ["Forum"],
     }),
 
     getViewedForumViewsByUser: builder.query<ForumView[], string>({
       query: (userId) => `api/forums/viewed?user_id=${userId}`,
     }),
-
 
     markForumViewed: builder.mutation<void, { forum_id: string; user_id: string; viewed_at: string; was_opened: boolean }>({
       query: ({ forum_id, user_id, viewed_at, was_opened }) => ({
@@ -71,10 +79,9 @@ const forumApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetAllForumsQuery,
-  useGetViewedForumViewsByUserQuery,
   useLazyGetAllForumsQuery,
+  useGetViewedForumViewsByUserQuery,
   useMarkForumViewedMutation,
-  // useMarkViewedBulkMutation,
   useGetForumByIdQuery,
   useGetForumByTitleQuery,
   useCreateForumMutation,

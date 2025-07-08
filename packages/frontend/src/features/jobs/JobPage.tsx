@@ -10,8 +10,11 @@ import { useSavedJobs } from "./components/addJobFicher/SavedJobsContext";
 import ResumeUploadModal from "./components/resumeUploadModal";
 import SuggestedJobsList from "./components/suggestedJobsList";
 
+const PAGE_SIZE = 10;
+
 const JobPage: React.FC = () => {
-  const { data: allJobs = [] } = useGetAllJobsQuery();
+  const [page, setPage] = useState(0);                             
+  const { data: pageJobs = [], isLoading } = useGetAllJobsQuery(page);
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [showSavedJobs, setShowSavedJobs] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -19,19 +22,22 @@ const JobPage: React.FC = () => {
   const { savedJobs } = useSavedJobs();
 
   useEffect(() => {
-    setFilteredJobs(allJobs);
-  }, [allJobs]);
+    setFilteredJobs(pageJobs);
+  }, [pageJobs]);
+
+  const hasNext = pageJobs.length === PAGE_SIZE;                 
 
   return (
     <>
       <style>{`
+        /* ===== פריסת עמוד ===== */
         .jobpage-root {
           min-height: 100vh;
           background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
           direction: rtl;
         }
-
+        /* ===== Header ===== */
         .jobpage-header {
           background-image: url("/images/home.png");
           background-size: cover;
@@ -43,9 +49,18 @@ const JobPage: React.FC = () => {
           display: flex;
           justify-content: center;
           align-items: flex-start;
+<<<<<<< HEAD
           
+=======
+>>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
         }
+        .jobpage-header-title-box { text-align: center; margin-top: 2.5rem; }
+        .jobpage-title   { color: #fff; font-size: 3rem; font-weight: 700; margin: 0;
+                           text-shadow: 0 2px 10px rgba(0,0,0,.3);}
+        .jobpage-subtitle{ color: rgba(255,255,255,.9); font-size: 1.2rem; margin-top: .5rem;}
+        .jobpage-buttons { position: absolute; bottom: 20px; left: 30px; display: flex; gap: 12px; }
 
+<<<<<<< HEAD
         .jobpage-header-title-box {
           text-align: center;
           margin-top: 2.5rem;
@@ -76,170 +91,101 @@ const JobPage: React.FC = () => {
         .saved-jobs-button,
         .suggest-cv-button {
           background: rgba(255, 255, 255, 0.15);
+=======
+        /* ===== כפתורי Header ===== */
+        .saved-jobs-button, .suggest-cv-button {
+          background: rgba(255,255,255,.15);
+>>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
           backdrop-filter: blur(10px);
-          border: 1px solid rgba(255, 255, 255, 0.2);
+          border: 1px solid rgba(255,255,255,.2);
           border-radius: 12px;
           padding: 12px 20px;
           display: flex;
           align-items: center;
-          cursor: pointer;
           gap: 10px;
-          transition: all 0.3s ease;
-          color: white;
+          color: #fff;
           font-size: 16px;
           font-weight: 500;
+          cursor: pointer;
+          transition: all .3s ease;
         }
-
-        .saved-jobs-button:hover,
-        .suggest-cv-button:hover {
-          background: rgba(255, 255, 255, 0.25);
+        .saved-jobs-button:hover, .suggest-cv-button:hover {
+          background: rgba(255,255,255,.25);
           transform: translateY(-2px);
         }
-
         .saved-jobs-count {
-          background-color: #ff4757;
-          color: white;
+          background: #ff4757;
+          color: #fff;
           border-radius: 50%;
           padding: 4px 8px;
           font-size: 12px;
           font-weight: bold;
         }
 
-        .jobpage-main {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 2rem 1rem;
-        }
-
+        /* ===== Main Area ===== */
+        .jobpage-main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
         .jobpage-filters {
-          background: white;
+          background: #fff;
           border-radius: 16px;
           padding: 1.5rem;
           margin-bottom: 2rem;
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+          box-shadow: 0 4px 16px rgba(0,0,0,.08);
         }
-
         .jobpage-jobs-count-container {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 1.5rem;
+          display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
         }
+        .jobpage-jobs-count-label { display: flex; align-items: center; gap: 12px; }
+        .jobpage-jobs-count-accent { width: 4px; height: 24px; background: linear-gradient(135deg,#442063 0%,#5b2d7a 100%); border-radius: 2px; }
+        .jobpage-jobs-count-title  { color: #442063; font-size: 1.5rem; font-weight: 600; }
+        .jobpage-jobs-count-number { background: linear-gradient(135deg,#442063 0%,#5b2d7a 100%);
+                                      color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; }
 
-        .jobpage-jobs-count-label {
-          display: flex;
-          align-items: center;
-          gap: 12px;
+        .jobpage-jobs-grid { display: grid; gap: 1.5rem; }
+        .jobpage-jobcard-wrapper { opacity: 0; animation: fadeInUp .6s ease forwards; }
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+
+        /* ===== מצב ללא תוצאות ===== */
+        .jobpage-empty-state { text-align: center; padding: 4rem 2rem; background: #fff; border-radius: 16px; }
+        .jobpage-empty-icon  { font-size: 4rem; margin-bottom: 1rem; opacity: .7; }
+        .jobpage-empty-title { color: #442063; font-size: 1.5rem; font-weight: 600; margin-bottom: .5rem; }
+        .jobpage-empty-text  { color: #6b7280; font-size: 1rem; }
+
+        /* ===== פאג'ינציה ===== */
+        .jobpage-pagination {
+          display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 2rem;
         }
-
-        .jobpage-jobs-count-accent {
-          width: 4px;
-          height: 24px;
-          background: linear-gradient(135deg, #442063 0%, #5b2d7a 100%);
-          border-radius: 2px;
-        }
-
-        .jobpage-jobs-count-title {
-          color: #442063;
-          font-size: 1.5rem;
-          font-weight: 600;
-        }
-
-        .jobpage-jobs-count-number {
-          background: linear-gradient(135deg, #442063 0%, #5b2d7a 100%);
-          color: white;
-          padding: 8px 16px;
-          border-radius: 20px;
+        .pagination-btn {
+          background: linear-gradient(135deg,#442063 0%,#5b2d7a 100%);
+          color: #fff;
+          border: none;
+          border-radius: 12px;
+          padding: 10px 20px;
           font-size: 14px;
-          font-weight: 500;
+          cursor: pointer;
+          transition: opacity .25s ease;
         }
+        .pagination-btn:disabled { opacity: .4; cursor: default; }
 
-        .jobpage-jobs-grid {
-          display: grid;
-          gap: 1.5rem;
-        }
-
-        .jobpage-jobcard-wrapper {
-          opacity: 0;
-          animation: fadeInUp 0.6s ease forwards;
-        }
-
-        .jobpage-empty-state {
-          text-align: center;
-          padding: 4rem 2rem;
-          background: white;
-          border-radius: 16px;
-        }
-
-        .jobpage-empty-icon {
-          font-size: 4rem;
-          margin-bottom: 1rem;
-          opacity: 0.7;
-        }
-
-        .jobpage-empty-title {
-          color: #442063;
-          font-size: 1.5rem;
-          font-weight: 600;
-          margin-bottom: 0.5rem;
-        }
-
-        .jobpage-empty-text {
-          color: #6b7280;
-          font-size: 1rem;
-        }
-
+        /* ===== מודל משרות שמורות ===== */
         .saved-jobs-modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
-          background: rgba(68, 32, 99, 0.4);
+          position: fixed; inset: 0;
+          background: rgba(68,32,99,.4);
           backdrop-filter: blur(8px);
-          display: flex;
-          justify-content: center;
-          align-items: center;
+          display: flex; justify-content: center; align-items: center;
           z-index: 1000;
         }
-
         .saved-jobs-modal-content {
-          background: white;
-          padding: 2rem;
-          border-radius: 20px;
-          max-width: 90%;
-          max-height: 90%;
-          overflow-y: auto;
-          position: relative;
+          background: #fff; padding: 2rem; border-radius: 20px;
+          max-width: 90%; max-height: 90%; overflow-y: auto; position: relative;
         }
-
         .saved-jobs-modal-close {
-          position: absolute;
-          top: 15px;
-          right: 15px;
-          background: rgba(68, 32, 99, 0.1);
-          border: none;
-          border-radius: 50%;
-          width: 40px;
-          height: 40px;
-          font-size: 16px;
-          cursor: pointer;
-        }
-
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+          position: absolute; top: 15px; right: 15px;
+          background: rgba(68,32,99,.1); border: none; border-radius: 50%;
+          width: 40px; height: 40px; font-size: 16px; cursor: pointer;
         }
       `}</style>
 
       <div className="jobpage-root">
-        {/* Header */}
         <div className="jobpage-header">
           <div className="jobpage-header-title-box">
             <h1 className="jobpage-title">לוח משרות לבוגרות DiversTech</h1>
@@ -261,13 +207,13 @@ const JobPage: React.FC = () => {
             </button>
           </div>
         </div>
-
-        {/* Main */}
         <div className="jobpage-main">
+         
           <div className="jobpage-filters">
-            <JobFilters jobs={allJobs} onSearchResults={setFilteredJobs} />
+            <JobFilters jobs={pageJobs} onSearchResults={setFilteredJobs} />
           </div>
 
+         
           <div className="jobpage-jobs-count-container">
             <div className="jobpage-jobs-count-label">
               <div className="jobpage-jobs-count-accent" />
@@ -276,6 +222,8 @@ const JobPage: React.FC = () => {
             <div className="jobpage-jobs-count-number">{filteredJobs.length} משרות נמצאו</div>
           </div>
 
+        
+          {isLoading && <p>טוען...</p>}
           <div className="jobpage-jobs-grid">
             {filteredJobs.map((job, index) => (
               <div
@@ -288,7 +236,8 @@ const JobPage: React.FC = () => {
             ))}
           </div>
 
-          {filteredJobs.length === 0 && (
+          
+          {filteredJobs.length === 0 && !isLoading && (
             <div className="jobpage-empty-state">
               <div className="jobpage-empty-icon">🔍</div>
               <h3 className="jobpage-empty-title">לא נמצאו משרות</h3>
@@ -296,10 +245,27 @@ const JobPage: React.FC = () => {
             </div>
           )}
 
+          <div className="jobpage-pagination">
+            <button
+              className="pagination-btn"
+              onClick={() => setPage((p) => Math.max(p - 1, 0))}
+              disabled={page === 0}
+            >
+              הקודם
+            </button>
+            <span>{page + 1}</span>
+            <button
+              className="pagination-btn"
+              onClick={() => hasNext && setPage((p) => p + 1)}
+              disabled={!hasNext}
+            >
+              הבא
+            </button>
+          </div>
+
           <SuggestedJobsList jobs={suggestedJobs} />
         </div>
 
-        {/* Saved Jobs Modal */}
         {showSavedJobs && (
           <div className="saved-jobs-modal-overlay">
             <div className="saved-jobs-modal-content">
@@ -315,7 +281,6 @@ const JobPage: React.FC = () => {
           </div>
         )}
 
-        {/* Resume Upload Modal */}
         {showSuggestions && (
           <ResumeUploadModal
             onClose={() => setShowSuggestions(false)}

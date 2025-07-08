@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { useGetAllUsersQuery } from "../../users/usersApi"
-import {User} from '../../users/usersTypes'
+import { useGetAllUsersQuery } from "../../users/usersApi";
+import { User } from '../../users/usersTypes';
 
 interface Props {
   selectedUsers: string[];
@@ -8,11 +8,12 @@ interface Props {
 }
 
 const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
-  const { data: allUsers = [], isLoading, error } = useGetAllUsersQuery({});
+  const { data: response, isLoading, error } = useGetAllUsersQuery({});
+  const allUsers: User[] = response?.data || [];
   const [search, setSearch] = useState("");
 
   const filteredUsers = useMemo(() => {
-    return allUsers.filter((user:User) =>
+    return allUsers.filter((user: User) =>
       `${user.first_name} ${user.last_name}`.toLowerCase().includes(search.toLowerCase())
     );
   }, [search, allUsers]);
@@ -20,7 +21,7 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
   const handleAdd = (userId: string) => {
     if (!selectedUsers.includes(userId)) {
       onChange([...selectedUsers, userId]);
-      setSearch(""); // אפס חיפוש אחרי הוספה
+      setSearch("");
     }
   };
 
@@ -35,7 +36,6 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
 
   return (
     <div style={{ direction: "rtl", maxWidth: "600px", margin: "auto" }}>
-      {/* טוקנים של משתמשים שנבחרו */}
       <div style={{
         display: "flex",
         flexWrap: "wrap",
@@ -65,7 +65,6 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
         ))}
       </div>
 
-      {/* שורת חיפוש */}
       <input
         type="text"
         value={search}
@@ -80,13 +79,12 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
         }}
       />
 
-      {/* רשימת תוצאות */}
       <div style={{
         maxHeight: "300px",
         overflowY: "auto",
         borderTop: "1px solid #eee"
       }}>
-        {filteredUsers.map((user :User) => {
+        {filteredUsers.map((user: User) => {
           const isSelected = selectedUsers.includes(user.id);
           return (
             <div
