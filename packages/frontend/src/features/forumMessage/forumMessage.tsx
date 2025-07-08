@@ -16,7 +16,8 @@ interface ForumMessagesProps {
 
 export default function ForumMessages({ forum }: ForumMessagesProps) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const { data: users = [], isLoading: isUsersLoading } = useGetUsersQuery({});
+const { data, isLoading: isUsersLoading } = useGetUsersQuery({});
+const users = data?.users || [];
   const { data: messages = [], isLoading: isMessagesLoading, error, refetch } = useGetAllForumMessagesByForumIdQuery(forum.id);
 
   const getSenderName = (id: string): string => {

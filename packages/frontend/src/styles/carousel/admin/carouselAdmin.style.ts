@@ -37,26 +37,7 @@ export const styles = {
     color: "#442063",
     border: "1px solid #442063",
     '&:hover': {
-      backgroundColor: '#f5f5f5 !important',
-      color: '#442063 !important',
-      border: '1px solid #442063',
-      boxShadow: 'none',
-    },
-    boxShadow: 'none',
-     '&.MuiButton-contained': {
-        backgroundColor: '#fff !important',
-        color: '#442063 !important',
-        border: '1px solid #442063',
-        boxShadow: 'none',
-      },
-     '&.MuiButton-outlined': {
-        backgroundColor: '#fff !important',
-        color: '#442063 !important',
-        border: '1px solid #442063',
-        boxShadow: 'none',
-      },
-    '&.active': {
-      backgroundColor: "#e0d3ec !important", // צבע רקע שונה כאשר הכפתור פעיל
-    },
+      backgroundColor: "#f5f5f5"
+    }
   },
 };

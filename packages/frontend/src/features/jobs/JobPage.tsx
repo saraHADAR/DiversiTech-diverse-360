@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
@@ -48,6 +49,14 @@ const JobPage: React.FC = () => {
           display: flex;
           justify-content: center;
           align-items: flex-start;
+<<<<<<< HEAD
+<<<<<<< HEAD
+          
+=======
+>>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
+=======
+          
+>>>>>>> 75ce62e0 (update my branch)
         }
         .jobpage-header-title-box { text-align: center; margin-top: 2.5rem; }
         .jobpage-title   { color: #fff; font-size: 3rem; font-weight: 700; margin: 0;
@@ -55,9 +64,42 @@ const JobPage: React.FC = () => {
         .jobpage-subtitle{ color: rgba(255,255,255,.9); font-size: 1.2rem; margin-top: .5rem;}
         .jobpage-buttons { position: absolute; bottom: 20px; left: 30px; display: flex; gap: 12px; }
 
+<<<<<<< HEAD
+        .jobpage-header-title-box {
+          text-align: center;
+          margin-top: 2.5rem;
+        }
+
+        .jobpage-title {
+          color: white;
+          font-size: 3rem;
+          font-weight: 700;
+          margin: 0;
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .jobpage-subtitle {
+          color: rgba(255, 255, 255, 0.9);
+          font-size: 1.2rem;
+          margin-top: 0.5rem;
+        }
+
+        .jobpage-buttons {
+          position: absolute;
+          bottom: 20px;
+          left: 30px;
+          display: flex;
+          gap: 12px;
+        }
+
+        .saved-jobs-button,
+        .suggest-cv-button {
+          background: rgba(255, 255, 255, 0.15);
+=======
         /* ===== כפתורי Header ===== */
         .saved-jobs-button, .suggest-cv-button {
           background: rgba(255,255,255,.15);
+>>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
           backdrop-filter: blur(10px);
           border: 1px solid rgba(255,255,255,.2);
           border-radius: 12px;
