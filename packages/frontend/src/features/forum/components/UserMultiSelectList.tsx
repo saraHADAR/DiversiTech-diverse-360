@@ -9,9 +9,7 @@ interface Props {
 
 const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
   const { data: response, isLoading, error } = useGetAllUsersQuery({});
-  
-  // עטוף ב useMemo כדי לא להחליף רפרנס בכל רינדור
-  const allUsers: User[] = useMemo(() => response?.data || [], [response?.data]);
+  const allUsers: User[] = response?.data || [];
   const [search, setSearch] = useState("");
 
   const filteredUsers = useMemo(() => {
@@ -31,10 +29,7 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
     onChange(selectedUsers.filter((id) => id !== userId));
   };
 
-  const selectedUserObjects = useMemo(
-    () => allUsers.filter((u: User) => selectedUsers.includes(u.id)),
-    [allUsers, selectedUsers]
-  );
+  const selectedUserObjects = allUsers.filter((u: User) => selectedUsers.includes(u.id));
 
   if (isLoading) return <p>טוען משתמשים...</p>;
   if (error) return <p>שגיאה בטעינת המשתמשים</p>;

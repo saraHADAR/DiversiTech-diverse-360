@@ -118,11 +118,7 @@ const users = usersResponse?.data || [];
         if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
         return b.lastActivity - a.lastActivity;
       });
-  },
-  //  [forums, searchTerm, forumViews, loadingViews, userId]
-   [forums, forumViews, userId]
-
-  );
+  }, [forums, searchTerm, forumViews, loadingViews, userId]);
 
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
