@@ -40,6 +40,7 @@ export default function UsersList() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editUser, setEditUser] = useState<User | null>(null);
 
+  // מנגנון הצגת הודעות הצלחה ושגיאה למטה (מחיקת הודעה אחרי 3 שניות)
   const showMessage = (msg: string, type: "success" | "error") => {
     if (type === "success") setSuccess(msg);
     else setError(msg);
@@ -54,7 +55,6 @@ export default function UsersList() {
       setLoading(true);
       const res = await fetch("/api/users");
       const data = await res.json();
-      console.log("///")
       if (data.success) setUsers(data.data);
       else showMessage(data.message || "שגיאה בטעינה", "error");
     } catch {
@@ -85,12 +85,12 @@ export default function UsersList() {
         showMessage(data.message || "נשמר בהצלחה", "success");
       } else showMessage(data.message || "שגיאה", "error");
     } catch {
-      showMessage(" שגיאה בחיבור לשרת", "error");
+      showMessage("שגיאה בחיבור לשרת", "error");
     }
   };
 
   const onDelete = async (id: string) => {
-    if (!window.confirm("בטוח שלמחוק?")) return;
+    if (!window.confirm("בטוח למחוק?")) return;
     try {
       const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
       const data = await res.json();
@@ -105,25 +105,26 @@ export default function UsersList() {
 
   return (
     <Box p={2}>
-      <Typography variant="h4" mb={2}>
-        רשימת משתמשים
-      </Typography>
+      {/* הודעות הצלחה ושגיאה למטה */}
       {error && <Alert severity="error">{error}</Alert>}
       {success && <Alert severity="success">{success}</Alert>}
 
-      <Box display="flex" gap={2} mb={2}>
-        <Button
-          variant="contained"
-          onClick={() => {
-            setEditUser(null);
-            setModalOpen(true);
-          }}
-        >
-          הוסף משתמש
-        </Button>
-
-        <ImportCsvButton onUsersAdded={fetchUsers} />
-        <ExportCsvButton users={users} />
+      {/* כפתורי פעולה */}
+      <Box display="flex" gap={2} mb={2} alignItems="center" flexDirection="column">
+        <Box display="flex" gap={2} width="100%" maxWidth={600} justifyContent="flex-start" flexWrap="wrap">
+          <Button
+            variant="contained"
+            onClick={() => {
+              setEditUser(null);
+              setModalOpen(true);
+            }}
+          >
+            הוסף משתמש
+          </Button>
+          <ExportCsvButton users={users} />
+          <ImportCsvButton onUsersAdded={fetchUsers} />
+          
+        </Box>
       </Box>
 
       {loading ? (
