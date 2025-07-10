@@ -187,5 +187,4 @@ export default function FilePreview({ file, onRemove }: FilePreviewProps) {
       )}
     </div>
   );
-
 }

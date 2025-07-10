@@ -102,8 +102,6 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
 
   const onInput = () => {
     if (contentRef.current) setMessageHtml(contentRef.current.innerHTML);
-
-
   };
 
  const sendMessage = async () => {
@@ -168,10 +166,8 @@ const openGoogleMeet = () => {
 
 
   return (
-
     <div style={{display:"flex", justifyContent:"center"}}>
     <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} style={{ display: 'flex', alignItems: "center",width:"80%" }}>
-
       <div
         style={{
           display: "flex",
@@ -322,4 +318,4 @@ const openGoogleMeet = () => {
     </div>
     
   );
-  }
+}

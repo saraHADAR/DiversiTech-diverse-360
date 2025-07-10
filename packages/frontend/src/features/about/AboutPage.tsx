@@ -24,7 +24,7 @@ const AboutPage: React.FC = () => {
           width: "100vw",
           backgroundImage: "url('/images/about.png')",
           backgroundSize: "cover",
-          marginTop: "-30px",
+          marginTop: "-80px",
           fontFamily: "'Heebo', sans-serif"
         }}
       >

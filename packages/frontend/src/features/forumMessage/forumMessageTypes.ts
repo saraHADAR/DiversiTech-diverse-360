@@ -5,7 +5,5 @@ export interface ForumMessage {
   content: string;
   sent_at: string; 
   updated_at: string | null; 
-  file_url:string|null;
-   file_name?: string | null;
 }
 

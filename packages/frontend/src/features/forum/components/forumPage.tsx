@@ -74,16 +74,14 @@ export default function ForumPage() {
     <div style={{ display: "flex", margin: 0, padding: 0, flexDirection: "column", gap: 0 }}>
       <div
         style={{
-          height: "100%",
+          height: "110%",
           gap: 0,
-        
-          backgroundImage: 'url("/images/home.png")',
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          marginTop: "-80px"
+          color: "#DE1380",
+          boxShadow: "none",
+          backgroundImage: 'url("/images/home.png")'
         }}
       >
-        <h1 style={{ textAlign: "center", color: "white", marginTop: "140px", fontSize: "2rem" }}> מרחב התמיכה הקהילתי – פורומים מקצועיים</h1>
+        <h2 style={{ textAlign: "center", color: "white" }}> מרחב התמיכה הקהילתי – פורומים מקצועיים</h2>
       </div>
 
       <div

@@ -14,18 +14,17 @@ const ForumSocket = () => {
     const handleForumUpdated = () => {
       dispatch(forumApi.util.invalidateTags(["Forum"]));
     };
-
-    const handleForumDeleted = ({ id }: { id: string }) => {
-      dispatch(
-        forumApi.util.updateQueryData(
-          "getAllForums",
-          { limit: 99999, offset: 0 }, // ← שימי פה את הערכים המתאימים
-          (draft) => {
-            draft.data = draft.data.filter((forum: Forum) => forum.id !== id);
-          }
-        )
-      );
-    };
+const handleForumDeleted = ({ id }: { id: string }) => {
+  dispatch(
+    forumApi.util.updateQueryData(
+      "getAllForums",
+      { limit: 99999, offset: 0 }, // ← שימי פה את הערכים המתאימים
+      (draft) => {
+        draft.data = draft.data.filter((forum: Forum) => forum.id !== id);
+      }
+    )
+  );
+};
 
 
     socket.on("forumCreated", handleForumCreated);

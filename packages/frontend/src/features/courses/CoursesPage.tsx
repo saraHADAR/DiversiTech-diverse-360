@@ -114,7 +114,8 @@ const CoursesPage = () => {
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-   <h1 style={{ textAlign: "center", color: "white", marginTop: "110px", fontSize: "2rem" }}>            ספריית קורסים והדרכות
+          <h1 style={{ marginBottom: "0.5rem", color: "white", marginTop: "100px" }}>
+            ספריית קורסים והדרכות
           </h1>
           <h3 style={{ color: "white", fontWeight: "normal" }}>
             לימוד עצמאי, מתי שנח לך
