@@ -1,31 +1,63 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react"; // הוסף useCallback
 import { useGetAllJobsQuery } from "./jobsApi";
-import JobCard from "./components/JobCards/JobCard";
+import JobCard from "../jobs/components/JobCards/JobCard";
 import JobFilters from "./components/JobFilters";
 import { Job } from "../../types/jobsTypes";
 import SavedJobsPage from "./components/addJobFicher/SavedJobsPage";
 import { Bookmark, Sparkles } from "lucide-react";
 import { useSavedJobs } from "./components/addJobFicher/SavedJobsContext";
-import ResumeUploadModal from "./components/resumeUploadModal";
-import SuggestedJobsList from "./components/suggestedJobsList";
+import ResumeMatchModal from "./components/RezumeMatchModel"; // ייבוא המודאל החדש
 
 const PAGE_SIZE = 10;
 
 const JobPage: React.FC = () => {
-  const [page, setPage] = useState(0);                             
-  const { data: pageJobs = [], isLoading } = useGetAllJobsQuery(page);
+  const [page, setPage] = useState(0);
+  const { data: allFetchedJobs = [], isLoading } = useGetAllJobsQuery(page); // שינוי שם המשתנה כדי למנוע בלבול
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [showSavedJobs, setShowSavedJobs] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestedJobs, setSuggestedJobs] = useState<Job[]>([]);
+  const [showResumeMatchModal, setShowResumeMatchModal] = useState(false); // מצב חדש למודאל
+  const [suggestedJobs, setSuggestedJobs] = useState<Job[]>([]); // שינוי לטיפוס Job[]
   const { savedJobs } = useSavedJobs();
 
-  useEffect(() => {
-    setFilteredJobs(pageJobs);
-  }, [pageJobs]);
+  // מצב חדש כדי לדעת אם אנחנו מציגים משרות מותאמות או את כל המשרות
+  const [showingSuggestedJobs, setShowingSuggestedJobs] = useState(false);
 
-  const hasNext = pageJobs.length === PAGE_SIZE;                 
+  useEffect(() => {
+    // אם אנחנו מציגים משרות מותאמות, לא נעדכן מ-allFetchedJobs
+    if (!showingSuggestedJobs) {
+      setFilteredJobs(allFetchedJobs);
+    }
+  }, [allFetchedJobs, showingSuggestedJobs]); // הוסף showingSuggestedJobs כתלות
+
+  const hasNext = allFetchedJobs.length === PAGE_SIZE;
+
+  // פונקציה שתופעל כאשר המודאל יחזיר משרות מותאמות
+  const handleJobsSuggested = (jobs: Job[]) => {
+    setSuggestedJobs(jobs); // שמור את המשרות המותאמות
+    setFilteredJobs(jobs); // הצג רק את המשרות המותאמות בלוח הראשי
+    setShowingSuggestedJobs(true); // סמן שאנחנו מציגים משרות מותאמות
+    setShowResumeMatchModal(false); // סגור את המודאל
+  };
+
+  // פונקציה לניקוי המשרות המותאמות וחזרה למצב רגיל
+  const handleClearSuggestions = () => {
+      setSuggestedJobs([]); // נקה את המשרות המותאמות
+      setFilteredJobs(allFetchedJobs); // החזר להצגת כל המשרות מה-API
+      setShowingSuggestedJobs(false); // סמן שאנחנו לא מציגים משרות מותאמות
+      setPage(0); // אפס את הפאג'ינציה
+  };
+
+  // פונקציות עבור JobCard - עטופות ב-useCallback לביצועים
+  const handleJobCardDetailsClick = useCallback((job: Job) => {
+    console.log('Details clicked for job:', job.title);
+    // לכאן תוכלי להוסיף לוגיקה לפתיחת דף פרטי משרה
+    // לדוגמה: navigate(`/jobs/${job.id}`);
+  }, []);
+
+  const handleJobCardUploadCV = useCallback((job: Job, file: File) => {
+    console.log('Upload CV clicked for job:', job.title, 'with file:', file.name);
+    // לכאן תוכלי להוסיף לוגיקה להעלאת קורות חיים למשרה ספציפית
+  }, []);
 
   return (
     <>
@@ -49,53 +81,16 @@ const JobPage: React.FC = () => {
           display: flex;
           justify-content: center;
           align-items: flex-start;
-<<<<<<< HEAD
-          
-=======
->>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
         }
         .jobpage-header-title-box { text-align: center; margin-top: 2.5rem; }
-        .jobpage-title   { color: #fff; font-size: 3rem; font-weight: 700; margin: 0;
-                           text-shadow: 0 2px 10px rgba(0,0,0,.3);}
+        .jobpage-title { color: #fff; font-size: 3rem; font-weight: 700; margin: 0;
+                          text-shadow: 0 2px 10px rgba(0,0,0,.3);}
         .jobpage-subtitle{ color: rgba(255,255,255,.9); font-size: 1.2rem; margin-top: .5rem;}
         .jobpage-buttons { position: absolute; bottom: 20px; left: 30px; display: flex; gap: 12px; }
 
-<<<<<<< HEAD
-        .jobpage-header-title-box {
-          text-align: center;
-          margin-top: 2.5rem;
-        }
-
-        .jobpage-title {
-          color: white;
-          font-size: 3rem;
-          font-weight: 700;
-          margin: 0;
-          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-
-        .jobpage-subtitle {
-          color: rgba(255, 255, 255, 0.9);
-          font-size: 1.2rem;
-          margin-top: 0.5rem;
-        }
-
-        .jobpage-buttons {
-          position: absolute;
-          bottom: 20px;
-          left: 30px;
-          display: flex;
-          gap: 12px;
-        }
-
-        .saved-jobs-button,
-        .suggest-cv-button {
-          background: rgba(255, 255, 255, 0.15);
-=======
         /* ===== כפתורי Header ===== */
         .saved-jobs-button, .suggest-cv-button {
           background: rgba(255,255,255,.15);
->>>>>>> 3c084e7b99ddda4a40dbf5ce55213e87bf5b2479
           backdrop-filter: blur(10px);
           border: 1px solid rgba(255,255,255,.2);
           border-radius: 12px;
@@ -136,7 +131,7 @@ const JobPage: React.FC = () => {
         }
         .jobpage-jobs-count-label { display: flex; align-items: center; gap: 12px; }
         .jobpage-jobs-count-accent { width: 4px; height: 24px; background: linear-gradient(135deg,#442063 0%,#5b2d7a 100%); border-radius: 2px; }
-        .jobpage-jobs-count-title  { color: #442063; font-size: 1.5rem; font-weight: 600; }
+        .jobpage-jobs-count-title { color: #442063; font-size: 1.5rem; font-weight: 600; }
         .jobpage-jobs-count-number { background: linear-gradient(135deg,#442063 0%,#5b2d7a 100%);
                                       color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; }
 
@@ -146,9 +141,9 @@ const JobPage: React.FC = () => {
 
         /* ===== מצב ללא תוצאות ===== */
         .jobpage-empty-state { text-align: center; padding: 4rem 2rem; background: #fff; border-radius: 16px; }
-        .jobpage-empty-icon  { font-size: 4rem; margin-bottom: 1rem; opacity: .7; }
+        .jobpage-empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: .7; }
         .jobpage-empty-title { color: #442063; font-size: 1.5rem; font-weight: 600; margin-bottom: .5rem; }
-        .jobpage-empty-text  { color: #6b7280; font-size: 1rem; }
+        .jobpage-empty-text { color: #6b7280; font-size: 1rem; }
 
         /* ===== פאג'ינציה ===== */
         .jobpage-pagination {
@@ -166,19 +161,19 @@ const JobPage: React.FC = () => {
         }
         .pagination-btn:disabled { opacity: .4; cursor: default; }
 
-        /* ===== מודל משרות שמורות ===== */
-        .saved-jobs-modal-overlay {
+        /* ===== מודל כללי (למשרות שמורות ולניתוח קורות חיים) ===== */
+        .modal-overlay { /* שינוי שם הקלאס למודאל כללי יותר */
           position: fixed; inset: 0;
           background: rgba(68,32,99,.4);
           backdrop-filter: blur(8px);
           display: flex; justify-content: center; align-items: center;
           z-index: 1000;
         }
-        .saved-jobs-modal-content {
+        .modal-content { /* שינוי שם הקלאס למודאל כללי יותר */
           background: #fff; padding: 2rem; border-radius: 20px;
           max-width: 90%; max-height: 90%; overflow-y: auto; position: relative;
         }
-        .saved-jobs-modal-close {
+        .modal-close-button { /* שינוי שם הקלאס למודאל כללי יותר */
           position: absolute; top: 15px; right: 15px;
           background: rgba(68,32,99,.1); border: none; border-radius: 50%;
           width: 40px; height: 40px; font-size: 16px; cursor: pointer;
@@ -193,7 +188,8 @@ const JobPage: React.FC = () => {
           </div>
 
           <div className="jobpage-buttons">
-            <button onClick={() => setShowSuggestions(true)} className="suggest-cv-button">
+            {/* ** כפתור "התאם לי משרות" יפתח את המודאל החדש ** */}
+            <button onClick={() => setShowResumeMatchModal(true)} className="suggest-cv-button">
               <Sparkles size={18} color="white" />
               <span>התאם לי משרות</span>
             </button>
@@ -208,22 +204,48 @@ const JobPage: React.FC = () => {
           </div>
         </div>
         <div className="jobpage-main">
-         
+          
           <div className="jobpage-filters">
-            <JobFilters jobs={pageJobs} onSearchResults={setFilteredJobs} />
+            {/* JobFilters יסנן את המשרות המוצגות כרגע */}
+            <JobFilters 
+              jobs={showingSuggestedJobs ? suggestedJobs : allFetchedJobs} 
+              onSearchResults={setFilteredJobs} 
+            />
           </div>
 
-         
           <div className="jobpage-jobs-count-container">
             <div className="jobpage-jobs-count-label">
               <div className="jobpage-jobs-count-accent" />
-              <h2 className="jobpage-jobs-count-title">משרות זמינות</h2>
+              <h2 className="jobpage-jobs-count-title">
+                {showingSuggestedJobs ? 'משרות מומלצות עבורך' : 'משרות זמינות'}
+              </h2>
             </div>
             <div className="jobpage-jobs-count-number">{filteredJobs.length} משרות נמצאו</div>
           </div>
 
-        
-          {isLoading && <p>טוען...</p>}
+          {/* כפתור לניקוי המשרות המותאמות וחזרה למצב רגיל */}
+          {showingSuggestedJobs && (
+              <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                  <button 
+                      onClick={handleClearSuggestions}
+                      style={{
+                          backgroundColor: '#442063',
+                          color: 'white',
+                          padding: '0.6rem 1.2rem',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                          fontSize: '0.9rem',
+                          fontWeight: 'bold',
+                          transition: 'background-color 0.3s ease'
+                      }}
+                  >
+                      הצג את כל המשרות
+                  </button>
+              </div>
+          )}
+
+          {isLoading && !showingSuggestedJobs && <p>טוען משרות...</p>} {/* הצג טעינה רק אם לא מציגים מותאמות */}
           <div className="jobpage-jobs-grid">
             {filteredJobs.map((job, index) => (
               <div
@@ -231,12 +253,16 @@ const JobPage: React.FC = () => {
                 className="jobpage-jobcard-wrapper"
                 style={{ animationDelay: `${Math.min(index * 0.1, 1)}s` }}
               >
-                <JobCard job={job} />
+                {/* ** העברת ה-props החסרים ל-JobCard ** */}
+                <JobCard 
+                  job={job} 
+                  onDetailsClick={handleJobCardDetailsClick} 
+                  onUploadCV={handleJobCardUploadCV} 
+                />
               </div>
             ))}
           </div>
 
-          
           {filteredJobs.length === 0 && !isLoading && (
             <div className="jobpage-empty-state">
               <div className="jobpage-empty-icon">🔍</div>
@@ -245,47 +271,53 @@ const JobPage: React.FC = () => {
             </div>
           )}
 
-          <div className="jobpage-pagination">
-            <button
-              className="pagination-btn"
-              onClick={() => setPage((p) => Math.max(p - 1, 0))}
-              disabled={page === 0}
-            >
-              הקודם
-            </button>
-            <span>{page + 1}</span>
-            <button
-              className="pagination-btn"
-              onClick={() => hasNext && setPage((p) => p + 1)}
-              disabled={!hasNext}
-            >
-              הבא
-            </button>
-          </div>
-
-          <SuggestedJobsList jobs={suggestedJobs} />
+          {/* פאג'ינציה - תופיע רק אם לא מציגים משרות מותאמות */}
+          {!showingSuggestedJobs && (
+            <div className="jobpage-pagination">
+              <button
+                className="pagination-btn"
+                onClick={() => setPage((p) => Math.max(p - 1, 0))}
+                disabled={page === 0}
+              >
+                הקודם
+              </button>
+              <span>{page + 1}</span>
+              <button
+                className="pagination-btn"
+                onClick={() => hasNext && setPage((p) => p + 1)}
+                disabled={!hasNext}
+              >
+                הבא
+              </button>
+            </div>
+          )}
         </div>
 
         {showSavedJobs && (
-          <div className="saved-jobs-modal-overlay">
-            <div className="saved-jobs-modal-content">
+          <div className="modal-overlay"> {/* שינוי קלאס */}
+            <div className="modal-content"> {/* שינוי קלאס */}
               <button
                 onClick={() => setShowSavedJobs(false)}
-                className="saved-jobs-modal-close"
+                className="modal-close-button" 
                 aria-label="סגור"
               >
-                ❌
+                &times;
               </button>
               <SavedJobsPage />
             </div>
           </div>
         )}
 
-        {showSuggestions && (
-          <ResumeUploadModal
-            onClose={() => setShowSuggestions(false)}
-            onJobsSuggested={(jobs) => setSuggestedJobs(jobs)}
-          />
+        {/* ** מודאל התאמת קורות חיים ** */}
+        {showResumeMatchModal && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <ResumeMatchModal 
+                onClose={() => setShowResumeMatchModal(false)}
+                onJobsSuggested={handleJobsSuggested}
+              />
+            </div>
+          </div>
         )}
       </div>
     </>

@@ -28,7 +28,7 @@ import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJo
 import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
-import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
+// import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import SettingPage from 'features/admin/setting/SettingPage';
 import UsersList from 'features/users/components/UsersList';
 
@@ -92,8 +92,8 @@ function App() {
         )}
       </nav>
 
-      <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-        <ForumMessageSocket />
+    <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+        {/* <ForumMessageSocket /> */} 
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/signup" element={null} />
