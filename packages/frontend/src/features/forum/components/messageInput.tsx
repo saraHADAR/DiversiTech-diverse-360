@@ -1,11 +1,14 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, Upload, Smile, Underline } from "lucide-react";
+import { Send, Mic, Upload, Smile, Underline,Video } from "lucide-react";
 import { useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
 import TextFormatting from "../../forumMessage/TextFormatting";
 import EmojiPicker from "emoji-picker-react"; 
 import FilePreview from "../../forumMessage/FilePreview";
+
+
+
 
 interface MessageInputProps {
   forumId: string;
@@ -30,6 +33,8 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
+
+
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -99,25 +104,34 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
     if (contentRef.current) setMessageHtml(contentRef.current.innerHTML);
   };
 
-  const sendMessage = async () => {
-    if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
-    try {
-      await addForumMessage({
-        forum_id: forumId,
-        sender_id: user.id,
-        content: messageHtml,
-      }).unwrap();
+ const sendMessage = async () => {
+  if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
 
-      setMessageHtml("");
-      if (contentRef.current) contentRef.current.innerHTML = "";
-      setToolbarVisible(false);
-      setSelectedFile(null);
-      setFilePreview(null);
-      onMessageSent?.();
-    } catch (error: any) {
-      console.error("שגיאה בשליחת הודעה:", error);
+  try {
+    const formData = new FormData();
+    formData.append("forum_id", forumId);
+    formData.append("sender_id", user.id);
+    formData.append("content", messageHtml);
+    if (selectedFile) {
+      formData.append("file", selectedFile);
     }
-  };
+
+    await fetch("/api/messages", {
+      method: "POST",
+      body: formData,
+    });
+
+    setMessageHtml("");
+    if (contentRef.current) contentRef.current.innerHTML = "";
+    setToolbarVisible(false);
+    setSelectedFile(null);
+    setFilePreview(null);
+    onMessageSent?.();
+  } catch (error: any) {
+    console.error("שגיאה בשליחת הודעה:", error);
+  }
+};
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,6 +158,12 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
       setFilePreview(null);
     }
   };
+const openGoogleMeet = () => {
+  const url = `https://meet.google.com/new`; 
+  window.open(url, "_blank");
+};
+
+
 
   return (
     <div style={{display:"flex", justifyContent:"center"}}>
@@ -176,6 +196,14 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <Mic size={18} />
             <Upload size={18} style={{ cursor: "pointer" }} onClick={handleUploadClick} />
+<Video
+  size={18}
+  style={{ cursor: "pointer" }}
+  onClick={openGoogleMeet}
+/>
+
+
+
             <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: "none" }} />
 
             <span
@@ -217,6 +245,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
                 <EmojiPicker onEmojiClick={handleEmojiClick} />
               </div>
             )}
+
 
             <Underline
               size={18}
@@ -263,6 +292,7 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
           />
         )}
       </div>
+      
 
       <button
         type="submit"
@@ -283,6 +313,9 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
         />
       </button>
     </form>
+  
+
     </div>
+    
   );
 }
