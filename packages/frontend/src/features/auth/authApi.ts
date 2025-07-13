@@ -20,7 +20,7 @@ export const authApi = createApi({
       SignUpFormValues
     >({
       query: (newUser) => ({
-        url: "users",
+        url: "users/register",  // שונה מ-"users" ל-"users/register"
         method: "POST",
         body: newUser,
       }),

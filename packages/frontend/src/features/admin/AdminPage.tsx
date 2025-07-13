@@ -23,7 +23,7 @@ const AdminPage = () => {
   };
 
   return (
-    <div style={{ marginTop: "80px" }}>
+    <div style={{ marginTop: "50px" }}>
       <nav style={navStyle}>
         <NavLink
           to="jobs"

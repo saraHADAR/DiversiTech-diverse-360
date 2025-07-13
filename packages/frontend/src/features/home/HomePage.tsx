@@ -45,6 +45,8 @@ const HomePage: React.FC = () => {
         </p>
         <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
           <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
+        <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
+          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
@@ -53,12 +55,14 @@ const HomePage: React.FC = () => {
               מה חדש בדייברסיטק?
             </Typography>
             <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
+            <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
               <HomeCarousel
                 onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
+          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
           <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
