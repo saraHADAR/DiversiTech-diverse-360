@@ -26,7 +26,6 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
 };
   const [deleteForumMessage] = useDeleteForumMessageMutation();
   const [updateForumMessage] = useUpdateForumMessageMutation();
-
   const [isEditing, setIsEditing] = useState(false);
   const [newContent, setNewContent] = useState(message.content);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -47,16 +46,8 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
     onUpdateDone();
   };
 
-  // modal - ESC close
-  useEffect(() => {
-    const escHandler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowConfirm(false);
-    };
-    if (showConfirm) document.addEventListener("keydown", escHandler);
-    return () => document.removeEventListener("keydown", escHandler);
-  }, [showConfirm]);
 
-  // ----- modal JSX -----
+  // מודל הודעת
   const modal = showConfirm
     ? ReactDOM.createPortal(
         <div
@@ -133,35 +124,85 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
       )
     : null;
 
-  // ----- תצוגה רק של עריכה -----
-  if (isEditingOnly) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", maxWidth: "400px" }}>
-        <textarea
-          value={newContent}
-          onChange={(e) => setNewContent(e.target.value)}
-          rows={3}
-          style={textareaStyle}
-          placeholder="ערוך את ההודעה..."
-        />
-        <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem" ,}}>
-          <button style={!isHovered?{width:"50px", backgroundColor: "white", border: "2px solid purple",borderRadius: "20px",padding: "0.5rem 1rem",color: "purple", fontSize: "1rem", cursor: "pointer",}:buttonHoverStyle} 
+  // ----- תצוגה של עריכה -----
+if (isEditingOnly) {
+  const isSaveDisabled =
+    newContent.trim() === "" || newContent.trim() === message.content.trim();
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "0.5rem",
+        maxWidth: "400px",
+      }}
+    >
+      <textarea
+        value={newContent}
+        onChange={(e) => setNewContent(e.target.value)}
+        rows={3}
+        style={textareaStyle}
+        placeholder="ערוך את ההודעה..."
+      />
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "0.5rem",
+        }}
+      >
+        <button
+          style={
+            !isHovered
+              ? {
+                  width: "50px",
+                  backgroundColor: "white",
+                  border: "2px solid purple",
+                  borderRadius: "20px",
+                  padding: "0.5rem 1rem",
+                  color: "purple",
+                  fontSize: "1rem",
+                  cursor: "pointer",
+                }
+              : buttonHoverStyle
+          }
           onClick={onUpdateDone}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-          >ביטול</button>
-          
-          <button  style={!isHovered1?{width:"50px", backgroundColor: "white", border: "2px solid purple",borderRadius: "20px",padding: "0.5rem 1rem",color: "purple", fontSize: "1rem", cursor: "pointer",}:buttonHoverStyle}
-           onClick={handleUpdate}
-        onMouseEnter={() => setIsHovered1(true)}
-        onMouseLeave={() => setIsHovered1(false)}
-           >שמירה</button>
-          
-        </div>
-        {modal}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          ביטול
+        </button>
+
+        <button
+          disabled={isSaveDisabled}
+          style={{
+            ...(!isHovered1
+              ? {
+                  width: "50px",
+                  backgroundColor: "white",
+                  border: "2px solid purple",
+                  borderRadius: "20px",
+                  padding: "0.5rem 1rem",
+                  color: "purple",
+                  fontSize: "1rem",
+                  cursor: isSaveDisabled ? "not-allowed" : "pointer",
+                  opacity: isSaveDisabled ? 0.5 : 1,
+                }
+              : buttonHoverStyle),
+          }}
+          onClick={handleUpdate}
+          onMouseEnter={() => setIsHovered1(true)}
+          onMouseLeave={() => setIsHovered1(false)}
+        >
+          שמירה
+        </button>
       </div>
-    );
-  }
+      {modal}
+    </div>
+  );
+}
+
 
   // ----- תצוגה רגילה -----
   return (
@@ -179,7 +220,7 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
 }
 
 const textareaStyle: React.CSSProperties = {
-    width: "100%", // חשוב!
+    width: "100%", 
   height: "50px",
   fontSize: "1rem",
   fontFamily: "Arial, sans-serif",

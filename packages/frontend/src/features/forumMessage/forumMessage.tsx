@@ -208,6 +208,9 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                           dangerouslySetInnerHTML={{ __html: msg.content }}
                         />
                       )}
+                                          {msg.file_url && msg.file_name && (
+                      <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
+                    )}
 
                       {isOwnMessage && hoveredMessageId === msg.id && editingMessageId !== msg.id && (
                         <div
@@ -239,9 +242,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                       </div>
                     )}
 
-                    {msg.file_url && msg.file_name && (
-                      <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
-                    )}
+
                   </div>
                 </div>
               </div>
