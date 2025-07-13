@@ -6,7 +6,6 @@ const STORAGE_BUCKETS = {
   video: 'course-videos',
   audio: 'course-audios',
 };
-
 const CONTENT_TYPES: Record<string, string> = {
   mp4: 'video/mp4',
   mov: 'video/quicktime',
@@ -15,7 +14,6 @@ const CONTENT_TYPES: Record<string, string> = {
   wav: 'audio/wav',
   aac: 'audio/aac',
 };
-
 export const videoService = {
   async getVideosByCourseId(course_id: string): Promise<CourseVideo[]> {
     const { data, error } = await supabase

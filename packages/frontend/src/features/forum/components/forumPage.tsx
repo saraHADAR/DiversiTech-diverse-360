@@ -1,19 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import DisplayAllForums from "../components/DisplayAllForums";
 import { Forum } from "../forumTypes";
 import AddForum from "../components/AddForum";
-import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi"
+import { useGetAllForumMessagesByForumIdQuery } from "../../forumMessage/forumMessageApi";
 import {
   useMarkForumViewedMutation,
   useGetViewedForumViewsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
 import ForumMessages from "features/forumMessage/forumMessage";
-import { textAlign } from "@mui/system";
 import { Button } from "@mui/material";
 import { jwtDecode } from "jwt-decode";
-
+import { useAddScreenAnalyticsMutation } from "../../admin/analyticsApi";
 
 interface CustomJwtPayload {
   role: string;
@@ -21,17 +20,12 @@ interface CustomJwtPayload {
 }
 
 export default function ForumPage() {
-
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const { data: messages = [], isLoading: isLoadingMessages, error: messagesError } =
-    useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
-      skip: !selectedForum?.id,
-    });
-  // const userId = useSelector((state: RootState) => state.auth.user?.id);
-
-
   const [markViewed] = useMarkForumViewedMutation();
+  const [addAnalytics] = useAddScreenAnalyticsMutation();
+  const enterTimeRef = useRef(Date.now());
+
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
     userId: string | null = null;
@@ -39,14 +33,33 @@ export default function ForumPage() {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
-    console.log("userId",decoded.userId)
-
+    console.log("userId", decoded.userId);
   }
 
-    const { refetch: refetchViewedForums } = useGetViewedForumViewsByUserQuery(
+  const { data: messages = [], isLoading: isLoadingMessages } =
+    useGetAllForumMessagesByForumIdQuery(selectedForum?.id ?? "", {
+      skip: !selectedForum?.id,
+    });
+
+  const { refetch: refetchViewedForums } = useGetViewedForumViewsByUserQuery(
     userId ?? "",
     { skip: !userId }
   );
+
+  useEffect(() => {
+    enterTimeRef.current = Date.now();
+    return () => {
+      const duration = Date.now() - enterTimeRef.current;
+      if (userId && duration > 1000) {
+        addAnalytics({
+          user_id: userId,
+          path: "ForumPage",
+          duration,
+        });
+      }
+    };
+  }, [userId]);
+
   useEffect(() => {
     const handleCloseForm = () => setShowForm(false);
     window.addEventListener("forumCreated", handleCloseForm);
@@ -62,7 +75,12 @@ export default function ForumPage() {
 
     if (userId && forum.id) {
       try {
-        await markViewed({ forum_id: forum.id, user_id: userId as string, viewed_at: new Date().toISOString(), was_opened: true }).unwrap();
+        await markViewed({
+          forum_id: forum.id,
+          user_id: userId as string,
+          viewed_at: new Date().toISOString(),
+          was_opened: true,
+        }).unwrap();
         await refetchViewedForums();
       } catch (error: any) {
         console.error("שגיאה בסימון פורום כנצפה:", error.message);
@@ -76,14 +94,15 @@ export default function ForumPage() {
         style={{
           height: "100%",
           gap: 0,
-        
           backgroundImage: 'url("/images/home.png")',
           backgroundSize: "cover",
           backgroundPosition: "center",
           marginTop: "-80px"
         }}
       >
-        <h1 style={{ textAlign: "center", color: "white", marginTop: "140px", fontSize: "2rem" }}> מרחב התמיכה הקהילתי – פורומים מקצועיים</h1>
+        <h1 style={{ textAlign: "center", color: "white", marginTop: "140px", fontSize: "2rem" }}>
+          מרחב התמיכה הקהילתי – פורומים מקצועיים
+        </h1>
       </div>
 
       <div
@@ -95,14 +114,10 @@ export default function ForumPage() {
           direction: "rtl",
           boxShadow: "none",
           background: "#fff",
-
-
         }}
       >
-        {/* ימין - פורומים */}
         <div
           style={{
-
             flex: 1,
             padding: "1rem",
             borderLeft: "1px solid #eee",
@@ -111,8 +126,6 @@ export default function ForumPage() {
           }}
         >
           <div style={{ marginBottom: "1rem" }}>
-
-
             <Button
               onClick={() => setShowForm(true)}
               fullWidth
@@ -122,21 +135,14 @@ export default function ForumPage() {
                 fontSize: "1rem",
                 color: "#fff",
                 backgroundColor: "#442063",
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "1rem center",
-                backgroundSize: "24px",
-                paddingRight: "3rem", // מקום לאייקון בצד ימין
                 textAlign: "right",
                 fontFamily: "Arial",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-                "&:hover": {
-                  backgroundColor: "#5b2a83",
-                },
+                "&:hover": { backgroundColor: "#5b2a83" },
               }}
             >
               צור פורום חדש
             </Button>
-
           </div>
 
           <DisplayAllForums
@@ -145,20 +151,16 @@ export default function ForumPage() {
           />
         </div>
 
-        {/* שמאל - תוכן הפורום */}
         <div
           style={{
-
             flex: 2,
             display: "flex",
             flexDirection: "column",
             backgroundColor: "#f0f0f5",
             color: "#222",
             overflow: "hidden",
-
           }}
         >
-
           {selectedForum ? (
             <ForumMessages forum={selectedForum} />
           ) : (
@@ -188,32 +190,17 @@ export default function ForumPage() {
                 💬
               </div>
               <div style={{ textAlign: "center" }}>
-                <p
-                  style={{
-                    fontSize: "1.3rem",
-                    margin: "0 0 8px 0",
-                    fontWeight: "600",
-                    color: "#495057",
-                  }}
-                > לא נבחר פורום</p>
-                <p
-                  style={{
-                    fontSize: "1rem",
-                    margin: 0,
-                    opacity: 0.7,
-                    color: "#6c757d",
-                  }}
-                >
+                <p style={{ fontSize: "1.3rem", margin: "0 0 8px 0", fontWeight: "600", color: "#495057" }}>
+                  לא נבחר פורום
+                </p>
+                <p style={{ fontSize: "1rem", margin: 0, opacity: 0.7, color: "#6c757d" }}>
                   בחרי פורום מהצד הימני כדי לשוחח
                 </p>
               </div>
             </div>
           )}
+        </div>
 
-        </div >
-
-
-        {/* פופאפ יצירת פורום */}
         {showForm && (
           <div
             style={{

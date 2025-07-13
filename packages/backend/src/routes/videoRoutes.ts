@@ -4,7 +4,6 @@ import multer from "multer";
 
 const videoRouter: Router = Router();
 const videoController = new VideoController();
-
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 

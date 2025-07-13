@@ -16,6 +16,8 @@ import videoRouter from './routes/videoRoutes';
 import logoCarouselRoute from "./routes/LogoCarouselRoute";
 import commentsRoute from './routes/CommentRout'
 import coverLetterRouter from './routes/coverLetterRoute';
+import analyticsRoute from './routes/ScreenTimeRoute';
+
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
@@ -44,6 +46,8 @@ app.use('/api/logo-carousel',logoCarouselRoute)
 app.use('/api/videos', videoRouter);
 app.use('/api/comments',commentsRoute)
 app.use('/api/coverLetter', coverLetterRouter);
+app.use('/api/analytics', analyticsRoute);
+
 console.log('✅ Routes mounted successfully');
 
 export default app;
