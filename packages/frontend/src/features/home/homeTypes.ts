@@ -18,6 +18,16 @@ export interface ProjectItem {
   description?: string; 
 }
 
+export interface TipesItem {
+  id: string;
+  created_at?: string; // שדה תאריך אוטומטי
+  updated_at?:string; 
+  title: string;
+  description:string;
+  imageURL: string;
+  referenceLinkURL: string;
+}
+
 export interface LogoItem {
   id: string; 
   created_at?: string; // שדה תאריך אוטומטי

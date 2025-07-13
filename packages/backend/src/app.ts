@@ -1,6 +1,8 @@
 import express, { Express } from "express";
 import cors from "cors";
 
+import dotenv from 'dotenv';
+
 import authRoutes from "./routes/authRoutes";
 import jobRouter from './routes/JobRoute';
 import forumRoute from './routes/ForumRoute';
@@ -9,6 +11,7 @@ import coursesRouter from './routes/CourseRoute';
 import forumMessageRouter from './routes/ForumMessageRoute';
 import informationCarouselRoute from './routes/InfoCarouselRoute';
 import projectCarouselRoute from './routes/ProjectCarouselRoute';
+import TipesCarouselRoute from './routes/TipesCarouselRoute';
 import ResumeUploadRoute from './routes/ResumeUploadRoute';
 import ResumeAnalysisRoute from './routes/ResumeAnalysisRoute';
 import videoRouter from './routes/videoRoutes';
@@ -35,6 +38,7 @@ app.use("/api/messages", forumMessageRouter);
 app.use("/api/users", userRouter);
 app.use("/api/info-carousel", informationCarouselRoute);
 app.use("/api/project-carousel", projectCarouselRoute);
+app.use("/api/tipes-carousel", TipesCarouselRoute);
 app.use("/api/resumes", ResumeUploadRoute);
 app.use("/api/analyze-resume", ResumeAnalysisRoute);
 app.use('/api/messages', forumMessageRouter);
@@ -43,5 +47,6 @@ app.use('/api/videos', videoRouter);
 app.use('/api/comments',commentsRoute)
 app.use('/api/coverLetter', coverLetterRouter);
 console.log('✅ Routes mounted successfully');
+
 
 export default app;

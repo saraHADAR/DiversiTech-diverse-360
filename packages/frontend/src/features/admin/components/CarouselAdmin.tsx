@@ -3,10 +3,11 @@ import { Button, Box } from '@mui/material';
 import InfoCarouselAdminTable from './carouselAdmin/infoCarouselAdmin/InfoCarouselAdminTable';
 import ProjectCarouselAdminTable from './carouselAdmin/projectCarouselAdmin/ProjectCarouselAdminTable';
 import LogoCarouselAdminTable from './carouselAdmin/logoCarouselAdmin/LogoCarouselAdminTable';
+import TipesCarouselAdminTable from './carouselAdmin/tipesCarouselAdmin/TipesCarouselAdminTable';
 import {styles} from '../../../styles/carousel/admin/carouselAdmin.style'
 
 const CarouselAdmin = () => {
-  const [active, setActive] = useState<'info' | 'projects' | 'logos' | null>(null);
+  const [active, setActive] = useState<'info' | 'projects' | 'logos' |'tipes' | null>(null);
 
   return (
     <Box sx={styles.navContainer}>
@@ -18,28 +19,7 @@ const CarouselAdmin = () => {
           sx={{
             ...styles.navItems,
             ...styles.button,
-            // backgroundColor: '#fff !important',
-            // color: '#442063 !important',
-            // border: '1px solid #442063',
-            // boxShadow: 'none',
-            // '&.MuiButton-contained': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&.MuiButton-outlined': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&:hover': {
-            //   backgroundColor: '#f5f5f5 !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
+
           }}
         >
           קרוסלת מידע
@@ -56,40 +36,29 @@ const CarouselAdmin = () => {
           קרוסלת פרויקטים
         </Button>
         <Button
-          variant={active === 'logos' ? 'contained' : 'outlined'}
-          onClick={() => setActive('logos')}
-          className={active === 'logos' ? 'active' : ''}
+          variant={active === 'tipes' ? 'contained' : 'outlined'}
+          onClick={() => setActive('tipes')}
+          className={active === 'tipes' ? 'active' : ''}
           sx={{
             ...styles.navItems,
             ...styles.button,
-            // backgroundColor: '#fff !important',
-            // color: '#442063 !important',
-            // border: '1px solid #442063',
-            // boxShadow: 'none',
-            // '&.MuiButton-contained': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&.MuiButton-outlined': {
-            //   backgroundColor: '#fff !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
-            // '&:hover': {
-            //   backgroundColor: '#f5f5f5 !important',
-            //   color: '#442063 !important',
-            //   border: '1px solid #442063',
-            //   boxShadow: 'none',
-            // },
+          }}
+        >
+          קרוסלת טיפים
+        </Button>
+        <Button
+          variant={active === 'logos' ? 'contained' : 'outlined'}
+          onClick={() => setActive('logos')}
+          sx={{
+            ...styles.navItems,
+            ...styles.button,
           }}
         >
           קרוסלת לוגואים
         </Button>
       </Box>
 
+      {active === 'tipes' && <TipesCarouselAdminTable />}
       {active === 'info' && <InfoCarouselAdminTable />}
       {active === 'projects' && <ProjectCarouselAdminTable />}
       {active === 'logos' && <LogoCarouselAdminTable />}
