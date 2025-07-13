@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
 import JobFilters from "./components/JobFilters";
@@ -8,19 +8,42 @@ import { Bookmark, Sparkles } from "lucide-react";
 import { useSavedJobs } from "./components/addJobFicher/SavedJobsContext";
 import ResumeUploadModal from "./components/resumeUploadModal";
 import SuggestedJobsList from "./components/suggestedJobsList";
+import { useAddScreenAnalyticsMutation } from "../admin/analyticsApi";
+import { useSelector } from "react-redux";
+import { RootState } from "../../app/store";
+import { useLocation } from 'react-router-dom';
 
 const JobPage: React.FC = () => {
+  const [addAnalytics] = useAddScreenAnalyticsMutation();
+  const enterTimeRef = useRef<number>(Date.now());
   const { data: allJobs = [] } = useGetAllJobsQuery();
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [showSavedJobs, setShowSavedJobs] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestedJobs, setSuggestedJobs] = useState<Job[]>([]);
   const { savedJobs } = useSavedJobs();
+  const userId = useSelector((state: RootState) => state.auth.user?.id);
+  console.log('userId', userId);
+
+  const location = useLocation();
+
+  useEffect(() => {
+    enterTimeRef.current = Date.now();
+    return () => {
+      const duration = Date.now() - enterTimeRef.current;
+      if (userId && duration > 1000) {
+        addAnalytics({
+          user_id: userId,
+          path: location.pathname,
+          duration,
+        });
+      }
+    };
+  }, [location.pathname, userId]);
 
   useEffect(() => {
     setFilteredJobs(allJobs);
   }, [allJobs]);
-
   return (
     <>
       <style>{`

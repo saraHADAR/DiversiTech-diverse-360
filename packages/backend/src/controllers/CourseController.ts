@@ -138,24 +138,18 @@ export class CourseController {
         res.status(400).json({ error: 'Missing course id in request params' });
         return;
       }
-
-      // קודם כל מחיקת כל הוידאוים של הקורס
       await videoService.deleteVideosByCourseId(id);
       console.log("✔ All videos deleted for course id:", id);
-
       const remainingVideos = await videoService.getVideosByCourseId(id);
       console.log('Remaining videos after delete:', remainingVideos);
-
       if (remainingVideos.length > 0) {
         throw new Error('Videos still exist after delete');
       }
-      // ואז מחיקת הקורס עצמו
       const success = await courseService.deleteCourse(id);
       if (!success) {
         res.status(404).json({ error: 'Course not found' });
         return;
       }
-
       res.status(200).json({ message: 'Course and its videos deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting course:', error);
@@ -167,50 +161,4 @@ export class CourseController {
   }
 }
 export const generateCourseImage = async (req: Request, res: Response) => {
-  try {
-    const { subject, description } = req.body;
-
-    if (!subject && !description) {
-      return res.status(400).json({ error: "Missing subject and description" });
-    }
-
-    // לבנות prompt משולב:
-    const promptParts = [];
-    if (subject) promptParts.push(`Subject: ${subject}`);
-    if (description) promptParts.push(`Description: ${description}`);
-    const prompt = promptParts.join(". ") + ".";
-
-    const openAiRes = await fetch("https://api.openai.com/v1/images/generations", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        prompt,
-        model: "dall-e-3",
-        n: 1,
-        size: "1024x1024",
-      }),
-    });
-
-    const aiData = await openAiRes.json() as {
-      data: { url: string }[];
-    };
-    const imageUrl = aiData?.data?.[0]?.url;
-    if (!imageUrl) throw new Error("No image returned from OpenAI");
-
-    const imageRes = await fetch(imageUrl);
-    const arrayBuffer = await imageRes.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const fileName = `ai/${Date.now()}.png`;
-
-    await uploadFile("course-images", fileName, buffer, "image/png");
-
-    const publicUrl = `${process.env.SUPABASE_URL}/storage/v1/object/public/course-images/${fileName}`;
-    res.status(200).json({ publicUrl });
-  } catch (error: any) {
-    console.error("❌ Error generating course image:", error);
-    res.status(500).json({ error: error.message || "Internal server error" });
-  }
 };

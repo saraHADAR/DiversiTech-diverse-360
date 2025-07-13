@@ -27,40 +27,26 @@ export class VideoController {
       const { course_id, title, description } = req.body;
       let videoUrl = '';
       let videoPath = '';
-
       if (req.file) {
         const fileExt = path.extname(req.file.originalname);
-        // פה מחרוזת template literal תקינה
         const fileName = `${Date.now()}-${Math.round(Math.random() * 1E9)}${fileExt}`;
-
         const { error } = await supabase.storage
           .from('course-videos')
           .upload(fileName, req.file.buffer, {
             contentType: req.file.mimetype,
             upsert: false,
           });
-
         if (error) throw error;
-
         const { data: publicUrlData } = supabase
           .storage
           .from('course-videos')
           .getPublicUrl(fileName);
-
         videoUrl = publicUrlData.publicUrl;
         videoPath = fileName;
       }
-
       const videoData = {
-        title,
-        description,
-        course_id,
-        video_url: videoUrl,
-        video_path: videoPath,
-        duration: 0,
-        order_in_course: 0
-      };
-
+        title, description, course_id,  video_url: videoUrl,  video_path: videoPath,
+         duration: 0,order_in_course: 0};
       const result = await videoService.createVideo(videoData);
       res.status(201).json({ message: 'Video created successfully', data: result });
     } catch (error: any) {

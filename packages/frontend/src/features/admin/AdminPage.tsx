@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { navStyle, getLinkStyle } from '../../styles/courses/admin/AdminPage.styles';
+import CompactAnalyticsPopup from './components/ScreenAnalyticsChart'; 
 
 const AdminPage = () => {
-  // פונקציות לטיפול ב־hover שמעדכנות את הצבעים
+  const [popupOpen, setPopupOpen] = useState(false);
+
+  // פונקציות לטיפול ב־hover (משמר מהקוד שלך)
   const handleMouseOver = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!e.currentTarget.classList.contains('active')) {
       e.currentTarget.style.color = '#442063';
@@ -23,7 +26,7 @@ const AdminPage = () => {
   };
 
   return (
-    <div style={{ marginTop: "80px" }}>
+    <div style={{ marginTop: "50px" }}>
       <nav style={navStyle}>
         <NavLink
           to="jobs"
@@ -50,7 +53,7 @@ const AdminPage = () => {
           קרוסלות
         </NavLink>
 
-         <NavLink
+        <NavLink
           to="projectsAdmin"
           style={({ isActive }) => getLinkStyle(isActive)}
           onMouseOver={handleMouseOver}
@@ -59,11 +62,25 @@ const AdminPage = () => {
           פרויקטים
         </NavLink>
         <NavLink
-        to="users">
+          to="users"
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
+        >
           משתמשים
         </NavLink>
+            <NavLink
+          to="/admin/analytics"
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
+        >
+          אנליטיקות
+        </NavLink>
       </nav>
+
       <Outlet />
+   
     </div>
   );
 };

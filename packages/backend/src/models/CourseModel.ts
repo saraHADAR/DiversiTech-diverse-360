@@ -11,7 +11,7 @@ export interface CourseVideo {
 
 export interface Course {
   id: string;             
-  title: string;       
+  title: string;      
   description?: string;   
   uploadedAt: Date;       
   isActive: boolean;     
@@ -25,4 +25,3 @@ export interface Course {
 export interface OPTIONS {
   status: "ALL" | "SEARCH";
 }
-

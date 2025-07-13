@@ -4,6 +4,7 @@ import { RootState } from './app/store';
 import { logout } from './features/auth/authSlice';
 import EmailIcon from '@mui/icons-material/Email';
 import './App.css';
+import AdminAnalyticsPage from './features/admin/components/AdminAnalyticsPage';
 import SignUpPage from './features/auth/SignUpPage';
 import LogInPage from './features/auth/LoginPage';
 import CoursesPage from './features/courses/CoursesPage';
@@ -111,6 +112,7 @@ function App() {
                 <Route path="/admin" element={<AdminPage />}>
                   <Route index element={<div></div>} />
                   <Route path="jobs" element={<JobsAdminPage />} />
+                  <Route path="analytics" element={<AdminAnalyticsPage />} />
                   <Route path="courses" element={<CoursesAdmin />} />
                   <Route path="carousels" element={<CarouselAdmin />} />
                   <Route path="projectsAdmin" element={<ProjectsAdmin />} />
