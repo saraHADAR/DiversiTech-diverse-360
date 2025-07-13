@@ -4,10 +4,11 @@ import { useGetAllUsersQuery } from "../users/usersApi";
 import { useRef, useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
-import socket from "../../app/socket"
+import socket from "../../app/socket";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import FilePreviewMessage from "./FilePreviewMessage";
+import MessageActions from "./MessageActions";
 
 interface ForumMessagesProps {
   forum: {
@@ -18,6 +19,9 @@ interface ForumMessagesProps {
 }
 
 export default function ForumMessages({ forum }: ForumMessagesProps) {
+  const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+
   useEffect(() => {
     if (forum?.id) {
       socket.emit("joinForum", forum.id);
@@ -177,27 +181,62 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                       </div>
                     )}
 
-                    {msg.content?.trim().replace(/<[^>]*>/g, "").length > 0 && (
-                      <div
-                        style={{
-                          backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
-                          color: "#000",
-                          borderRadius: isOwnMessage
-                            ? "18px 18px 18px 0px"
-                            : "18px 18px 0px 18px",
-                          padding: "0.75rem 1rem",
-                          boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                          whiteSpace: "pre-wrap",
-                          wordBreak: "break-word",
-                          overflowWrap: "break-word",
-                          fontFamily: "Arial, sans-serif",
-                          fontSize: "1rem",
-                          textAlign: "right",
-                          direction: "rtl",
-                          alignSelf: isOwnMessage ? "flex-end" : "flex-start",
-                        }}
-                        dangerouslySetInnerHTML={{ __html: msg.content }}
-                      />
+                    <div
+                      onMouseEnter={() => setHoveredMessageId(msg.id)}
+                      onMouseLeave={() => setHoveredMessageId(null)}
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                      }}
+                    >
+                      {msg.content?.trim().replace(/<[^>]*>/g, "").length > 0 && (
+                        <div
+                          style={{
+                            backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
+                            color: "#000",
+                            borderRadius: isOwnMessage ? "18px 18px 18px 0px" : "18px 18px 0px 18px",
+                            padding: "0.75rem 1rem",
+                            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                            whiteSpace: "pre-wrap",
+                            wordBreak: "break-word",
+                            overflowWrap: "break-word",
+                            fontFamily: "Arial, sans-serif",
+                            fontSize: "1rem",
+                            textAlign: "right",
+                            direction: "rtl",
+                          }}
+                          dangerouslySetInnerHTML={{ __html: msg.content }}
+                        />
+                      )}
+
+                      {isOwnMessage && hoveredMessageId === msg.id && editingMessageId !== msg.id && (
+                        <div
+                          style={{
+                            position: "absolute",
+                          top: "-20px", 
+                          left: "80%",
+                          transform: "translateX(-50%)",
+                          width: "80px",
+                          backgroundColor: "white",
+                          boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                          borderRadius: "8px",
+                          padding: "0.3rem 0.6rem",
+                          display: "flex",
+                          justifyContent: "center",
+                          gap: "0.5rem",
+                          zIndex: 10,
+                       
+                          }}
+                        >
+                          <MessageActions message={msg} onUpdateDone={refetch} setEditing={() => setEditingMessageId(msg.id)} />
+                        </div>
+                      )}
+                    </div>
+
+                    {isOwnMessage && editingMessageId === msg.id && (
+                      <div style={{ marginTop: "0.5rem" }}>
+                        <MessageActions message={msg} onUpdateDone={() => { refetch(); setEditingMessageId(null); }} isEditingOnly />
+                      </div>
                     )}
 
                     {msg.file_url && msg.file_name && (
