@@ -33,13 +33,48 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
 
-
 useEffect(() => {
-  setMessageHtml(initialDraft || "");
-  if (contentRef.current) {
-    contentRef.current.innerHTML = initialDraft || "";
+  if (contentRef.current && initialDraft !== undefined) {
+    const el = contentRef.current;
+
+    if (el.innerHTML !== initialDraft) {
+      el.innerHTML = initialDraft;
+      setMessageHtml(initialDraft);
+
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
   }
 }, [initialDraft]);
+
+
+useEffect(() => {
+  if (contentRef.current) {
+    contentRef.current.focus();
+  }
+}, []);
+
+useEffect(() => {
+  setTimeout(() => {
+    if (contentRef.current) {
+      const el = contentRef.current;
+      el.focus();
+
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }, 50); 
+}, [forumId]);
 
 
   useEffect(() => {
