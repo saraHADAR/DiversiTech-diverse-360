@@ -4,19 +4,16 @@ import { useNavigate } from "react-router-dom";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectCarousel from "./components/ProjectCarousel";
 import TipesCarousel from "./components/TipesCarousel";
-// import "../../globalComponents/ui/global.css";
-
 import LogoCarousel from "./components/LogoCarousel";
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const userAcademicCycleId = "12345";
 
-  const handleInfoSelect = () => {};  
-
+  const handleInfoSelect = () => {};
   const handleProjectSelect = () => {};
   const handleTipesSelect = () => {};
-  const handleLogoSelect = () => {};
+  const handleLogoSelect = () => {};            
   const handleLogoClick = (projectId: string) => {
     navigate(`/projects/${projectId}`);
   };
@@ -25,7 +22,7 @@ const HomePage: React.FC = () => {
     <div
       style={{
         minHeight: "100vh",
-        minWidth: "100  vw",
+        minWidth: "100vw",
         backgroundImage: "url('/images/home.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -34,63 +31,56 @@ const HomePage: React.FC = () => {
       }}
     >
       <Stack style={{ fontFamily: "Heebo, sans-serif", marginTop: "-20px" }}>
-        <h1 style={{ color: "white", marginTop:150, marginBottom:0, fontSize: "2.5rem", textAlign: "right", paddingRight: "85px" }}>
+        <h1 style={{ color: "white", marginTop: 150, marginBottom: 0, fontSize: "2.5rem", textAlign: "right", paddingRight: "85px" }}>
           ברוכים הבאים ל-DiversiTech טכנולוגיה!
         </h1>
-        <p style={{ fontSize: "1.4rem", marginTop:8 , marginBottom:50, color: "white", textAlign: "right", paddingRight: "85px" }}>
-          DiversiTech טכנולוגיה היא חברת תוכנה ייחודית הפועלת כבית לפיתוח,           <br />
+        <p style={{ fontSize: "1.4rem", marginTop: 8, marginBottom: 50, color: "white", textAlign: "right", paddingRight: "85px" }}>
+          DiversiTech טכנולוגיה היא חברת תוכנה ייחודית הפועלת כבית לפיתוח, <br />
           הדרכה ופרויקטים מתקדמים עבור לקוחות מהשוק העסקי, הציבורי והחברתי.
           <br />
           כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח והטכנולוגיה.
         </p>
         <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
-          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
-        <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
-          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth="550px" maxWidth="550px" display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
-              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }} 
+              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }}
             >
               מה חדש בדייברסיטק?
             </Typography>
-            <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
-            <Box width={"100%"} maxWidth={550} minHeight={350} display="flex" alignItems="stretch">
+            <Box width="100%" maxWidth="550px" minHeight="350px" display="flex" alignItems="stretch">
               <HomeCarousel
                 onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
-          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
-          <Box flex={1} minWidth={550} maxWidth={550} display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth="550px" maxWidth="550px" display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
-              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }} 
+              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }}
             >
               הצצה לפרויקטים שלנו!
             </Typography>
-            <Box width={"100%"} maxWidth={400} minHeight={350} display="flex" alignItems="stretch">
+            <Box width="100%" maxWidth="400px" minHeight="350px" display="flex" alignItems="stretch">
               <ProjectCarousel
                 onSelectProjectCarousel={handleProjectSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
-               {/* <HomeCarousel
-                onSelectinfoCarousel={handleInfoSelect}
-                userAcademicCycleId={userAcademicCycleId}
-              /> */}
             </Box>
           </Box>
-          <Box flex={1} minWidth={320} maxWidth={400} display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth="320px" maxWidth="400px" display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
-              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }} 
+              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }}
             >
-טיפים טכנולוגיים לג'וניורים            </Typography>
-            <Box width={"100%"} maxWidth={400} minHeight={350} display="flex" alignItems="stretch">
-            <TipesCarousel
+              טיפים טכנולוגיים לג'וניורים
+            </Typography>
+            <Box width="100%" maxWidth="400px" minHeight="350px" display="flex" alignItems="stretch">
+              <TipesCarousel
                 onSelectTipesCarousel={handleTipesSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
@@ -105,10 +95,12 @@ const HomePage: React.FC = () => {
             mt: 6,
           }}
         >
-          <Box sx={{ width: "100%", maxWidth: 1000, overflow: "hidden",direction: "ltr" }}>
-            <LogoCarousel onLogoClick={handleLogoClick}
+          <Box sx={{ width: "100%", maxWidth: 1000, overflow: "hidden", direction: "ltr" }}>
+            <LogoCarousel
+              onLogoClick={handleLogoClick}
               onSelectLogoCarousel={handleLogoSelect}
-              userAcademicCycleId={userAcademicCycleId} />
+              userAcademicCycleId={userAcademicCycleId}
+            />
           </Box>
         </Box>
       </Stack>
