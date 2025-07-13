@@ -29,6 +29,14 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
       };
     }
   }, [forum?.id]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const handleDraftChange = (forumId: string, newContent: string) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [forumId]: newContent,
+    }));
+  };
 
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -205,7 +213,16 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
       </div>
 
       <div style={{ paddingTop: "1rem" }}>
-        <MessageInput forumId={forum.id} onMessageSent={refetch} />
+        <MessageInput
+          forumId={forum.id}
+          initialDraft={drafts[forum.id] || ""}
+          onDraftChange={(content) => handleDraftChange(forum.id, content)}
+          onMessageSent={() => {
+            handleDraftChange(forum.id, "");
+            refetch();
+          }}
+        />
+
       </div>
     </div>
   );
