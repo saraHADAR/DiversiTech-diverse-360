@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Box, Button, Stack, Typography, Paper } from '@mui/material';
-import CompactAnalyticsPopup from './ScreenAnalyticsChart';
 import { Assessment } from '@mui/icons-material';
+import CompactAnalyticsPopup from './ScreenAnalyticsChart';
+import FeatureClicksPopup from './FeatureClicksPopup'; // ← הקומפוננטה החדשה שהכנת
 
 const AdminAnalyticsPage = () => {
-  const [openPopup, setOpenPopup] = useState(false);
+  const [openScreenPopup, setOpenScreenPopup] = useState(false);
+  const [openFeaturePopup, setOpenFeaturePopup] = useState(false);
 
   return (
     <Box sx={{ p: 4 }}>
@@ -32,7 +34,7 @@ const AdminAnalyticsPage = () => {
       <Stack spacing={2} direction="row" flexWrap="wrap">
         <Button
           variant="contained"
-          onClick={() => setOpenPopup(true)}
+          onClick={() => setOpenScreenPopup(true)}
           sx={{
             bgcolor: '#2563eb',
             color: 'white',
@@ -48,9 +50,29 @@ const AdminAnalyticsPage = () => {
         >
           📊 הצג זמן שהייה במסכים
         </Button>
+
+        <Button
+          variant="contained"
+          onClick={() => setOpenFeaturePopup(true)}
+          sx={{
+            bgcolor: '#10b981',
+            color: 'white',
+            '&:hover': {
+              bgcolor: '#059669',
+            },
+            borderRadius: 2,
+            textTransform: 'none',
+            fontWeight: 500,
+            px: 3,
+            py: 1,
+          }}
+        >
+          📊 הצג לחיצות בפיצ'רים
+        </Button>
       </Stack>
 
-      <CompactAnalyticsPopup open={openPopup} onClose={() => setOpenPopup(false)} />
+      <CompactAnalyticsPopup open={openScreenPopup} onClose={() => setOpenScreenPopup(false)} />
+      <FeatureClicksPopup open={openFeaturePopup} onClose={() => setOpenFeaturePopup(false)} />
     </Box>
   );
 };

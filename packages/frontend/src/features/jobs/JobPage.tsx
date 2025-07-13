@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
 import JobFilters from "./components/JobFilters";
@@ -16,15 +16,13 @@ import { useLocation } from 'react-router-dom';
 const JobPage: React.FC = () => {
   const [addAnalytics] = useAddScreenAnalyticsMutation();
   const enterTimeRef = useRef<number>(Date.now());
-  const { data: allJobs = [] } = useGetAllJobsQuery();
+  const { data: allJobs = [], isLoading, isError } = useGetAllJobsQuery();
   const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [showSavedJobs, setShowSavedJobs] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestedJobs, setSuggestedJobs] = useState<Job[]>([]);
   const { savedJobs } = useSavedJobs();
   const userId = useSelector((state: RootState) => state.auth.user?.id);
-  console.log('userId', userId);
-
   const location = useLocation();
 
   useEffect(() => {
@@ -39,11 +37,16 @@ const JobPage: React.FC = () => {
         });
       }
     };
-  }, [location.pathname, userId]);
+  }, [location.pathname, userId, addAnalytics]);
 
   useEffect(() => {
     setFilteredJobs(allJobs);
   }, [allJobs]);
+
+  const onSearchResults = useCallback((jobs: Job[]) => {
+    setFilteredJobs(jobs);
+  }, []);
+
   return (
     <>
       <style>{`
@@ -292,7 +295,7 @@ const JobPage: React.FC = () => {
         {/* Main */}
         <div className="jobpage-main">
           <div className="jobpage-filters">
-            <JobFilters jobs={allJobs} onSearchResults={setFilteredJobs} />
+            <JobFilters jobs={allJobs} onSearchResults={onSearchResults} />
           </div>
 
           <div className="jobpage-jobs-count-container">
@@ -315,7 +318,7 @@ const JobPage: React.FC = () => {
             ))}
           </div>
 
-          {filteredJobs.length === 0 && (
+          {filteredJobs.length === 0 && !isLoading && (
             <div className="jobpage-empty-state">
               <div className="jobpage-empty-icon">🔍</div>
               <h3 className="jobpage-empty-title">לא נמצאו משרות</h3>
@@ -323,13 +326,19 @@ const JobPage: React.FC = () => {
             </div>
           )}
 
+          {isLoading && <p style={{ textAlign: "center" }}>טוען משרות...</p>}
+          {isError && <p style={{ textAlign: "center", color: "red" }}>שגיאה בטעינת המשרות</p>}
+
           <SuggestedJobsList jobs={suggestedJobs} />
         </div>
 
         {/* Saved Jobs Modal */}
         {showSavedJobs && (
-          <div className="saved-jobs-modal-overlay">
-            <div className="saved-jobs-modal-content">
+          <div className="saved-jobs-modal-overlay" onClick={() => setShowSavedJobs(false)}>
+            <div
+              className="saved-jobs-modal-content"
+              onClick={(e) => e.stopPropagation()}
+            >
               <button
                 onClick={() => setShowSavedJobs(false)}
                 className="saved-jobs-modal-close"
