@@ -40,8 +40,8 @@ const HomePage: React.FC = () => {
           <br />
           כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח והטכנולוגיה.
         </p>
-        <Box display="flex" flexDirection="row" gap={4} flexWrap="wrap" justifyContent="center" alignItems="flex-start" mt={4}>
-          <Box flex={1} minWidth="550px" maxWidth="550px" display="flex" flexDirection="column" alignItems="center">
+        <Box display="flex" flexDirection="row" gap={4} flexWrap="nowrap" justifyContent="center" alignItems="flex-start" mt={4} sx={{ overflowX: "auto" }}>
+          <Box flex={1} minWidth={320} maxWidth={400} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
@@ -49,14 +49,14 @@ const HomePage: React.FC = () => {
             >
               מה חדש בדייברסיטק?
             </Typography>
-            <Box width="100%" maxWidth="550px" minHeight="350px" display="flex" alignItems="stretch">
+            <Box width={"100%"} maxWidth={400} minHeight={350} display="flex" alignItems="stretch">
               <HomeCarousel
                 onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
-          <Box flex={1} minWidth="550px" maxWidth="550px" display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth={320} maxWidth={400} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
@@ -64,24 +64,27 @@ const HomePage: React.FC = () => {
             >
               הצצה לפרויקטים שלנו!
             </Typography>
-            <Box width="100%" maxWidth="400px" minHeight="350px" display="flex" alignItems="stretch">
-              <ProjectCarousel
+            <Box width={"100%"} maxWidth={400} minHeight={350} display="flex" alignItems="stretch">
+              {/* <ProjectCarousel
                 onSelectProjectCarousel={handleProjectSelect}
+                userAcademicCycleId={userAcademicCycleId}
+              /> */}
+               <HomeCarousel
+                onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
-          <Box flex={1} minWidth="320px" maxWidth="400px" display="flex" flexDirection="column" alignItems="center">
+          <Box flex={1} minWidth={320} maxWidth={400} display="flex" flexDirection="column" alignItems="center">
             <Typography
               variant="h5"
               className="animated-title"
-              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }}
+              sx={{ fontWeight: "bold", mb: 0, color: "white", textAlign: "center", pr: 0, width: "100%" }} 
             >
-              טיפים טכנולוגיים לג'וניורים
-            </Typography>
-            <Box width="100%" maxWidth="400px" minHeight="350px" display="flex" alignItems="stretch">
-              <TipesCarousel
-                onSelectTipesCarousel={handleTipesSelect}
+טיפים טכנולוגיים לג'וניורים            </Typography>
+            <Box width={"100%"} maxWidth={400} minHeight={350} display="flex" alignItems="stretch">
+            <HomeCarousel
+                onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>

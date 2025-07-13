@@ -37,7 +37,7 @@ export default function LogInPage() {
       dispatch(setCredentials({
         user: {
           ...response.data.user,
-          first_name: extractFirstName(response.data.user),
+          firstName: extractFirstName(response.data.user),
         },
         token: response.data.token,
       }));

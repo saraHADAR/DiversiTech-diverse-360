@@ -7,15 +7,14 @@ export const getAllForumsSortedByActivity = async (req: Request, res: Response) 
   try {
     const limit = parseInt(req.query.limit as string) || 20;
     const offset = parseInt(req.query.offset as string) || 0;
-    const searchTerm = req.query.searchTerm as string | undefined;
 
-    const result = await forumService.getAllForumsSortedByActivity(limit, offset, searchTerm);
-    res.json(result);
+    const result = await forumService.getAllForumsSortedByActivity(limit, offset);
+    res.json(result); // { data: [...], total: N }
   } catch (error) {
     console.error("שגיאה בקבלת פורומים:", error);
     res.status(500).json({ message: "שגיאה בשרת", error });
   }
-};
+}
 
 // Add a new forum
 export const addForum = async (req: Request, res: Response) => {

@@ -1,4 +1,3 @@
-// קובץ ממוזג: DisplayAllForums.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import {
@@ -13,25 +12,17 @@ import DeleteForm from "./deleteForm";
 import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
-// import { User } from "firebase/auth";
-import { User } from '../../users/usersTypes'
-
 import { TextField } from "@mui/material";
-import { Console, log } from "console";
-
-
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
 }
-
 interface CustomJwtPayload {
   role: string;
   userId: string;
 }
 
 const LIMIT = 20;
-
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
@@ -46,22 +37,19 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
 
   const navigate = useNavigate();
-const { data: usersResponse, isLoading, error } = useGetAllUsersQuery({});
-const users = usersResponse?.data || [];
+  const { data: users = [] } = useGetAllUsersQuery();
+
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] =
     useLazyGetAllForumsQuery();
 
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
     userId: string | null = null;
-
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
     console.log("userId", decoded.userId)
-
-
   }
 
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
@@ -72,8 +60,8 @@ const users = usersResponse?.data || [];
   useEffect(() => {
     setOffset(0);
     setForums([]);
-    trigger({ limit: LIMIT, offset: 0, searchTerm });
-  }, [trigger, searchTerm]);
+    trigger({ limit: LIMIT, offset: 0 });
+  }, [trigger]);
 
   useEffect(() => {
     if (pageData?.data) {
@@ -95,37 +83,37 @@ const users = usersResponse?.data || [];
   const forumToDelete = forums.find((f) => f.id === deleteForumId) ?? null;
 
   const enriched = useMemo(() => {
-    return forums.map((forum) => {
-      const forumView = forumViews.find((v) => v.forum_id === forum.id);
-      let hasUnread = false;
-      const last = forum.last_message_time ? Date.parse(forum.last_message_time) : 0;
-      const viewed = forumView?.viewed_at ? Date.parse(forumView.viewed_at) : 0;
-      hasUnread =
-        (forumView ? forumView.was_opened === false : true) &&
-        forum.last_message_sender_id !== userId &&
-        last > viewed;
+    return forums
+      .filter((f) => f.title.toLowerCase().includes(searchTerm.toLowerCase()))
+      .map((forum) => {
+        const forumView = forumViews.find((v) => v.forum_id === forum.id);
+        let hasUnread = false;
+        const last = forum.last_message_time ? Date.parse(forum.last_message_time) : 0;
+        const viewed = forumView?.viewed_at ? Date.parse(forumView.viewed_at) : 0;
+        hasUnread =
+          (forumView ? forumView.was_opened === false : true) &&
+          forum.last_message_sender_id !== userId &&
+          last > viewed;
 
-      const lastActivity = Math.max(
-        ...["last_message_time", "updated_at", "created_at"]
-          .map((key) => forum[key as keyof Forum])
-          .filter(Boolean)
-          .map((d) => Date.parse(d as string))
-      );
+        const lastActivity = Math.max(
+          ...["last_message_time", "updated_at", "created_at"]
+            .map((key) => forum[key as keyof Forum])
+            .filter(Boolean)
+            .map((d) => Date.parse(d as string))
+        );
 
-      return { forum, forumView, hasUnread, lastActivity };
-    })
+        return { forum, forumView, hasUnread, lastActivity };
+      })
       .sort((a, b) => {
         if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
         return b.lastActivity - a.lastActivity;
       });
-  }, [forums, searchTerm, forumViews, loadingViews, userId]);
-
+  }, [forums, searchTerm, forumViews, userId]);
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
 
   const handleForumClick = async (forum: Forum) => {
-    // debugger
     if (!userId) return;
     const now = new Date().toISOString();
     try {
@@ -135,6 +123,7 @@ const users = usersResponse?.data || [];
         viewed_at: now,
         was_opened: true,
       }).unwrap();
+
       await refetch();
     } catch (e) {
       console.error("שגיאה בסימון כנצפה:", e);
@@ -145,7 +134,7 @@ const users = usersResponse?.data || [];
   const handleLoadMore = () => {
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
-    trigger({ limit: LIMIT, offset: newOffset, searchTerm });
+    trigger({ limit: LIMIT, offset: newOffset });
   };
 
   const handleEditClick = (id: string) => setEditingForumId(id);
@@ -210,7 +199,7 @@ const users = usersResponse?.data || [];
               isDropdownOpen={openDropdownIndex === idx}
               onDropdownToggle={() => handleDropdownToggle(idx)}
               getCreatererName={(id) => {
-                const u = users.find((x: User) => x.id === id);
+                const u = users.find((x) => x.id === id);
                 return u ? `${u.firstName} ${u.lastName}` : "משתמש לא ידוע";
               }}
             />

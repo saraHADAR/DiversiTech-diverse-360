@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import { Forum, ForumView } from "../forumTypes";
 import '../style.css';
+import { alignItems, color, display, flexDirection, justifyContent, textAlign } from "@mui/system";
 
 interface ForumCardProps {
   forum: Forum;
@@ -15,53 +16,32 @@ interface ForumCardProps {
   getCreatererName: (id: string) => string;
 }
 
+
 const shortenText = (text: string) => {
   return text.length > 16 ? text.slice(0, 16) + "..." : text;
 };
 
 const ForumCard: React.FC<ForumCardProps> = ({
   forum,
+  // forumView,
   hasUnread,
   onEditClick,
   onClick,
   onDeleteClick,
+  // onViewDetails,
   isDropdownOpen,
   onDropdownToggle,
   getCreatererName,
+
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isHovered1, setIsHovered1] = useState(false);
   const [isHovered2, setIsHovered2] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const popupRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(target)
-      ) {
-        if (isDropdownOpen) onDropdownToggle();
-      }
-      if (
-        popupRef.current &&
-        !popupRef.current.contains(target)
-      ) {
-        if (showPopup) setShowPopup(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isDropdownOpen, showPopup]);
-
   const styles = {
     card: {
+
       width: "100%",
       borderRadius: "12px",
       padding: "16px",
@@ -72,6 +52,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
       position: "relative" as const,
       cursor: "pointer",
       boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
+
     },
     header: {
       display: "flex",
@@ -79,10 +60,15 @@ const ForumCard: React.FC<ForumCardProps> = ({
       alignItems: "center",
     },
     title: {
+
       margin: 0,
       fontSize: "20px",
       color: hasUnread ? "#000" : "#333",
       fontWeight: hasUnread ? "bold" : "normal",
+    },
+    description: {
+      margin: "4px 0",
+      fontStyle: "italic",
     },
     menuWrapper: {
       position: "relative" as const,
@@ -104,6 +90,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
       zIndex: 10,
     },
     dropdownItemBase: {
+
       display: "block",
       width: "65%",
       background: "none",
@@ -133,8 +120,10 @@ const ForumCard: React.FC<ForumCardProps> = ({
       borderRadius: "12px",
       width: "400px",
       direction: "rtl" as const,
+
     },
     closeButton: {
+
       marginTop: "1rem",
       background: "#442063",
       color: "#fff",
@@ -147,7 +136,12 @@ const ForumCard: React.FC<ForumCardProps> = ({
 
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+      {/* <div
+        className={`forum-card${hasUnread ? " unread" : ""}`}
+        onClick={onClick}
+      > */}
       <div style={styles.card} onClick={onClick}>
+
         <div style={styles.header}>
           <h3 style={styles.title}>{shortenText(forum.title)}</h3>
           <div style={styles.menuWrapper}>
@@ -161,7 +155,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
               ⋮
             </button>
             {isDropdownOpen && (
-              <div ref={dropdownRef} style={styles.dropdown}>
+              <div style={styles.dropdown}>
                 <button
                   style={{
                     ...styles.dropdownItemBase,
@@ -200,6 +194,7 @@ const ForumCard: React.FC<ForumCardProps> = ({
                     backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
                   }}
                   onClick={(e) => {
+                    debugger
                     e.stopPropagation();
                     onDropdownToggle();
                     onDeleteClick();
@@ -215,8 +210,8 @@ const ForumCard: React.FC<ForumCardProps> = ({
         </div>
 
         {showPopup && (
-          <div style={styles.popupOverlay}>
-            <div ref={popupRef} style={styles.popupContent}>
+          <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
+            <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
               <h2 style={{ textAlign: "center" }}>{forum.title}</h2>
               <p><strong>תיאור:</strong> {forum.description}</p>
               <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
@@ -232,3 +227,4 @@ const ForumCard: React.FC<ForumCardProps> = ({
 };
 
 export default ForumCard;
+

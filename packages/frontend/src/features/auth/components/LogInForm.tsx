@@ -199,7 +199,6 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
 
 
 
-
         <Button
           type="submit"
           variant="contained"
@@ -257,7 +256,6 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
 
       </form>
     </Box>
-
   );
 
 

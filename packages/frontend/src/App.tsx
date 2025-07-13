@@ -33,7 +33,7 @@ import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/userss/UsersList';
-// import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
+import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 
 function App() {
   const navigate = useNavigate();
@@ -94,7 +94,7 @@ function App() {
 
           <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
             <ForumSocket />
-            {/* <ForumMessageSocket/> */}
+            <ForumMessageSocket/>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/signup" element={null} />
