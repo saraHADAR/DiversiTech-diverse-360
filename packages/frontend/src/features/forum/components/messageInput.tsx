@@ -7,16 +7,15 @@ import TextFormatting from "../../forumMessage/TextFormatting";
 import EmojiPicker from "emoji-picker-react"; 
 import FilePreview from "../../forumMessage/FilePreview";
 
-
-
-
 interface MessageInputProps {
   forumId: string;
+  initialDraft?: string;
+  onDraftChange?: (content: string) => void;
   onMessageSent?: () => void;
 }
 
-export default function MessageInput({ forumId, onMessageSent }: MessageInputProps) {
-  const [messageHtml, setMessageHtml] = useState<string>("");
+export default function MessageInput({ forumId, initialDraft, onDraftChange, onMessageSent }: MessageInputProps) {
+  const [messageHtml, setMessageHtml] = useState<string>(initialDraft || "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [toolbarVisible, setToolbarVisible] = useState(false);
@@ -34,6 +33,13 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
 
+
+useEffect(() => {
+  setMessageHtml(initialDraft || "");
+  if (contentRef.current) {
+    contentRef.current.innerHTML = initialDraft || "";
+  }
+}, [initialDraft]);
 
 
   useEffect(() => {
@@ -100,11 +106,13 @@ export default function MessageInput({ forumId, onMessageSent }: MessageInputPro
     }
   };
 
-  const onInput = () => {
-    if (contentRef.current) setMessageHtml(contentRef.current.innerHTML);
-
-
-  };
+const onInput = () => {
+  if (contentRef.current) {
+    const newHtml = contentRef.current.innerHTML;
+    setMessageHtml(newHtml);
+    onDraftChange?.(newHtml);
+  }
+};
 
  const sendMessage = async () => {
   if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
