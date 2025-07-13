@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { useGetAllUsersQuery } from "../../users/usersApi";
-import { User } from '../../users/usersTypes';
 
 interface Props {
   selectedUsers: string[];
@@ -8,20 +7,19 @@ interface Props {
 }
 
 const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
-  const { data: response, isLoading, error } = useGetAllUsersQuery({});
-  const allUsers: User[] = response?.data || [];
+  const { data: allUsers = [], isLoading, error } = useGetAllUsersQuery();
   const [search, setSearch] = useState("");
 
   const filteredUsers = useMemo(() => {
-    return allUsers.filter((user: User) =>
-      `${user.first_name} ${user.last_name}`.toLowerCase().includes(search.toLowerCase())
+    return allUsers.filter((user) =>
+      `${user.firstName} ${user.lastName}`.toLowerCase().includes(search.toLowerCase())
     );
   }, [search, allUsers]);
 
   const handleAdd = (userId: string) => {
     if (!selectedUsers.includes(userId)) {
       onChange([...selectedUsers, userId]);
-      setSearch("");
+      setSearch(""); // אפס חיפוש אחרי הוספה
     }
   };
 
@@ -29,13 +27,14 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
     onChange(selectedUsers.filter((id) => id !== userId));
   };
 
-  const selectedUserObjects = allUsers.filter((u: User) => selectedUsers.includes(u.id));
+  const selectedUserObjects = allUsers.filter((u) => selectedUsers.includes(u.id));
 
   if (isLoading) return <p>טוען משתמשים...</p>;
   if (error) return <p>שגיאה בטעינת המשתמשים</p>;
 
   return (
     <div style={{ direction: "rtl", maxWidth: "600px", margin: "auto" }}>
+      {/* טוקנים של משתמשים שנבחרו */}
       <div style={{
         display: "flex",
         flexWrap: "wrap",
@@ -43,7 +42,7 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
         marginBottom: "1rem",
         minHeight: "50px"
       }}>
-        {selectedUserObjects.map((user: User) => (
+        {selectedUserObjects.map((user) => (
           <div key={user.id} style={{
             background: "#e0e0e0",
             padding: "0.5rem 1rem",
@@ -51,7 +50,7 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
             display: "flex",
             alignItems: "center",
           }}>
-            <span>{user.first_name} {user.last_name}</span>
+            <span>{user.firstName} {user.lastName}</span>
             <button
               onClick={() => handleRemove(user.id)}
               style={{
@@ -65,6 +64,7 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
         ))}
       </div>
 
+      {/* שורת חיפוש */}
       <input
         type="text"
         value={search}
@@ -79,12 +79,13 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
         }}
       />
 
+      {/* רשימת תוצאות */}
       <div style={{
         maxHeight: "300px",
         overflowY: "auto",
         borderTop: "1px solid #eee"
       }}>
-        {filteredUsers.map((user: User) => {
+        {filteredUsers.map((user) => {
           const isSelected = selectedUsers.includes(user.id);
           return (
             <div
@@ -111,10 +112,10 @@ const UserMultiSelectList: React.FC<Props> = ({ selectedUsers, onChange }) => {
                 justifyContent: "center",
                 fontWeight: "bold"
               }}>
-                {user.first_name?.[0]}
+                {user.firstName?.[0]}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 500 }}>{user.first_name} {user.last_name}</div>
+                <div style={{ fontWeight: 500 }}>{user.firstName} {user.lastName}</div>
                 <div style={{ fontSize: "12px", color: "#666" }}>{user.email}</div>
               </div>
               {isSelected && <div style={{ color: "green" }}>✓</div>}

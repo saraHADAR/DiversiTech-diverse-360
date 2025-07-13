@@ -1,12 +1,14 @@
-import { Forum } from '../models/ForumModel';
+
 import { supabase } from '../config/supabaseConfig';
 import { ForumMessage } from '../models/ForumMessage';
 
 export class ForumMessageService {
+
   private readonly tableName = 'forumMessages';
 
+  //Adds a new forum message.
   async addForumMessage(
-    message: Omit<ForumMessage, 'id' | 'sent_at' | 'updated_at'>
+    message: Omit<ForumMessage, 'id' | 'created_at' | 'updated_at'>
   ): Promise<ForumMessage> {
     const { data, error } = await supabase
       .from(this.tableName)
@@ -16,9 +18,11 @@ export class ForumMessageService {
 
     console.log("insert message result", { data, error });
 
+
+
     if (error) throw error;
 
-    // עדכון פורום עם השולח האחרון
+    // Update forum with the latest sender
     const { error: forumError } = await supabase
       .from("forum")
       .update({
@@ -29,19 +33,20 @@ export class ForumMessageService {
       .eq("id", message.forum_id);
     if (forumError) throw forumError;
 
-    // אפס את was_opened לכל מי שצפה
+    // Reset was_opened for all who viewed
     const { error: viewUpdateError } = await supabase
       .from("forumView")
       .update({ was_opened: false })
       .eq("forum_id", message.forum_id)
       .neq("user_id", message.sender_id);
 
-
     if (viewUpdateError) throw viewUpdateError;
+
 
     return data;
   }
 
+  //Deletes a forum message by its ID.
   async deleteForumMessage(id: string): Promise<void> {
     const { error } = await supabase
       .from(this.tableName)
@@ -50,6 +55,7 @@ export class ForumMessageService {
     if (error) throw error;
   }
 
+  // Retrieves all forum messages by forum ID.
   async getAllForumMessagesByForumId(forumId: string): Promise<ForumMessage[] | null> {
     const { data, error } = await supabase
       .from(this.tableName)
@@ -59,6 +65,7 @@ export class ForumMessageService {
     return data || null;
   }
 
+  // Retrieves a forum message by its ID.
   async getForumMessagesById(id: string): Promise<ForumMessage | null> {
     const { data, error } = await supabase
       .from(this.tableName)
@@ -69,6 +76,7 @@ export class ForumMessageService {
     return data || null;
   }
 
+  // Updates a forum message by its ID.
   async updateForumMessage(id: string, updates: Partial<ForumMessage>): Promise<ForumMessage> {
     const { data, error } = await supabase
       .from(this.tableName)
@@ -82,3 +90,4 @@ export class ForumMessageService {
 }
 
 export const forumMessageService = new ForumMessageService();
+

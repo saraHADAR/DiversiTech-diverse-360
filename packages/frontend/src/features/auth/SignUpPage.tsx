@@ -50,8 +50,8 @@ export default function SignUpPage() {
 dispatch(setCredentials({
   user: {
     ...loginResponse.data.user,
-    first_name:
-      loginResponse.data.user.first_name ||
+    firstName:
+      loginResponse.data.user.firstName ||
       loginResponse.data.user.displayName ||
       (loginResponse.data.user.email ? loginResponse.data.user.email.split('@')[0] : 'משתמש'),
   },

@@ -1,6 +1,6 @@
 export interface SignUpFormValues {
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   // id: string;
   email: string;
   password: string;
@@ -17,13 +17,13 @@ export interface LogInValues{
 export interface User {
   
   id: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   password: string;     
   email: string;
   phone?: string;
   role: 'student' | 'manager';
-  created_at: Date;
+  createdAt: Date;
   displayName?: string;
 }
 // authTypes.ts

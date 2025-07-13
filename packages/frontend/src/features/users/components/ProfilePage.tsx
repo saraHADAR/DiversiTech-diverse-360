@@ -19,9 +19,9 @@ const ProfilePage: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 40 }}>
       <Avatar sx={{ width: 80, height: 80, mb: 2 }}>
-        {user?.first_name ? user.first_name[0] : user?.email?.[0] || '?'}
+        {user?.firstName ? user.firstName[0] : user?.email?.[0] || '?'}
       </Avatar>
-      <h2>שלום ל: {user?.first_name || user?.email || 'משתמש'}</h2>
+      <h2>שלום ל: {user?.firstName || user?.email || 'משתמש'}</h2>
       <Button variant="contained" color="secondary" onClick={handleLogout} sx={{ mt: 2 }}>
         התנתק
       </Button>

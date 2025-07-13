@@ -8,7 +8,7 @@ import courseApiSlice from "../features/courses/coursesApi";
 import projectsSlice from "../features/admin/ProjectsAdmin/projectsSlice";
 
 import { adminJobsApi } from '../features/admin/jobsAdmin/adminJobsApi';
-import { usersApi } from '../features/users/usersApi';  // הוסף את זה אם קיים
+
 
 const store = configureStore({
     reducer: {
@@ -18,15 +18,20 @@ const store = configureStore({
         auth: authReducer,
         [authApi.reducerPath]: authApi.reducer,
         projects: projectsSlice,
+
         [adminJobsApi.reducerPath]: adminJobsApi.reducer,
-        [usersApi.reducerPath]: usersApi.reducer,   // הוסף את זה
+
+
+
+
     },
-    middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware()
-            .concat(apiSlice.middleware)
+    middleware: (getDefaultMiddleware) => {
+        return getDefaultMiddleware().concat(apiSlice.middleware)
             .concat(authApi.middleware)
-            .concat(adminJobsApi.middleware)
-            .concat(usersApi.middleware),   // הוסף את זה
+            .concat(adminJobsApi.middleware);
+
+
+    },
 });
 
 export default store;

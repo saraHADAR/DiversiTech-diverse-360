@@ -47,13 +47,13 @@ export const userService = {
 
   async createUser(newUser: Omit<User, "id">): Promise<void> {
   const userToInsert = {
-    first_name: newUser.first_name,
-    last_name: newUser.last_name,
+    first_name: newUser.firstName,
+    last_name: newUser.lastName,
     email: newUser.email,
     password: newUser.password,
     phone: newUser.phone,
     role: newUser.role,
-    created_at: newUser.created_at,
+    created_at: newUser.createdAt.toISOString(),
   };
 
   const { error } = await supabase.from("users").insert([userToInsert]);

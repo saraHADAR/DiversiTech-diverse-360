@@ -1,16 +1,13 @@
 import { Router } from "express";
-import { register, login, getUsers, getUserById, updateUser, deleteUser } from '../controllers/UserController';
+import { userController } from "../controllers/UserController"
 
-const router: Router = Router();
+const router : Router = Router();
 
-// נתיבי אותנטיקציה
-router.post('/register', register);
-router.post('/login', login);
 
-// נתיבי ניהול משתמשים
-router.get('/', getUsers);
-router.get('/:id', getUserById);
-router.put('/:id', updateUser);
-router.delete('/:id', deleteUser);
+router.get("/", (req, res) => userController.getAllUsers(req, res));
+router.get("/:id", (req, res) => userController.getUserById(req, res));
+router.post("/", (req, res) => userController.createUser(req, res));
+router.put("/:id", (req, res) => userController.updateUser(req, res));
+router.delete("/:id", (req, res) => userController.deleteUser(req, res));
 
 export default router;

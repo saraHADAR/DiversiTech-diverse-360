@@ -1,4 +1,3 @@
-// EditForum.tsx – טופס עריכת פורום עם בחירת אימוג'י בשם הפורום כמו בגוגל צ׳אט
 import React, { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { z } from "zod";
@@ -7,16 +6,9 @@ import { Forum } from "../forumTypes";
 import { useUpdateForumMutation } from "../fourmApi";
 import ForumPermissionsSelector from "./ForumPermissionsSelector";
 import EmojiPicker from "emoji-picker-react";
-import { useRef} from "react";
+import { useRef } from "react";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  Button,
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, } from "@mui/material";
 
 const forumEditSchema = z.object({
   title: z.string().min(1),
@@ -28,7 +20,6 @@ const forumEditSchema = z.object({
 });
 
 type ForumEditFormValues = z.infer<typeof forumEditSchema>;
-
 interface EditForumProps {
   forum: Forum;
   onCancel: () => void;
@@ -49,27 +40,23 @@ const EditForum: React.FC<EditForumProps> = ({
   const [updateForum, { isLoading }] = useUpdateForumMutation();
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [emoji, setEmoji] = useState<string>("");
-    const [openErrorDialog, setOpenErrorDialog] = useState(false);
+  const [openErrorDialog, setOpenErrorDialog] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
 
   const emojiPickerRef = useRef<HTMLDivElement | null>(null);
 
-useEffect(() => {
-  function handleClickOutside(event: MouseEvent) {
-    if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
-      setShowEmojiPicker(false);
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target as Node)) {
+        setShowEmojiPicker(false);
+      }
     }
-  }
 
-  document.addEventListener("mousedown", handleClickOutside);
-  return () => {
-    document.removeEventListener("mousedown", handleClickOutside);
-  };
-}, []);
-
-
-
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const accessType = forum.Forum_Permissions.isPublic
     ? "public"
@@ -94,7 +81,7 @@ useEffect(() => {
       const timer = setTimeout(() => {
         setOpenErrorDialog(false);
         setErrorMessage("");
-        onCancel(); // סגור גם את הטופס
+        onCancel();
       }, 2500);
       return () => clearTimeout(timer);
     }
@@ -106,7 +93,6 @@ useEffect(() => {
       setOpenErrorDialog(true);
       return;
     }
-
     try {
       await updateForum({
         id: forum.id,
@@ -123,7 +109,6 @@ useEffect(() => {
             data.accessType === "academicCycle" ? userAcademicCycleId : "",
         },
       }).unwrap();
-
       onSave();
     } catch (e) {
       console.error("Error updating forum:", e);
@@ -134,16 +119,16 @@ useEffect(() => {
 
   return (
     <FormProvider {...methods}>
-      <h2 style={{textAlign:"center"}}>עדכון פורום</h2>
+      <h2 style={{ textAlign: "center" }}>עדכון פורום</h2>
       <form
         onSubmit={methods.handleSubmit(onSubmit)}
-style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "1.5rem",
-        direction: "rtl",
-        fontFamily: "Arial, sans-serif",
-      }}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "1.5rem",
+          direction: "rtl",
+          fontFamily: "Arial, sans-serif",
+        }}
       >
         <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem", position: "relative" }}>
           <span style={{ fontWeight: 500 }}>שם הפורום</span>
@@ -178,14 +163,14 @@ style={{
             />
           </div>
           {showEmojiPicker && (
-            <div 
-            ref={emojiPickerRef}
-            style={{
-              position: "absolute",
-              top: "calc(100% + 10px)",
-              zIndex: 999,
-              direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
-            }}>
+            <div
+              ref={emojiPickerRef}
+              style={{
+                position: "absolute",
+                top: "calc(100% + 10px)",
+                zIndex: 999,
+                direction: "ltr"
+              }}>
 
               <EmojiPicker
                 onEmojiClick={(emojiData) => {
@@ -198,13 +183,13 @@ style={{
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-          <span style={{ fontWeight: 500 , }}>תיאור</span>
+          <span style={{ fontWeight: 500, }}>תיאור</span>
           <textarea
             {...methods.register("description")}
             rows={3}
             placeholder="כמה מילים על מה הפורום עוסק..."
             style={{
-              fontFamily:"Arial",
+              fontFamily: "Arial",
               padding: "0.75rem 1rem",
               border: "1px solid #ccc",
               borderRadius: "8px",
@@ -215,7 +200,6 @@ style={{
         </label>
 
         <ForumPermissionsSelector />
-
         <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
           <button type="submit" disabled={isLoading}>
             {isLoading ? "שומר..." : "שמור"}

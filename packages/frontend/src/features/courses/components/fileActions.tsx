@@ -189,7 +189,6 @@ const VideoReveal = () => {
   }
   return (
     <>
-
       <div style={{
         display: "flex",
         direction: "rtl",
@@ -200,7 +199,6 @@ const VideoReveal = () => {
         width: "100vw",
 
       }}>
-
         <div
           style={{
             width: "260px",
@@ -214,12 +212,10 @@ const VideoReveal = () => {
           <div
             style={{
               padding: "1rem",
-
               backgroundColor: "#fff",
               borderBottom: "1px solid #ccc",
               zIndex: 1,
               // marginTop: "30px",
-
               marginRight: "-17px",
             }}
           >
@@ -252,9 +248,7 @@ const VideoReveal = () => {
             }}
           >
             <div style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#4b2a6a", textAlign: "center" }}>
-
               סרטונים נוספים בקורס            </div>
-
 
             {thumbnails.map((thumb, index) => {
               const isCurrent = index === currentIndex;
@@ -266,9 +260,7 @@ const VideoReveal = () => {
                   onClick={() => goToIndex(index)}
                   style={{
                     width: "100%",
-
                     aspectRatio: "16 / 9", // יחס קלאסי לווידאו
-
                     objectFit: "cover",
                     border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
                     cursor: "pointer",
@@ -298,7 +290,6 @@ const VideoReveal = () => {
             {course.description}
           </p>
 
-
           <div style={{ width: "80%", height: "auto", marginLeft: "20vw", margin: "auto", overflow: "hidden", borderRadius: "12px", marginRight: 0 }}>
             {/* נגן הווידאו */}
             <div
@@ -327,7 +318,6 @@ const VideoReveal = () => {
                 height="65vh"
               />
             </div>
-
           </div>
 
           <div
@@ -336,9 +326,7 @@ const VideoReveal = () => {
               display: "flex",
               justifyContent: "center",
               gap: "1rem",
-
               marginLeft: "28vw",
-
             }}
           >
             <button
@@ -426,10 +414,7 @@ const VideoReveal = () => {
               marginBottom: "1rem",
               display: "flex",
               flexDirection: "column-reverse",
-
               direction: "rtl",
-
-
             }}
           >
             {CommentsByCourse?.slice().reverse().map((comment) => {
@@ -457,10 +442,8 @@ const VideoReveal = () => {
                       onClick={() => handleDeleteComment(comment.id!)}
                       style={{
                         position: "absolute",
-
                         top: "-24px",
                         left: "2",
-
                         cursor: "pointer",
                         zIndex: 10,
                         borderRadius: "50%",
@@ -486,11 +469,9 @@ const VideoReveal = () => {
                       backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
                       padding: "0.8rem 1rem",
                       borderRadius: 16,
-
                       wordBreak: "break-word",
                       whiteSpace: "normal",
                       overflowWrap: "break-word"
-
                     }}
                   >
                     {comment.text}
