@@ -36,7 +36,7 @@ const AboutPage: React.FC = () => {
         });
       }
     };
-  }, []);
+  }, [userId, addAnalytics]); // <-- התיקון כאן: הוספת התלויות
 
   return (
     <ThemeProvider theme={aboutTheme}>
@@ -99,8 +99,7 @@ const AboutPage: React.FC = () => {
                     fontFamily: "inherit",
                   }}
                 >
-                  לפתוח שער לעולם ההייטק עבור כל מי שיש לו את היכולת –
-                  <br />
+                  לפתוח שער לעולם ההייטק עבור כל מי שיש לו את היכולת –<br />
                   <b style={{ fontFamily: "inherit" }}>
                     באמצעות ניסיון מעשי ושיתופי פעולה פורצי דרך עם האקוסיסטם.
                   </b>

@@ -35,6 +35,7 @@ import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/userss/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
+import { logFeatureClick } from 'features/admin/components/logFeatureClick';
 
 function App() {
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ function App() {
   return (
     <>
       <nav className={
-        ['/courses', '/jobs', '/ForumPage','/'].includes(location.pathname)
+        ['/courses', '/jobs', '/ForumPage', '/'].includes(location.pathname)
           ? 'main-nav transparent'
           : 'main-nav'
       }>
@@ -65,19 +66,20 @@ function App() {
         <ProfileMenu />
         {isLoggedIn ? (
           <>
-            <Link to="/">דף הבית</Link>
+            <Link to="/" onClick={() => logFeatureClick({ userId, featureName: 'home', screen: 'navbar' })}>דף הבית</Link>
             <span>|</span>
-            <Link to="/about">אודות</Link>
+            <Link to="/about" onClick={() => logFeatureClick({ userId, featureName: 'about', screen: 'navbar' })}>אודות</Link>
             <span>|</span>
-            <Link to="/ForumPage">פורומים</Link>
+            <Link to="/ForumPage" onClick={() => logFeatureClick({ userId, featureName: 'forums', screen: 'navbar' })}>פורומים</Link>
             <span>|</span>
-            <Link to="/courses">קורסים</Link>
+            <Link to="/courses" onClick={() => logFeatureClick({ userId, featureName: 'courses', screen: 'navbar' })}>קורסים</Link>
             <span>|</span>
-            <Link to="/jobs">משרות</Link>
+            <Link to="/jobs" onClick={() => logFeatureClick({ userId, featureName: 'jobs', screen: 'navbar' })}>משרות</Link>
             {user?.role === 'manager' && (
               <>
                 <span>|</span>
-                <Link to="/admin">ניהול</Link>
+                <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
+
               </>
             )}
             <button onClick={handleLogout}>התנתק</button>
@@ -93,44 +95,44 @@ function App() {
         )}
       </nav>
 
-          <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
-            <ForumSocket />
-            <ForumMessageSocket/>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/signup" element={null} />
-              <Route path="/login" element={null} />
-              <Route path="/ForumPage" element={<CreateForumPage />} />
-              <Route path="/forums/:id" element={<ForumDetailsPage />} />
-              <Route path="/courses" element={<CoursesPage />} />
-              <Route path="/courses/:title" element={<VideoReveal />} />
-              <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
-              <Route path="/projects/:id" element={<ProjectPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              {/* <Route path="/profile" element={<ProfilePage />} /> */}
-              {user?.role === "manager" && (
-                <Route path="/admin" element={<AdminPage />}>
-                  <Route index element={<div></div>} />
-                  <Route path="jobs" element={<JobsAdminPage />} />
-                  <Route path="analytics" element={<AdminAnalyticsPage />} />
-                  <Route path="courses" element={<CoursesAdmin />} />
-                  <Route path="carousels" element={<CarouselAdmin />} />
-                  <Route path="projectsAdmin" element={<ProjectsAdmin />} />
-                  <Route path="users" element={<UsersList />} />
+      <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
+        <ForumSocket />
+        <ForumMessageSocket />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/signup" element={null} />
+          <Route path="/login" element={null} />
+          <Route path="/ForumPage" element={<CreateForumPage />} />
+          <Route path="/forums/:id" element={<ForumDetailsPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:title" element={<VideoReveal />} />
+          <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
+          <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          {/* <Route path="/profile" element={<ProfilePage />} /> */}
+          {user?.role === "manager" && (
+            <Route path="/admin" element={<AdminPage />}>
+              <Route index element={<div></div>} />
+              <Route path="jobs" element={<JobsAdminPage />} />
+              <Route path="analytics" element={<AdminAnalyticsPage />} />
+              <Route path="courses" element={<CoursesAdmin />} />
+              <Route path="carousels" element={<CarouselAdmin />} />
+              <Route path="projectsAdmin" element={<ProjectsAdmin />} />
+              <Route path="users" element={<UsersList />} />
 
-                </Route>
-              )}
-            </Routes>
-          </main>
-          <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
-          <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
-          <footer>
-            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-          </footer>
-          <ToastContainer />
-        </>
+            </Route>
+          )}
+        </Routes>
+      </main>
+      <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
+      <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
+      <footer>
+        <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+      </footer>
+      <ToastContainer />
+    </>
 
-        );
+  );
 }
 
-        export default App;
+export default App;

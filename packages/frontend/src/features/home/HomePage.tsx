@@ -19,7 +19,6 @@ const HomePage: React.FC = () => {
     navigate(`/projects/${projectId}`);
   };
 
-  // מעקב זמן שהייה במסך
   const [addAnalytics] = useAddScreenAnalyticsMutation();
   const enterTimeRef = useRef(Date.now());
   const user_id = useSelector((state: RootState) => state.auth.user?.id);
@@ -39,7 +38,7 @@ const HomePage: React.FC = () => {
         });
       }
     };
-  }, []);
+  }, [addAnalytics, user_id]);
 
   return (
     <div

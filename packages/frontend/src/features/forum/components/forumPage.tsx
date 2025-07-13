@@ -26,13 +26,14 @@ export default function ForumPage() {
   const [addAnalytics] = useAddScreenAnalyticsMutation();
   const enterTimeRef = useRef(Date.now());
 
+  // קריאת טוקן ופענוח
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
-    userId: string | null = null;
+    decodedUserId: string | null = null;
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
-    userId = decoded.userId;
+    decodedUserId = decoded.userId;
     console.log("userId", decoded.userId);
   }
 
@@ -42,23 +43,23 @@ export default function ForumPage() {
     });
 
   const { refetch: refetchViewedForums } = useGetViewedForumViewsByUserQuery(
-    userId ?? "",
-    { skip: !userId }
+    decodedUserId ?? "",
+    { skip: !decodedUserId }
   );
 
   useEffect(() => {
     enterTimeRef.current = Date.now();
     return () => {
       const duration = Date.now() - enterTimeRef.current;
-      if (userId && duration > 1000) {
+      if (decodedUserId && duration > 1000) {
         addAnalytics({
-          user_id: userId,
+          user_id: decodedUserId,
           path: "ForumPage",
           duration,
         });
       }
     };
-  }, [userId]);
+  }, [decodedUserId, addAnalytics]); // תלויות מעודכנות
 
   useEffect(() => {
     const handleCloseForm = () => setShowForm(false);
@@ -73,11 +74,11 @@ export default function ForumPage() {
   const handleSelectForum = async (forum: Forum) => {
     setSelectedForum(forum);
 
-    if (userId && forum.id) {
+    if (decodedUserId && forum.id) {
       try {
         await markViewed({
           forum_id: forum.id,
-          user_id: userId as string,
+          user_id: decodedUserId,
           viewed_at: new Date().toISOString(),
           was_opened: true,
         }).unwrap();
@@ -89,7 +90,15 @@ export default function ForumPage() {
   };
 
   return (
-    <div style={{ display: "flex", margin: 0, padding: 0, flexDirection: "column", gap: 0 }}>
+    <div
+      style={{
+        display: "flex",
+        margin: 0,
+        padding: 0,
+        flexDirection: "column",
+        gap: 0,
+      }}
+    >
       <div
         style={{
           height: "100%",
@@ -97,10 +106,17 @@ export default function ForumPage() {
           backgroundImage: 'url("/images/home.png")',
           backgroundSize: "cover",
           backgroundPosition: "center",
-          marginTop: "-80px"
+          marginTop: "-80px",
         }}
       >
-        <h1 style={{ textAlign: "center", color: "white", marginTop: "140px", fontSize: "2rem" }}>
+        <h1
+          style={{
+            textAlign: "center",
+            color: "white",
+            marginTop: "140px",
+            fontSize: "2rem",
+          }}
+        >
           מרחב התמיכה הקהילתי – פורומים מקצועיים
         </h1>
       </div>
@@ -181,7 +197,8 @@ export default function ForumPage() {
                 style={{
                   fontSize: "5rem",
                   opacity: 0.3,
-                  background: "linear-gradient(135deg, #442063, #6B2C91)",
+                  background:
+                    "linear-gradient(135deg, #442063, #6B2C91)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.1))",
@@ -190,10 +207,24 @@ export default function ForumPage() {
                 💬
               </div>
               <div style={{ textAlign: "center" }}>
-                <p style={{ fontSize: "1.3rem", margin: "0 0 8px 0", fontWeight: "600", color: "#495057" }}>
+                <p
+                  style={{
+                    fontSize: "1.3rem",
+                    margin: "0 0 8px 0",
+                    fontWeight: "600",
+                    color: "#495057",
+                  }}
+                >
                   לא נבחר פורום
                 </p>
-                <p style={{ fontSize: "1rem", margin: 0, opacity: 0.7, color: "#6c757d" }}>
+                <p
+                  style={{
+                    fontSize: "1rem",
+                    margin: 0,
+                    opacity: 0.7,
+                    color: "#6c757d",
+                  }}
+                >
                   בחרי פורום מהצד הימני כדי לשוחח
                 </p>
               </div>

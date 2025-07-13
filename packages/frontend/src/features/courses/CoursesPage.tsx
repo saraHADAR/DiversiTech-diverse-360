@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import CourseCard from "./components/CourseCard";
 import { useGetAllCoursesQuery } from "./coursesApi";
 import { Course, OPTIONS } from "../../types/coursesTypes";
@@ -26,12 +26,19 @@ const CoursesPage = () => {
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
   const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
-  const [hover, setHover] = useState(false);
 
   // ✅ ניטור זמן מסך
-  const [addAnalytics] = useAddScreenAnalyticsMutation();
+  const [addAnalyticsMutation] = useAddScreenAnalyticsMutation();
   const user_id = useSelector((state: RootState) => state.auth.user?.id);
   const enterTimeRef = useRef(Date.now());
+
+  // יצירת פונקציה יציבה עם useCallback
+  const addAnalytics = useCallback(
+    (data: { user_id: string; path: string; duration: number }) => {
+      addAnalyticsMutation(data);
+    },
+    [addAnalyticsMutation]
+  );
 
   useEffect(() => {
     enterTimeRef.current = Date.now();
@@ -45,7 +52,7 @@ const CoursesPage = () => {
         });
       }
     };
-  }, []);
+  }, [addAnalytics, user_id]);
 
   const getFilterLabelStyle = (id: string): React.CSSProperties => ({
     padding: "6px 10px",
@@ -132,7 +139,13 @@ const CoursesPage = () => {
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <h1 style={{ marginBottom: "0.5rem", color: "white", marginTop: "100px" }}>
+          <h1
+            style={{
+              marginBottom: "0.5rem",
+              color: "white",
+              marginTop: "100px",
+            }}
+          >
             ספריית קורסים והדרכות
           </h1>
           <h3 style={{ color: "white", fontWeight: "normal" }}>
@@ -177,7 +190,7 @@ const CoursesPage = () => {
               borderRadius: "30px",
               padding: "0.5rem 2rem",
               backgroundColor: "#e0e0e0",
-              color: "black"
+              color: "black",
             }}
           >
             חיפוש
@@ -188,7 +201,7 @@ const CoursesPage = () => {
               borderRadius: "30px",
               padding: "0.5rem 2rem",
               backgroundColor: "#e0e0e0",
-              color: "black"
+              color: "black",
             }}
           >
             אפס
@@ -219,7 +232,9 @@ const CoursesPage = () => {
                   },
                 }}
               >
-                <p style={{ fontWeight: "bold", margin: 0 }}>{`סינון לפי ${filterType}`}</p>
+                <p style={{ fontWeight: "bold", margin: 0 }}>
+                  {`סינון לפי ${filterType}`}
+                </p>
               </AccordionSummary>
               <AccordionDetails
                 style={{
@@ -242,7 +257,9 @@ const CoursesPage = () => {
                           type="checkbox"
                           checked={selectedCategories.includes(category)}
                           onChange={() => {
-                            const newSelection = selectedCategories.includes(category)
+                            const newSelection = selectedCategories.includes(
+                              category
+                            )
                               ? selectedCategories.filter((c) => c !== category)
                               : [...selectedCategories, category];
                             setSelectedCategories(newSelection);
@@ -268,7 +285,9 @@ const CoursesPage = () => {
                           type="checkbox"
                           checked={selectedLecturers.includes(lecturer)}
                           onChange={() => {
-                            const newSelection = selectedLecturers.includes(lecturer)
+                            const newSelection = selectedLecturers.includes(
+                              lecturer
+                            )
                               ? selectedLecturers.filter((l) => l !== lecturer)
                               : [...selectedLecturers, lecturer];
                             setSelectedLecturers(newSelection);
@@ -335,7 +354,7 @@ const CoursesPage = () => {
             marginBottom: "20vh",
           }}
         >
-          {(!coursesToShow || coursesToShow.length === 0) ? (
+          {!coursesToShow || coursesToShow.length === 0 ? (
             <p style={{ textAlign: "center", marginTop: "20px" }}>
               לא נמצאו קורסים התואמים לחיפוש.
             </p>
