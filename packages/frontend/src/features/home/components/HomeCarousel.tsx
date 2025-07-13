@@ -63,14 +63,17 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
       >
         <Card
           sx={{
-            width: "90%",
-            maxWidth: 550,
+            width: "100%" ,
+            maxWidth: 400,
+            height: 350,
             mx: "auto",
             borderRadius: 5,
             backgroundColor: "#ffffff",
             backdropFilter: "none",
             boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
             overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
             transition: "transform 0.5s ease",
             "&:hover": {
               transform: "scale(1.02)",
@@ -87,55 +90,63 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
               filter: "brightness(0.95)",
             }}
           />
-          <CardContent sx={{ pt: 2.5, px: 2, pb: 1.5 }}>
-            <Typography
-              variant="h6"
-              fontWeight={600}
-              sx={{
-                fontFamily: "var(--font-family)",
-                fontSize: "1.2rem",
-              }}
-            >
-              {currentItem.title}
-            </Typography>
-
-            {currentItem.description && (
+          <CardContent
+            sx={{
+              pt: 2, px: 1, pb: 1,
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between"
+            }}
+          >
+            <div>
               <Typography
-                variant="body2"
-                color="text.secondary"
+                variant="h6"
+                fontWeight={600}
                 sx={{
                   fontFamily: "var(--font-family)",
-                  fontSize: "0.9rem",
-                  mt: 0.5,
-                  lineHeight: 1.3,
-                  maxHeight: 48,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
+                  fontSize: "1.2rem",
                 }}
               >
-                {currentItem.description}
+                {currentItem.title}
               </Typography>
-            )}
-          </CardContent>
 
-          <Stack direction="row" justifyContent="flex-end" px={2} pb={2}>
-            <Button
-              variant="contained"
-              onClick={() => navigate(`/info/${currentItem.id}`)}
-              sx={{
-                borderRadius: 50,
-                textTransform: "none",
-                backgroundColor: "#442063",
-                color: "white",
-                fontFamily: "var(--font-family)",
-                '&:hover': {
-                  backgroundColor: "#1d0e2b",
-                },
-              }}
-            >
-              קראי עוד
-            </Button>
-          </Stack>
+              {currentItem.description && (
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    fontFamily: "var(--font-family)",
+                    fontSize: "0.9rem",
+                    mt: 0.5,
+                    lineHeight: 1.3,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {currentItem.description}
+                </Typography>
+              )}
+            </div>
+            <Stack direction="row" justifyContent="flex-end" px={2} pb={2} mt="auto">
+              <Button
+                variant="contained"
+                onClick={() => navigate(`/info/${currentItem.id}`)}
+                sx={{
+                  borderRadius: 50,
+                  textTransform: "none",
+                  backgroundColor: "#442063",
+                  color: "white",
+                  fontFamily: "var(--font-family)",
+                  '&:hover': {
+                    backgroundColor: "#1d0e2b",
+                  },
+                }}
+              >
+                קראי עוד
+              </Button>
+            </Stack>
+          </CardContent>
         </Card>
       </Box>
     </Fade>

@@ -56,8 +56,9 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
       >
         <Card
           sx={{
-            width: "90%",
-            maxWidth: 550,
+            width: "100%" ,
+            maxWidth: 400,
+            height: 350,
             mx: "auto",
             borderRadius: 5,
             backgroundColor: "#ffffff",
@@ -80,7 +81,7 @@ const TipsCarousel: React.FC<DisplayAllProjectCarousel> = ({
               filter: "brightness(0.95)",
             }}
           />
-          <CardContent sx={{ pt: 2.5, px: 2, pb: 1.5 }}>
+          <CardContent sx={{ pt: 2, px:1, pb: 1,maxHeight: 100 }}>
             <Typography
               variant="h6"
               fontWeight={600}
