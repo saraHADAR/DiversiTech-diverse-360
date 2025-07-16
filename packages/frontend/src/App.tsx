@@ -33,7 +33,7 @@ import { SavedJobsProvider } from 'features/jobs/components/addJobFicher/SavedJo
 import ProfileMenu from 'features/auth/ProfileMenu';
 import ProfilePage from './features/users/components/ProfilePage';
 import Avatar from '@mui/material/Avatar';
-import UsersList from 'features/userss/UsersList';
+import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
 

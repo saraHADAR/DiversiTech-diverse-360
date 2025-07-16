@@ -16,7 +16,7 @@ const userApiSlice = apiSlice.injectEndpoints({
           phone: u.phone,
           role: u.role,
           group: u.group,
-          createdAt: new Date(u.created_at),
+          createdAt: u.created_at,
         }));
       },
       providesTags: ["User"],
@@ -39,15 +39,15 @@ const userApiSlice = apiSlice.injectEndpoints({
     }),
 
     // עדכון משתמש קיים
-    updateUser: builder.mutation<User, User>({
-      query: (updatedUser) => ({
-        url: `/api/users/${updatedUser.id}`,
-        method: "PUT",
-        body: updatedUser,
-      }),
-      invalidatesTags: (result, error, user) => [{ type: "User", id: user.id }],
-    }),
-
+updateUser: builder.mutation<User, Partial<User>>({
+  query: (user) => ({
+    url: `/api/users/${user.id}`,
+    method: 'PUT',
+    body: user,
+  }),
+  invalidatesTags: ['User'],
+})
+,
     // מחיקת משתמש לפי ID
     deleteUser: builder.mutation<void, string>({
       query: (id) => ({
