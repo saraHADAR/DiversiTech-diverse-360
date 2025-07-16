@@ -7,6 +7,7 @@ import { RootState } from "../../app/store";
 import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectCarousel from "./components/ProjectCarousel";
 import LogoCarousel from "./components/LogoCarousel";
+import TipesCarousel from "./components/TipesCarousel";
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -41,10 +42,9 @@ const HomePage: React.FC = () => {
   }, [addAnalytics, user_id]);
 
   return (
-    <div
-      style={{
+    <Box
+      sx={{
         minHeight: "100vh",
-        minWidth: "100vw",
         backgroundImage: "url('/images/home.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -52,27 +52,33 @@ const HomePage: React.FC = () => {
         marginTop: "-80px",
       }}
     >
-      <Stack style={{ fontFamily: "Heebo, sans-serif", marginTop: "-20px" }}>
-        <h1
-          style={{
+      <Stack sx={{ fontFamily: "Heebo, sans-serif" , mt: "-20px" }}>
+        <Typography
+          component="h1"
+          sx={{
+             fontFamily: "Heebo, sans-serif",
             color: "white",
-            marginTop: 150,
-            marginBottom: 0,
-            fontSize: "2.5rem",
-            textAlign: "right",
-            paddingRight: "85px",
+            mt: { xs: 8, md: 18 },
+            mb: 0,
+            fontSize: { xs: "1.8rem", sm: "2.2rem", md: "2.5rem" },
+            textAlign: { xs: "center", md: "right" },
+            px: { xs: 2, md: "85px" },
           }}
         >
           ברוכים הבאים ל-DiversiTech טכנולוגיה!
-        </h1>
-        <p
-          style={{
-            fontSize: "1.4rem",
-            marginTop: 8,
-            marginBottom: 50,
+        </Typography>
+
+        <Typography
+          component="p"
+          sx={{
+            fontSize: { xs: "1rem", sm: "1.2rem", md: "1.4rem" },
+             fontFamily: "Heebo, sans-serif",
+            mt: 1,
+            mb: 6,
             color: "white",
-            textAlign: "right",
-            paddingRight: "85px",
+            textAlign: { xs: "center", md: "right" },
+            px: { xs: 2, md: "85px" },
+            lineHeight: 1.6,
           }}
         >
           DiversiTech טכנולוגיה היא חברת תוכנה ייחודית הפועלת כבית לפיתוח, <br />
@@ -80,21 +86,22 @@ const HomePage: React.FC = () => {
           <br />
           כאן תמצאו קהילה מקצועית, ידע וכלים שיסייעו לכם להתקדם בעולם הפיתוח
           והטכנולוגיה.
-        </p>
+        </Typography>
 
         <Box
           display="flex"
-          flexDirection="row"
-          gap={4}
-          flexWrap="wrap"
+          flexDirection={{ xs: "column", md: "row" }}
           justifyContent="center"
-          alignItems="flex-start"
+          alignItems="center"
+          flexWrap="wrap"
+          gap={4}
           mt={4}
         >
+          {/* קרוסלת חדשות */}
           <Box
             flex={1}
-            minWidth={550}
-            maxWidth={550}
+            minWidth={{ xs: "90%", sm: 320 }}
+            maxWidth={400}
             display="flex"
             flexDirection="column"
             alignItems="center"
@@ -104,22 +111,15 @@ const HomePage: React.FC = () => {
               className="animated-title"
               sx={{
                 fontWeight: "bold",
-                mb: 0,
+                mb: 1,
                 color: "white",
                 textAlign: "center",
-                pr: 0,
                 width: "100%",
               }}
             >
               מה חדש בדייברסיטק?
             </Typography>
-            <Box
-              width={"100%"}
-              maxWidth={550}
-              minHeight={350}
-              display="flex"
-              alignItems="stretch"
-            >
+            <Box width="100%" height={350} display="flex" alignItems="stretch">
               <HomeCarousel
                 onSelectinfoCarousel={handleInfoSelect}
                 userAcademicCycleId={userAcademicCycleId}
@@ -127,10 +127,11 @@ const HomePage: React.FC = () => {
             </Box>
           </Box>
 
+          {/* קרוסלת פרויקטים */}
           <Box
             flex={1}
-            minWidth={550}
-            maxWidth={550}
+            minWidth={{ xs: "90%", sm: 320 }}
+            maxWidth={400}
             display="flex"
             flexDirection="column"
             alignItems="center"
@@ -140,36 +141,61 @@ const HomePage: React.FC = () => {
               className="animated-title"
               sx={{
                 fontWeight: "bold",
-                mb: 0,
+                mb: 1,
                 color: "white",
                 textAlign: "center",
-                pr: 0,
                 width: "100%",
               }}
             >
               הצצה לפרויקטים שלנו!
             </Typography>
-            <Box
-              width={"100%"}
-              maxWidth={550}
-              minHeight={350}
-              display="flex"
-              alignItems="stretch"
-            >
+            <Box width="100%" height={350} display="flex" alignItems="stretch">
               <ProjectCarousel
                 onSelectProjectCarousel={handleProjectSelect}
                 userAcademicCycleId={userAcademicCycleId}
               />
             </Box>
           </Box>
+
+          {/* קרוסלת טיפים */}
+          <Box
+            flex={1}
+            minWidth={{ xs: "90%", sm: 320 }}
+            maxWidth={400}
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+          >
+            <Typography
+              variant="h5"
+              className="animated-title"
+              sx={{
+                fontWeight: "bold",
+                mb: 1,
+                color: "white",
+                textAlign: "center",
+                width: "100%",
+              }}
+            >
+              טיפים טכנולוגיים לג'וניורים
+            </Typography>
+            <Box width="100%" height={350} display="flex" alignItems="stretch">
+              <TipesCarousel
+                onSelectTipesCarousel={handleProjectSelect}
+                userAcademicCycleId={userAcademicCycleId}
+              />
+            </Box>
+          </Box>
         </Box>
 
+        {/* קרוסלת לוגואים */}
         <Box
           sx={{
             display: "flex",
             justifyContent: "center",
             width: "100%",
             mt: 6,
+            px: { xs: 2, md: 0 },
           }}
         >
           <Box
@@ -188,8 +214,9 @@ const HomePage: React.FC = () => {
           </Box>
         </Box>
       </Stack>
-    </div>
+    </Box>
   );
 };
 
 export default HomePage;
+
