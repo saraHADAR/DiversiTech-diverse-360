@@ -1,11 +1,22 @@
+
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, Upload, Smile, Underline,Video } from "lucide-react";
-import { useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
+import { Send, Mic, Upload, Smile, Underline, Video } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
 import TextFormatting from "../../forumMessage/TextFormatting";
-import EmojiPicker from "emoji-picker-react"; 
 import FilePreview from "../../forumMessage/FilePreview";
+
+import AudioMessagePreview from "../components/AudioMessagePreview"
+import { useUploadAudioMutation, useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
+import FilePreviewMessage from "features/forumMessage/FilePreviewMessage";
+
+export function linkifyHtml(text: string): string {
+  const urlRegex = /(\bhttps?:\/\/[^\s<]+)/g;
+  return text.replace(urlRegex, (url) => {
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:blue;text-decoration:underline;">${url}</a>`;
+  });
+}
+
 
 interface MessageInputProps {
   forumId: string;
@@ -25,13 +36,20 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
 
-  const [addForumMessage] = useAddForumMessageMutation();
+  // --- קוד להקלטות ---
+  const [isRecording, setIsRecording] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const audioChunks = useRef<Blob[]>([]);
+
   const user = useSelector((state: RootState) => state.auth.user);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
+
+  const [uploadAudio] = useUploadAudioMutation();
+  const [addForumMessage] = useAddForumMessageMutation()
 
 useEffect(() => {
   if (contentRef.current && initialDraft !== undefined) {
@@ -76,6 +94,42 @@ useEffect(() => {
   }, 50); 
 }, [forumId]);
 
+  useEffect(() => {
+    if (contentRef.current && initialDraft !== undefined) {
+      const el = contentRef.current;
+      if (el.innerHTML !== initialDraft) {
+        el.innerHTML = initialDraft;
+        setMessageHtml(initialDraft);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    }
+  }, [initialDraft]);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    setTimeout(() => {
+      if (contentRef.current) {
+        const el = contentRef.current;
+        el.focus();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    }, 50);
+  }, [forumId]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -141,43 +195,96 @@ useEffect(() => {
     }
   };
 
-const onInput = () => {
-  if (contentRef.current) {
-    const newHtml = contentRef.current.innerHTML;
-    setMessageHtml(newHtml);
-    onDraftChange?.(newHtml);
-  }
-};
-
- const sendMessage = async () => {
-  if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
-
-  try {
-    const formData = new FormData();
-    formData.append("forum_id", forumId);
-    formData.append("sender_id", user.id);
-    formData.append("content", messageHtml);
-    if (selectedFile) {
-      formData.append("file", selectedFile);
+  const onInput = () => {
+    if (contentRef.current) {
+      const newHtml = contentRef.current.innerHTML;
+      setMessageHtml(newHtml);
+      onDraftChange?.(newHtml);
     }
+  };
 
-    await fetch("/api/messages", {
-      method: "POST",
-      body: formData,
-    });
+  const startRecording = async () => {
 
-    setMessageHtml("");
-    if (contentRef.current) contentRef.current.innerHTML = "";
-    setToolbarVisible(false);
-    setSelectedFile(null);
-    setFilePreview(null);
-    onMessageSent?.();
-  } catch (error: any) {
-    console.error("שגיאה בשליחת הודעה:", error);
-  }
-};
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      setMediaRecorder(recorder);
+      audioChunks.current = [];
 
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunks.current.push(event.data);
+      };
 
+      recorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks.current, { type: 'audio/mp3' });
+        const audioFile = new File([audioBlob], `recording-${Date.now()}.mp3`, {
+          type: 'audio/mp3',
+        });
+        setSelectedFile(audioFile);
+        setFilePreview(URL.createObjectURL(audioFile));
+      };
+
+      recorder.start();
+      setIsRecording(true);
+    } catch (error) {
+      console.error("הקלטה נכשלה:", error);
+    }
+  };
+
+  const stopRecording = () => {
+    mediaRecorder?.stop();
+    setIsRecording(false);
+  };
+
+//   const onInput = () => {
+//   if (contentRef.current) {
+//     const newHtml = contentRef.current.innerHTML;
+//     setMessageHtml(newHtml);
+//     onDraftChange?.(newHtml);
+//   }
+// };
+
+  const sendMessage = async () => {
+    if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("forum_id", forumId);
+      formData.append("sender_id", user.id);
+      formData.append("content", messageHtml);
+
+      if (selectedFile && selectedFile.type.startsWith("audio/")) {
+
+        const audioForm = new FormData();
+        audioForm.append("forum_id", forumId);
+        audioForm.append("sender_id", user.id);
+        audioForm.append("file", selectedFile);
+
+        const result = await uploadAudio(audioForm).unwrap();
+
+        formData.append("file_url", result.file_url);
+        formData.append("file_name", selectedFile.name);
+        formData.append("file_type", selectedFile.type);
+      }
+
+      if (selectedFile && !selectedFile.type.startsWith("audio/")) {
+        formData.append("file", selectedFile);
+        formData.append("file_type", selectedFile.type);
+      }
+
+      // await addForumMessage(formData).unwrap();
+      await addForumMessage(formData as any).unwrap();
+
+      setMessageHtml("");
+      if (contentRef.current) contentRef.current.innerHTML = "";
+      setToolbarVisible(false);
+      setSelectedFile(null);
+      setFilePreview(null);
+      onMessageSent?.();
+    } catch (error) {
+      console.error("שגיאה בשליחת הודעה:", error);
+    }
+  };
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     sendMessage();
@@ -203,166 +310,193 @@ const onInput = () => {
       setFilePreview(null);
     }
   };
-const openGoogleMeet = () => {
-  const url = `https://meet.google.com/new`; 
-  window.open(url, "_blank");
-};
 
+  const openGoogleMeet = async () => {
+    const url = `https://meet.google.com/new`;
 
+    if (contentRef.current) {
+      contentRef.current.focus();
+      contentRef.current.innerHTML += url + "<br/>";
+      setMessageHtml(contentRef.current.innerHTML);
+      await sendMessage();
+    }
+  };
+
+  const handleEmojiMartSelect = (emoji: any) => {
+    const emojiChar = emoji.native;
+    if (contentRef.current) contentRef.current.focus();
+
+    const selection = window.getSelection();
+    if (savedRange) {
+      selection?.removeAllRanges();
+      selection?.addRange(savedRange);
+    }
+    if (!selection || !selection.rangeCount) return;
+
+    const range = selection.getRangeAt(0);
+    if (!contentRef.current?.contains(range.commonAncestorContainer)) return;
+
+    range.deleteContents();
+    range.insertNode(document.createTextNode(emojiChar));
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    setMessageHtml(contentRef.current.innerHTML);
+    contentRef.current.focus();
+  };
+
+  const handleCancelAudioPreview = () => {
+    setSelectedFile(null);
+    setFilePreview(null);
+  };
 
   return (
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} style={{ display: 'flex', alignItems: "center", width: "80%" }}>
 
-    <div style={{display:"flex", justifyContent:"center"}}>
-    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} style={{ display: 'flex', alignItems: "center",width:"80%" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            background: "white",
+            borderRadius: "12px",
+            boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
+            border: "1px solid #ddd",
+            width: "90%",
+            position: "relative",
+          }}
+        >
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          background: "white",
-          borderRadius: "12px",
-          boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
-          border: "1px solid #ddd",
-          width: "90%",
-          position: "relative",
-        }}
-      >
-        {selectedFile && (
-          <div style={{ padding: "0.5rem 1rem", borderBottom: "1px solid #eee", textAlign: "right" }}>
-            <FilePreview
-              file={selectedFile}
-              onRemove={() => {
-                setSelectedFile(null);
-                setFilePreview(null);
-              }}
+          {/* {filePreview && selectedFile?.type.startsWith("audio/") && (
+            // <AudioMessagePreview fileUrl={filePreview} />
+
+          )} */}
+          {filePreview && selectedFile?.type.startsWith("audio/") && (
+            <AudioMessagePreview
+              fileUrl={filePreview}
+              onCancel={handleCancelAudioPreview}
             />
-          </div>
-        )}
+          )}
 
-        <div style={{ display: "flex", alignItems: "flex-end", padding: "0.5rem 1rem", gap: "0.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <Mic size={18} />
-            <Upload size={18} style={{ cursor: "pointer" }} onClick={handleUploadClick} />
-<Video
-  size={18}
-  style={{ cursor: "pointer" }}
-  onClick={openGoogleMeet}
-/>
-
-
-
-            <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: "none" }} />
-
-            <span
-              ref={emojiButtonRef}
-              onMouseDown={() => {
-                const selection = window.getSelection();
-                if (
-                  selection &&
-                  selection.rangeCount > 0 &&
-                  contentRef.current?.contains(selection.anchorNode)
-                ) {
-                  setSavedRange(selection.getRangeAt(0));
-                }
-              }}
-              onClick={() => setShowEmojiPicker((prev) => !prev)}
-              style={{
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 0,
-              }}
-            >
-              <Smile size={18} />
-            </span>
-
-            {showEmojiPicker && (
-              <div
-                ref={emojiPickerRef}
+          <div style={{ display: "flex", alignItems: "flex-end", padding: "0.5rem 1rem", gap: "0.75rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <button
+                type="button"
+                onClick={isRecording ? stopRecording : startRecording}
                 style={{
-                  position: "absolute",
-                  bottom: "100%",
-                  right: 0,
-                  zIndex: 10
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  height: 24,
+                  width: 22,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 0,
+                }}
+                aria-label={isRecording ? "הפסק הקלטה" : "התחל הקלטה"}
+              >
+                <Mic color={isRecording ? "red" : "black"} size={18} />
+              </button>
+
+              <Upload size={18} style={{ cursor: "pointer" }} onClick={handleUploadClick} />
+              <Video size={18} style={{ cursor: "pointer" }} onClick={openGoogleMeet} />
+
+              <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: "none" }} />
+
+              <span
+                ref={emojiButtonRef}
+                onMouseDown={() => {
+                  const selection = window.getSelection();
+                  if (
+                    selection &&
+                    selection.rangeCount > 0 &&
+                    contentRef.current?.contains(selection.anchorNode)
+                  ) {
+                    setSavedRange(selection.getRangeAt(0));
+                  }
+                }}
+                onClick={() => setShowEmojiPicker((prev) => !prev)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 0,
                 }}
               >
-                <EmojiPicker onEmojiClick={handleEmojiClick} />
-              </div>
-            )}
+                <Smile size={18} />
+              </span>
 
 
-            <Underline
-              size={18}
-              onClick={() => setToolbarVisible((v) => !v)}
+              <Underline
+                size={18}
+                onClick={() => setToolbarVisible((v) => !v)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              />
+            </div>
+
+            <div
+              ref={contentRef}
+              contentEditable
+              onInput={onInput}
+              onMouseUp={updateFormattingState}
+              onKeyUp={updateFormattingState}
               style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
+                wordBreak: "break-word",
+                flex: 1,
+                minHeight: "30px",
+                maxHeight: "100px",
+                overflowY: "auto",
+                fontSize: "1rem",
+                background: "transparent",
+                direction: "rtl",
+                textAlign: "right",
+                fontFamily: "Arial",
+                whiteSpace: "pre-wrap",
+                outline: "none",
               }}
+              suppressContentEditableWarning={true}
             />
           </div>
-
-          <div
-            ref={contentRef}
-            contentEditable
-            onInput={onInput}
-            onMouseUp={updateFormattingState}
-            onKeyUp={updateFormattingState}
-            style={{
-              wordBreak: "break-word",
-              flex: 1,
-              minHeight: "30px",
-              maxHeight: "100px",
-              overflowY: "auto",
-              fontSize: "1rem",
-              background: "transparent",
-              direction: "rtl",
-              textAlign: "right",
-              fontFamily: "Arial",
-              whiteSpace: "pre-wrap",
-              outline: "none",
-            }}
-            suppressContentEditableWarning={true}
-          />
         </div>
-      </div>
 
-      <div style={{ position: "relative" }}>
-        {toolbarVisible && (
-          <TextFormatting
-            onCommand={execCommand}
-            onColorSelect={applyColor}
-            formattingState={{ isBold, isItalic, isUnderline }}
-          />
-        )}
-      </div>
-      
+        <div style={{ position: "relative" }}>
+          {toolbarVisible && (
+            <TextFormatting
+              onCommand={execCommand}
+              onColorSelect={applyColor}
+              formattingState={{ isBold, isItalic, isUnderline }}
+            />
+          )}
+        </div>
 
-      <button
-        type="submit"
-        disabled={messageHtml.trim() === "" && !selectedFile}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: messageHtml.trim() === "" && !selectedFile ? "not-allowed" : "pointer",
-          alignSelf: "flex-end",
-        }}
-      >
-        <Send
-          size={20}
+        <button
+          type="submit"
+          disabled={messageHtml.trim() === "" && !selectedFile}
           style={{
-            transform: "rotate(180deg)",
-            color: messageHtml.trim() === "" && !selectedFile ? "#a0a0a0" : "#444444",
+            background: "none",
+            border: "none",
+            cursor: messageHtml.trim() === "" && !selectedFile ? "not-allowed" : "pointer",
+            alignSelf: "flex-end",
           }}
-        />
-      </button>
-    </form>
-  
-
+        >
+          <Send
+            size={20}
+            style={{
+              transform: "rotate(180deg)",
+              color: messageHtml.trim() === "" && !selectedFile ? "#a0a0a0" : "#444444",
+            }}
+          />
+        </button>
+      </form>
     </div>
-    
   );
-  }
+}

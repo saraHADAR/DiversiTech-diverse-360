@@ -6,7 +6,8 @@ import {
   deleteForumMessage,
   getAllForumMessagesByForumId,
   getForumMessagesById,
-  updateForumMessage
+  updateForumMessage,
+  uploadAudio
 } from '../controllers/ForumMessageController';
 
 const router: Router = express.Router();
@@ -19,5 +20,6 @@ router.delete('/:id', deleteForumMessage);
 router.get('/:id', getAllForumMessagesByForumId);
 router.get('/:id', getForumMessagesById);
 router.put('/update/:id', updateForumMessage);
+router.post('/upload-audio', upload.single('file'), uploadAudio);
 
 export default router;
