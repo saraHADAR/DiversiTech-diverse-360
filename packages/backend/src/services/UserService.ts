@@ -128,6 +128,7 @@ export const userService = {
       user: userWithoutPassword,
       token,
     };
+    
   },
 
 };
