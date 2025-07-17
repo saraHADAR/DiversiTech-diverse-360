@@ -91,7 +91,7 @@ export class UserController {
     }
   }
 
-  async createUser(req: Request, res: Response) {
+async createUser(req: Request, res: Response) {
   console.log("📥 Received POST request:", req.body);
   try {
     const {
@@ -100,8 +100,9 @@ export class UserController {
       email,
       password,
       phone,
-      createdAt= new Date(),
+      createdAt = new Date().toISOString(),
     } = req.body;
+
     const existingUser = await userService.getUserByEmail(email);
     if (existingUser) {
       return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
@@ -109,7 +110,7 @@ export class UserController {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-  await userService.createUser({
+    await userService.createUser({
   firstName,
   lastName,
   email,
@@ -122,7 +123,8 @@ export class UserController {
 
     res.status(201).json({
       success: true,
-      message: `המשתמש ${firstName} נוצר בהצלחה`,    });
+      message: `המשתמש ${firstName} נוצר בהצלחה`,
+    });
 
   } catch (error) {
     console.error("Error in createUser:", error);
