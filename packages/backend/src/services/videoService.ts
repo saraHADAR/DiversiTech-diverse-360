@@ -1,5 +1,6 @@
 import { CourseVideo } from "../models/CourseModel";
 import { supabase } from '../config/supabaseConfig';
+import { uploadFileToBucket } from "./uploadService";
 
 const TABLE_NAME = 'course_videos';
 const STORAGE_BUCKETS = {
@@ -98,10 +99,12 @@ export const videoService = {
       const ext = originalFileName.split('.').pop();
       const filePath = `${id}-${Date.now()}.${ext}`;
       const contentType = CONTENT_TYPES[ext?.toLowerCase() || ''] || 'application/octet-stream';
-      const up = await supabase.storage
-        .from(STORAGE_BUCKETS[fileType])
-        .upload(filePath, newFileBuffer, { contentType, upsert: true });
-      if (up.error) throw up.error;
+      // const up = await supabase.storage
+      //   .from(STORAGE_BUCKETS[fileType])
+      //   .upload(filePath, newFileBuffer, { contentType, upsert: true });
+      const newFilePath = await uploadFileToBucket(STORAGE_BUCKETS[fileType], newFileBuffer, originalFileName);
+      (updatedData as any).video_path = newFilePath;
+      // if (up.error) throw up.error;
       (updatedData as any).video_path = filePath;
     }
 

@@ -31,6 +31,7 @@ const getFileIconComponent = (extension: string) => {
 export default function FilePreview({ file, onRemove }: FilePreviewProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  console.log("סיומת:", extension);
 
   useEffect(() => {
     if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
@@ -60,31 +61,31 @@ export default function FilePreview({ file, onRemove }: FilePreviewProps) {
     >
       {/* כפתור הסרה */}
       <button
-  type="button"
-  onClick={onRemove}
-  style={{
-    position: "absolute",
-    top: "8px",
-    left: "8px",
-    width: "24px",
-    height: "24px",
-    borderRadius: "50%",
-    border: "none",
-    background: "rgba(0,0,0,0.4)",
-    color: "#fff",
-    fontSize: "16px",
-    padding: "0",
-    margin: "0",
-    lineHeight: "1",
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 10,
-  }}
->
-  ×
-</button>
+        type="button"
+        onClick={onRemove}
+        style={{
+          position: "absolute",
+          top: "8px",
+          left: "8px",
+          width: "24px",
+          height: "24px",
+          borderRadius: "50%",
+          border: "none",
+          background: "rgba(0,0,0,0.4)",
+          color: "#fff",
+          fontSize: "16px",
+          padding: "0",
+          margin: "0",
+          lineHeight: "1",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 10,
+        }}
+      >
+        ×
+      </button>
 
 
       {/* תצוגת מדיה */}

@@ -1,6 +1,7 @@
 
 import { supabase } from '../config/supabaseConfig';
 import { ForumMessage } from '../models/ForumMessage';
+import { uploadFileToBucket } from './uploadService';
 
 export class ForumMessageService {
 
@@ -87,6 +88,25 @@ export class ForumMessageService {
     if (error) throw error;
     return data;
   }
+
+  async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
+    
+  return await uploadFileToBucket('forum-message-audio', buffer, originalName);
+}
+
+  // async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
+  //   const fileExt = originalName.split('.').pop();
+  //   const filePath = `recordings/${Date.now()}.${fileExt}`;
+  //   const { error } = await supabase.storage
+  //     .from('forum-message-audio')
+  //     .upload(filePath, buffer, {
+  //       contentType: 'audio/mpeg',
+  //     });
+
+  //   if (error) throw error;
+  //   return filePath;
+  // }
+
 }
 
 export const forumMessageService = new ForumMessageService();

@@ -30,7 +30,7 @@ const forumMessageApi = apiSlice.injectEndpoints({
     // Updates an existing forum message by its ID.
     updateForumMessage: builder.mutation<ForumMessage, Partial<Omit<ForumMessage, 'id'>> & { id: string }>({
       query: ({ id, ...patch }) => ({
-        url:`/api/messages/update/${id}` ,
+        url: `/api/messages/update/${id}`,
         method: "PUT",
         body: patch,
       }),
@@ -45,6 +45,31 @@ const forumMessageApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["ForumMessage"],
     }),
+
+    // בתוך builder.endpoints:
+    // uploadAudioMessage: builder.mutation<{ audio_path: string }, FormData>({
+    //   query: (formData) => ({
+    //     url: "/api/messages/upload-audio",
+    //     method: "POST",
+    //     body: formData,
+    //   }),
+    //   invalidatesTags: ["ForumMessage"],
+    // }),
+    uploadAudio: builder.mutation<{ file_url: string }, FormData>({
+      query: (formData) => ({
+        url: "/api/messages/upload-audio",
+        method: "POST",
+        body: formData,
+      }),
+    }),
+
+    // addForumMessage: builder.mutation<void, FormData>({
+    //   query: (formData) => ({
+    //     url: "/api/messages",
+    //     method: "POST",
+    //     body: formData,
+    //   }),
+    // }),
   }),
 });
 
@@ -53,7 +78,10 @@ export const {
   useGetForumMessageByIdQuery,
   useAddForumMessageMutation,
   useUpdateForumMessageMutation,
+  // useUploadAudioMessageMutation,
   useDeleteForumMessageMutation,
+  useUploadAudioMutation,
+  // useAddForumMessageMutation
 } = forumMessageApi;
 
 export default forumMessageApi;
