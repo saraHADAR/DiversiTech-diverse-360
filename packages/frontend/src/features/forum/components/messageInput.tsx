@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
 import TextFormatting from "../../forumMessage/TextFormatting";
 import FilePreview from "../../forumMessage/FilePreview";
-
+import EmojiPicker from "emoji-picker-react";
 import AudioMessagePreview from "../components/AudioMessagePreview"
 import { useUploadAudioMutation, useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
 import FilePreviewMessage from "features/forumMessage/FilePreviewMessage";
@@ -50,27 +50,6 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
 
   const [uploadAudio] = useUploadAudioMutation();
   const [addForumMessage] = useAddForumMessageMutation()
-
-useEffect(() => {
-  if (contentRef.current && initialDraft !== undefined) {
-    const el = contentRef.current;
-
-    if (el.innerHTML !== initialDraft) {
-      el.innerHTML = initialDraft;
-      setMessageHtml(initialDraft);
-
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      range.collapse(false);
-
-      const sel = window.getSelection();
-      sel?.removeAllRanges();
-      sel?.addRange(range);
-    }
-  }
-}, [initialDraft]);
-
-
 useEffect(() => {
   if (contentRef.current) {
     contentRef.current.focus();
@@ -91,62 +70,128 @@ useEffect(() => {
       sel?.removeAllRanges();
       sel?.addRange(range);
     }
-  }, 50); 
+  }, 50);
 }, [forumId]);
 
-  useEffect(() => {
-    if (contentRef.current && initialDraft !== undefined) {
-      const el = contentRef.current;
-      if (el.innerHTML !== initialDraft) {
-        el.innerHTML = initialDraft;
-        setMessageHtml(initialDraft);
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        range.collapse(false);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
+useEffect(() => {
+  if (contentRef.current && initialDraft !== undefined) {
+    const el = contentRef.current;
+    if (el.innerHTML !== initialDraft) {
+      el.innerHTML = initialDraft;
+      setMessageHtml(initialDraft);
+
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
     }
-  }, [initialDraft]);
+  }
+}, [initialDraft]);
 
-  useEffect(() => {
-    if (contentRef.current) {
-      contentRef.current.focus();
+useEffect(() => {
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      showEmojiPicker &&
+      emojiPickerRef.current &&
+      !emojiPickerRef.current.contains(event.target as Node) &&
+      emojiButtonRef.current &&
+      !emojiButtonRef.current.contains(event.target as Node)
+    ) {
+      setShowEmojiPicker(false);
+      setSavedRange(null);
     }
-  }, []);
+  };
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => document.removeEventListener("mousedown", handleClickOutside);
+}, [showEmojiPicker]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      if (contentRef.current) {
-        const el = contentRef.current;
-        el.focus();
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        range.collapse(false);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
-    }, 50);
-  }, [forumId]);
+  // useEffect(() => {
+  //   if (contentRef.current) {
+  //     contentRef.current.focus();
+  //   }
+  // }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        showEmojiPicker &&
-        emojiPickerRef.current &&
-        !emojiPickerRef.current.contains(event.target as Node) &&
-        emojiButtonRef.current &&
-        !emojiButtonRef.current.contains(event.target as Node)
-      ) {
-        setShowEmojiPicker(false);
-        setSavedRange(null);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showEmojiPicker]);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     if (contentRef.current) {
+  //       const el = contentRef.current;
+  //       el.focus();
+
+  //       const range = document.createRange();
+  //       range.selectNodeContents(el);
+  //       range.collapse(false);
+
+  //       const sel = window.getSelection();
+  //       sel?.removeAllRanges();
+  //       sel?.addRange(range);
+  //     }
+  //   }, 50);
+  // }, [forumId]);
+
+  // useEffect(() => {
+  //   if (contentRef.current && initialDraft !== undefined) {
+  //     const el = contentRef.current;
+  //     if (el.innerHTML !== initialDraft) {
+  //       el.innerHTML = initialDraft;
+  //       setMessageHtml(initialDraft);
+  //       const range = document.createRange();
+  //       range.selectNodeContents(el);
+  //       range.collapse(false);
+  //       const sel = window.getSelection();
+  //       sel?.removeAllRanges();
+  //       sel?.addRange(range);
+  //     }
+  //   }
+  // }, [initialDraft]);
+
+  // useEffect(() => {
+  //   if (contentRef.current) {
+  //     contentRef.current.focus();
+  //   }
+  // }, []);
+
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     if (contentRef.current) {
+  //       const el = contentRef.current;
+  //       el.focus();
+  //       const range = document.createRange();
+  //       range.selectNodeContents(el);
+  //       range.collapse(false);
+  //       const sel = window.getSelection();
+  //       sel?.removeAllRanges();
+  //       sel?.addRange(range);
+  //     }
+  //   }, 50);
+  // }, [forumId]);
+
+  // useEffect(() => {
+  //   const handleClickOutside = (event: MouseEvent) => {
+  //     if (
+  //       showEmojiPicker &&
+  //       emojiPickerRef.current &&
+  //       !emojiPickerRef.current.contains(event.target as Node) &&
+  //       emojiButtonRef.current &&
+  //       !emojiButtonRef.current.contains(event.target as Node)
+  //     ) {
+  //       setShowEmojiPicker(false);
+  //       setSavedRange(null);
+  //     }
+  //   };
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => document.removeEventListener("mousedown", handleClickOutside);
+  // }, [showEmojiPicker]);
+
+function getFileIcon(fileType: string): string {
+  if (fileType.includes("word")) return "/icons/word-icon.svg";
+  if (fileType.includes("excel")) return "/icons/excel-icon.svg";
+  if (fileType.includes("pdf")) return "/icons/pdf-icon.svg";
+  if (fileType.includes("zip")) return "/icons/zip-icon.svg";
+  return "/icons/file-icon.svg"; // ברירת מחדל
+}
 
   const handleEmojiClick = (emojiData: any) => {
     const emoji = emojiData.emoji;
@@ -236,13 +281,13 @@ useEffect(() => {
     setIsRecording(false);
   };
 
-//   const onInput = () => {
-//   if (contentRef.current) {
-//     const newHtml = contentRef.current.innerHTML;
-//     setMessageHtml(newHtml);
-//     onDraftChange?.(newHtml);
-//   }
-// };
+  //   const onInput = () => {
+  //   if (contentRef.current) {
+  //     const newHtml = contentRef.current.innerHTML;
+  //     setMessageHtml(newHtml);
+  //     onDraftChange?.(newHtml);
+  //   }
+  // };
 
   const sendMessage = async () => {
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
@@ -299,6 +344,18 @@ useEffect(() => {
 
   const handleUploadClick = () => fileInputRef.current?.click();
 
+  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0];
+  //   if (!file) return;
+  //   setSelectedFile(file);
+  // if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
+  //   const url = URL.createObjectURL(file);
+  //   setFilePreview(url);
+  // } else {
+  //   setFilePreview(null);
+  // }
+
+  // };
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -351,6 +408,43 @@ useEffect(() => {
     setFilePreview(null);
   };
 
+const renderFilePreview = () => {
+  if (!selectedFile) return null;
+
+  // יצירת URL לתצוגה (אם אין כבר קיים)
+  const fileUrl = filePreview || URL.createObjectURL(selectedFile);
+
+  return (
+    <div style={{ padding: "0.5rem 1rem", borderBottom: "1px solid #eee", textAlign: "right", position: "relative" }}>
+      <FilePreviewMessage
+        fileUrl={fileUrl}
+        fileName={selectedFile.name}
+      />
+      <button
+        onClick={() => {
+          setSelectedFile(null);
+          setFilePreview(null);
+        }}
+        style={{
+          position: "absolute",
+          top: 4,
+          left: 4,
+          background: "transparent",
+          border: "none",
+          color: "red",
+          cursor: "pointer",
+          fontWeight: "bold",
+          fontSize: "1.2rem",
+          lineHeight: 1,
+        }}
+        aria-label="הסר קובץ"
+      >
+        ×
+      </button>
+    </div>
+  );
+};
+
   return (
     <div style={{ display: "flex", justifyContent: "center" }}>
       <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} style={{ display: 'flex', alignItems: "center", width: "80%" }}>
@@ -372,12 +466,42 @@ useEffect(() => {
             // <AudioMessagePreview fileUrl={filePreview} />
 
           )} */}
-          {filePreview && selectedFile?.type.startsWith("audio/") && (
+          {/* {filePreview && selectedFile?.type.startsWith("audio/") && (
             <AudioMessagePreview
               fileUrl={filePreview}
               onCancel={handleCancelAudioPreview}
             />
           )}
+          {filePreview && !selectedFile?.type.startsWith("audio/") && (
+            <div style={{ padding: "0.5rem 1rem", borderBottom: "1px solid #eee", textAlign: "right" }}>
+              <FilePreview
+                file={selectedFile!}
+                onRemove={() => {
+                  setSelectedFile(null);
+                  setFilePreview(null);
+                }}
+              />
+            </div>
+          )} */}
+
+{selectedFile && selectedFile.type.startsWith("audio/") && filePreview && (
+  <AudioMessagePreview
+    fileUrl={filePreview}
+    onCancel={handleCancelAudioPreview}
+  />
+)}
+
+{selectedFile && !selectedFile.type.startsWith("audio/") && (
+  <div style={{ padding: "0.5rem 1rem", borderBottom: "1px solid #eee", textAlign: "right" }}>
+    <FilePreview
+      file={selectedFile}
+      onRemove={() => {
+        setSelectedFile(null);
+        setFilePreview(null);
+      }}
+    />
+  </div>
+)}
 
           <div style={{ display: "flex", alignItems: "flex-end", padding: "0.5rem 1rem", gap: "0.75rem" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -429,7 +553,22 @@ useEffect(() => {
                 }}
               >
                 <Smile size={18} />
+
               </span>
+              {showEmojiPicker && (
+                <div
+                  ref={emojiPickerRef}
+                  style={{
+                    position: "absolute",
+                    bottom: "100%",
+                    right: 0,
+                    zIndex: 10
+                  }}
+                >
+                  <EmojiPicker onEmojiClick={handleEmojiClick} />
+                </div>
+              )}
+
 
 
               <Underline
