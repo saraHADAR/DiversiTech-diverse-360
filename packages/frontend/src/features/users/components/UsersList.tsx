@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ImportUsersComponent from './ImportUsersComponent';
+import ExportUsersComponent from './ExportUsersComponentProps';
 import { 
   User as UserIcon, 
   Plus, 
@@ -128,14 +130,18 @@ const UserList: React.FC = () => {
 
   if (error) {
     return (
+
       <div className="text-center py-12">
+    
         <div className="text-red-600 mb-4">שגיאה בטעינת המשתמשים</div>
         <button 
+
           onClick={() => refetch()}
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           נסה שוב
         </button>
+                
       </div>
     );
   }
@@ -149,25 +155,31 @@ const UserList: React.FC = () => {
         </h1>
 
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="חפש משתמש..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <button
-            onClick={() => setIsAddingUser(true)}
-            disabled={isCreating}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-400 flex items-center gap-2 transition-colors"
-          >
-            {isCreating ? <Loader2 className="animate-spin" size={20} /> : <Plus size={20} />}
-            הוסף משתמש
-          </button>
-        </div>
+  <div className="flex-1 relative">
+    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+    <input
+      type="text"
+      placeholder="חפש משתמש..."
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+  <button
+    onClick={() => setIsAddingUser(true)}
+    disabled={isCreating}
+    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-400 flex items-center gap-2 transition-colors"
+  >
+    {isCreating ? <Loader2 className="animate-spin" size={20} /> : <Plus size={20} />}
+    הוסף משתמש
+  </button>
+</div>
+
+{/* 💡 הוספת הכפתורים כאן */}
+<div className="flex flex-wrap gap-4 mt-4">
+  <ExportUsersComponent />
+  <ImportUsersComponent />
+</div>
 
         {isAddingUser && (
           <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
