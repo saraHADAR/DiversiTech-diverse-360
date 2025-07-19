@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
-import ExportCsvButton from './ExportUsersComponentProps';
+import {
+  Table, TableHead, TableRow, TableCell, TableBody,
+  Button, IconButton, Typography, Box, Dialog, DialogTitle, DialogContent, 
+  DialogActions, TextField, MenuItem, CircularProgress, Alert
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import ImportCsvButton from './ImportUsersComponent';
-import { 
-  User as UserIcon, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Save, 
-  X, 
-  Mail, 
-  Phone, 
-  Calendar,
-  Search,
-  Loader2
-} from 'lucide-react';
+import ExportCsvButton from './ExportUsersComponentProps';
 import {
   useGetAllUsersQuery,
   useCreateUserMutation,
@@ -32,77 +28,118 @@ interface User {
   createdAt: Date;
 }
 
-const UserList: React.FC = () => {
+type UserInput = Omit<User, 'id' | 'createdAt'>;
+
+const emptyUserInput: UserInput = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  role: 'student',
+  password: '',
+};
+
+const BUTTON_COLOR = '#2C1F54';
+
+const UsersListMerged: React.FC = () => {
   const { data: users = [], isLoading, error, refetch } = useGetAllUsersQuery();
   const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
-  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [isAddingUser, setIsAddingUser] = useState(false);
+  const [formValues, setFormValues] = useState<UserInput>(emptyUserInput);
+  const [formErrors, setFormErrors] = useState<Partial<Record<keyof UserInput, string>>>({});
   const [searchTerm, setSearchTerm] = useState('');
-
-  const [newUser, setNewUser] = useState<Omit<User, 'id' | 'createdAt'>>({
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    phone: '',
-    role: 'student'
-  });
 
   const filteredUsers = users.filter(user =>
     `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleAddUser = async () => {
-    if (newUser.firstName && newUser.lastName && newUser.email && newUser.password) {
-      try {
-        await createUser(newUser).unwrap();
-        setNewUser({
-          firstName: '',
-          lastName: '',
-          email: '',
-          password: '',
-          phone: '',
-          role: 'student'
-        });
-        setIsAddingUser(false);
-      } catch (error) {
-        console.error('Error creating user:', error);
-        alert('שגיאה ביצירת המשתמש');
+  const validate = (values: UserInput) => {
+    const errors: Partial<Record<keyof UserInput, string>> = {};
+
+    // firstName validation - לפחות 2 תווים, רק אותיות ורווח
+    if (!values.firstName.trim()) {
+      errors.firstName = 'שדה חובה';
+    } else if (values.firstName.trim().length < 2) {
+      errors.firstName = 'שם פרטי חייב להכיל לפחות 2 תווים';
+    } else if (!/^[א-תa-zA-Z\s]+$/.test(values.firstName.trim())) {
+      errors.firstName = 'שם פרטי יכול להכיל רק אותיות ורווחים';
+    }
+
+    // lastName validation - לפחות 2 תווים, רק אותיות ורווח
+    if (!values.lastName.trim()) {
+      errors.lastName = 'שדה חובה';
+    } else if (values.lastName.trim().length < 2) {
+      errors.lastName = 'שם משפחה חייב להכיל לפחות 2 תווים';
+    } else if (!/^[א-תa-zA-Z\s]+$/.test(values.lastName.trim())) {
+      errors.lastName = 'שם משפחה יכול להכיל רק אותיות ורווחים';
+    }
+
+    // email validation - מייל תקין ויחודי
+    if (!values.email.trim()) {
+      errors.email = 'שדה חובה';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+      errors.email = 'כתובת מייל לא תקינה';
+    } else if (users.some(u => u.email === values.email && (!editingUser || u.id !== editingUser.id))) {
+      errors.email = 'כתובת מייל קיימת במערכת';
+    }
+
+    // phone validation - עשר ספרות
+    if (values.phone && values.phone.trim()) {
+      if (!/^\d{10}$/.test(values.phone.trim())) {
+        errors.phone = 'מספר טלפון חייב להכיל בדיוק 10 ספרות';
       }
     }
-  };
 
-  const handleEditUser = (user: User) => {
-    setEditingUserId(user.id);
-    setEditingUser({ ...user });
-  };
-
-  const handleSaveEdit = async () => {
-    if (editingUser) {
-      try {
-        const userToUpdate: Partial<User> = { ...editingUser };
-        if (!editingUser.password) {
-          delete userToUpdate.password;
-        }
-        await updateUser(userToUpdate).unwrap();
-        setEditingUserId(null);
-        setEditingUser(null);
-      } catch (error) {
-        console.error('Error updating user:', error);
-        alert('שגיאה בעדכון המשתמש');
+    // password validation - לפחות 8 תווים: אות גדולה, אות קטנה, ספרה, תו מיוחד
+    if (!editingUser && !values.password.trim()) {
+      errors.password = 'שדה חובה';
+    } else if (values.password.trim()) {
+      if (values.password.length < 8) {
+        errors.password = 'סיסמה חייבת להכיל לפחות 8 תווים';
+      } else if (!/[A-Z]/.test(values.password)) {
+        errors.password = 'סיסמה חייבת להכיל לפחות אות גדולה אחת';
+      } else if (!/[a-z]/.test(values.password)) {
+        errors.password = 'סיסמה חייבת להכיל לפחות אות קטנה אחת';
+      } else if (!/[0-9]/.test(values.password)) {
+        errors.password = 'סיסמה חייבת להכיל לפחות ספרה אחת';
+      } else if (!/[^A-Za-z0-9]/.test(values.password)) {
+        errors.password = 'סיסמה חייבת להכיל לפחות תו מיוחד אחד';
       }
     }
+
+    return errors;
   };
 
-  const handleDeleteUser = async (userId: string) => {
-    if (window.confirm('האם אתה בטוח שברצונך למחוק את המשתמש?')) {
+  const openAddModal = () => {
+    setEditingUser(null);
+    setFormValues(emptyUserInput);
+    setFormErrors({});
+    setModalOpen(true);
+  };
+
+  const openEditModal = (user: User) => {
+    setEditingUser(user);
+    setFormValues({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      phone: user.phone || '',
+      role: user.role,
+      password: '',
+    });
+    setFormErrors({});
+    setModalOpen(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm('אתה בטוח שברצונך למחוק את המשתמש?')) {
       try {
-        await deleteUser(userId).unwrap();
+        await deleteUser(id).unwrap();
       } catch (error) {
         console.error('Error deleting user:', error);
         alert('שגיאה במחיקת המשתמש');
@@ -110,9 +147,35 @@ const UserList: React.FC = () => {
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditingUserId(null);
-    setEditingUser(null);
+  const handleChange = (field: keyof UserInput, value: string) => {
+    setFormValues(prev => ({ ...prev, [field]: value }));
+    setFormErrors(prev => ({ ...prev, [field]: undefined }));
+  };
+
+  const handleSubmit = async () => {
+    const errors = validate(formValues);
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    try {
+      if (editingUser) {
+        const userToUpdate: Partial<User> = { ...formValues, id: editingUser.id };
+        if (!formValues.password.trim()) {
+          delete userToUpdate.password;
+        }
+        await updateUser(userToUpdate).unwrap();
+      } else {
+        await createUser(formValues).unwrap();
+      }
+      setModalOpen(false);
+    } catch (error) {
+      console.error('Error saving user:', error);
+      alert(editingUser ? 'שגיאה בעדכון המשתמש' : 'שגיאה ביצירת המשתמש');
+    }
+  };
+
+  const handleImportUsers = (newUsers: any[]) => {
+    refetch();
   };
 
   const formatDate = (date: Date) => {
@@ -121,251 +184,250 @@ const UserList: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="animate-spin h-8 w-8 text-blue-600" />
-        <span className="ml-2 text-gray-600">טוען משתמשים...</span>
-      </div>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
+        <CircularProgress />
+        <Typography sx={{ ml: 2 }}>טוען משתמשים...</Typography>
+      </Box>
     );
   }
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <div className="text-red-600 mb-4">שגיאה בטעינת המשתמשים</div>
-        <button 
+      <Box sx={{ textAlign: 'center', py: 12 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          שגיאה בטעינת המשתמשים
+        </Alert>
+        <Button
+          variant="contained"
           onClick={() => refetch()}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          sx={{
+            backgroundColor: BUTTON_COLOR,
+            '&:hover': { backgroundColor: '#4e4480' },
+          }}
         >
           נסה שוב
-        </button>
-      </div>
+        </Button>
+      </Box>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 bg-white">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <UserIcon className="text-blue-600" />
-          רשימת משתמשים
-        </h1>
+    <Box sx={{ maxWidth: 1200, margin: 'auto', padding: 3, bgcolor: '#f9f9f9', borderRadius: 2, boxShadow: 3 }}>
+      <Typography
+        variant="h4"
+        mb={2}
+        textAlign="center"
+        sx={{ color: BUTTON_COLOR, fontWeight: 'bold' }}
+      >
+        ניהול משתמשים
+      </Typography>
 
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="חפש משתמש..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <button
-            onClick={() => setIsAddingUser(true)}
-            disabled={isCreating}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-400 flex items-center gap-2 transition-colors"
+      {/* Search Bar */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+        <TextField
+          placeholder="חפש משתמש..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          InputProps={{
+            startAdornment: <SearchIcon sx={{ color: 'gray', ml: 1 }} />,
+          }}
+          sx={{
+            minWidth: 300,
+            backgroundColor: 'white',
+            borderRadius: 1,
+          }}
+        />
+      </Box>
+
+      {/* Action Buttons */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mb: 2 }}>
+        <Button
+          variant="contained"
+          startIcon={isCreating ? <CircularProgress size={20} color="inherit" /> : <AddIcon />}
+          onClick={openAddModal}
+          disabled={isCreating}
+          sx={{
+            backgroundColor: BUTTON_COLOR,
+            color: 'white',
+            textTransform: 'none',
+            '&:hover': {
+              backgroundColor: '#4e4480',
+            },
+          }}
+        >
+          הוספת משתמש
+        </Button>
+
+        <ImportCsvButton
+          onUsersAdded={handleImportUsers}
+        />
+
+        <ExportCsvButton
+          users={users}
+        />
+      </Box>
+
+      {/* Users Table */}
+      <Table sx={{ bgcolor: 'white', borderRadius: 1, boxShadow: 1 }}>
+        <TableHead>
+          <TableRow>
+            <TableCell align="center">שם פרטי</TableCell>
+            <TableCell align="center">שם משפחה</TableCell>
+            <TableCell align="center">אימייל</TableCell>
+            <TableCell align="center">טלפון</TableCell>
+            <TableCell align="center">תפקיד</TableCell>
+            <TableCell align="center">תאריך הצטרפות</TableCell>
+            <TableCell align="center">פעולות</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {filteredUsers.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={7} align="center" sx={{ py: 3 }}>
+                לא נמצאו משתמשים
+              </TableCell>
+            </TableRow>
+          ) : (
+            filteredUsers.map(user => (
+              <TableRow key={user.id}>
+                <TableCell align="center">{user.firstName}</TableCell>
+                <TableCell align="center">{user.lastName}</TableCell>
+                <TableCell align="center">{user.email}</TableCell>
+                <TableCell align="center">{user.phone || 'לא הוזן'}</TableCell>
+                <TableCell align="center">
+                  <Box
+                    component="span"
+                    sx={{
+                      px: 2,
+                      py: 0.5,
+                      borderRadius: 1,
+                      fontSize: '0.75rem',
+                      fontWeight: 'bold',
+                      backgroundColor: user.role === 'manager' ? '#e1d5ff' : '#dbeafe',
+                      color: user.role === 'manager' ? '#7c3aed' : '#1d4ed8',
+                    }}
+                  >
+                    {user.role === 'manager' ? 'מנהל' : 'סטודנט'}
+                  </Box>
+                </TableCell>
+                <TableCell align="center">{formatDate(user.createdAt)}</TableCell>
+                <TableCell align="center" sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                  <IconButton
+                    color="inherit"
+                    onClick={() => openEditModal(user)}
+                    sx={{
+                      color: BUTTON_COLOR,
+                      '&:hover': { color: '#4e4480' },
+                    }}
+                  >
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton
+                    color="inherit"
+                    onClick={() => handleDelete(user.id)}
+                    disabled={isDeleting}
+                    sx={{
+                      color: BUTTON_COLOR,
+                      '&:hover': { color: '#4e4480' },
+                    }}
+                  >
+                    {isDeleting ? <CircularProgress size={20} /> : <DeleteIcon />}
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+
+      {/* Add/Edit User Modal */}
+      <Dialog open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ color: BUTTON_COLOR }}>
+          {editingUser ? 'עריכת משתמש' : 'הוספת משתמש חדש'}
+        </DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+          <TextField
+            label="שם פרטי"
+            value={formValues.firstName}
+            onChange={e => handleChange('firstName', e.target.value)}
+            error={!!formErrors.firstName}
+            helperText={formErrors.firstName || 'לפחות 2 תווים, רק אותיות ורווחים'}
+            required
+          />
+          <TextField
+            label="שם משפחה"
+            value={formValues.lastName}
+            onChange={e => handleChange('lastName', e.target.value)}
+            error={!!formErrors.lastName}
+            helperText={formErrors.lastName || 'לפחות 2 תווים, רק אותיות ורווחים'}
+            required
+          />
+          <TextField
+            label="אימייל"
+            type="email"
+            value={formValues.email}
+            onChange={e => handleChange('email', e.target.value)}
+            error={!!formErrors.email}
+            helperText={formErrors.email || 'כתובת מייל תקינה ויחודית'}
+            required
+          />
+          <TextField
+            label="טלפון"
+            value={formValues.phone}
+            onChange={e => handleChange('phone', e.target.value)}
+            error={!!formErrors.phone}
+            helperText={formErrors.phone || 'אופציונלי - 10 ספרות בלבד'}
+          />
+          <TextField
+            label="תפקיד"
+            select
+            value={formValues.role}
+            onChange={e => handleChange('role', e.target.value)}
           >
-            {isCreating ? <Loader2 className="animate-spin" size={20} /> : <Plus size={20} />}
-            הוסף משתמש
-          </button>
-          <div className="flex gap-2 mb-6">
-  <ExportCsvButton users={users} />
-  <ImportCsvButton onUsersAdded={(newUsers) => {
-    // אם רוצים, אפשר לרפרש או להוסיף את המשתמשים החדשים לסטייט המקומי
-    // לדוגמה פשוט לרפרש את הרשימה מהשרת:
-    refetch();
-  }} />
-</div>
-        </div>
-
-        {isAddingUser && (
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
-            <h3 className="text-lg font-semibold mb-4">הוספת משתמש חדש</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <input type="text" placeholder="שם פרטי" value={newUser.firstName}
-                onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input type="text" placeholder="שם משפחה" value={newUser.lastName}
-                onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input type="email" placeholder="אימייל" value={newUser.email}
-                onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input type="password" placeholder="סיסמה" value={newUser.password}
-                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input type="tel" placeholder="טלפון" value={newUser.phone}
-                onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <select value={newUser.role}
-                onChange={(e) => setNewUser({ ...newUser, role: e.target.value as 'student' | 'manager' })}
-                className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="student">סטודנט</option>
-                <option value="manager">מנהל</option>
-              </select>
-            </div>
-            <div className="flex gap-2 mt-4">
-              <button onClick={handleAddUser} disabled={isCreating}
-                className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-green-400 flex items-center gap-2"
-              >
-                {isCreating ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} שמור
-              </button>
-              <button onClick={() => setIsAddingUser(false)}
-                className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 flex items-center gap-2"
-              >
-                <X size={16} /> ביטול
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">שם משתמש</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">אימייל</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">טלפון</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">תפקיד</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">תאריך הצטרפות</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">פעולות</th>
-            </tr>
-          </thead>
-          {/* ✅ TR + TD + SPAN במקום DIV */}
-          <tbody className="bg-white divide-y divide-gray-200">
-            {filteredUsers.map((user) => (
-              <tr key={user.id} className="hover:bg-gray-50">
-                {editingUserId === user.id ? (
-                  <>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="flex gap-2">
-                        <input type="text" value={editingUser?.firstName || ''}
-                          onChange={(e) => setEditingUser(prev => prev ? { ...prev, firstName: e.target.value } : null)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm w-20"
-                        />
-                        <input type="text" value={editingUser?.lastName || ''}
-                          onChange={(e) => setEditingUser(prev => prev ? { ...prev, lastName: e.target.value } : null)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm w-20"
-                        />
-                      </span>
-                    </td>
-...
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span>
-                        <input type="email" value={editingUser?.email || ''}
-                          onChange={(e) => setEditingUser(prev => prev ? { ...prev, email: e.target.value } : null)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm w-full"
-                        />
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span>
-                        <input type="tel" value={editingUser?.phone || ''}
-                          onChange={(e) => setEditingUser(prev => prev ? { ...prev, phone: e.target.value } : null)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm w-full"
-                          placeholder="טלפון (אופציונלי)"
-                        />
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span>
-                        <select value={editingUser?.role || 'student'}
-                          onChange={(e) => setEditingUser(prev => prev ? { ...prev, role: e.target.value as 'student' | 'manager' } : null)}
-                          className="px-2 py-1 border border-gray-300 rounded text-sm w-full"
-                        >
-                          <option value="student">סטודנט</option>
-                          <option value="manager">מנהל</option>
-                        </select>
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <Calendar size={14} />{formatDate(user.createdAt)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <span className="flex gap-2">
-                        <button onClick={handleSaveEdit} disabled={isUpdating}
-                          className="text-green-600 hover:text-green-900 disabled:text-green-400"
-                        >
-                          {isUpdating ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                        </button>
-                        <button onClick={handleCancelEdit}
-                          className="text-gray-600 hover:text-gray-900"
-                        >
-                          <X size={16} />
-                        </button>
-                      </span>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-gray-900">
-                        {user.firstName} {user.lastName}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-gray-900 flex items-center gap-1">
-                        <Mail size={14} />{user.email}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-gray-900 flex items-center gap-1">
-                        <Phone size={14} />{user.phone || 'לא הוזן'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        user.role === 'manager' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'
-                      }`}>
-                        {user.role === 'manager' ? 'מנהל' : 'סטודנט'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <Calendar size={14} />{formatDate(user.createdAt)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <span className="flex gap-2">
-                        <button onClick={() => handleEditUser(user)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <Edit size={16} />
-                        </button>
-                        <button onClick={() => handleDeleteUser(user.id)} disabled={isDeleting}
-                          className="text-red-600 hover:text-red-900 disabled:text-red-400"
-                        >
-                          {isDeleting ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />}
-                        </button>
-                      </span>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {filteredUsers.length === 0 && (
-        <div className="text-center py-12">
-          <UserIcon size={48} className="mx-auto text-gray-400 mb-4" />
-          <p className="text-gray-500">לא נמצאו משתמשים</p>
-        </div>
-      )}
-    </div>
+            <MenuItem value="student">סטודנט</MenuItem>
+            <MenuItem value="manager">מנהל</MenuItem>
+          </TextField>
+          <TextField
+            label="סיסמה"
+            type="password"
+            value={formValues.password}
+            onChange={e => handleChange('password', e.target.value)}
+            error={!!formErrors.password}
+            helperText={formErrors.password || (editingUser ? 'השאר ריק אם לא רוצים לשנות. 8 תווים מינימום: אות גדולה, קטנה, ספרה ותו מיוחד' : '8 תווים מינימום: אות גדולה, קטנה, ספרה ותו מיוחד')}
+            required={!editingUser}
+          />
+        </DialogContent>
+        <DialogActions sx={{ gap: 1, justifyContent: 'flex-start', padding: '16px 24px' }}>
+          <Button
+            onClick={() => setModalOpen(false)}
+            sx={{
+              color: BUTTON_COLOR,
+              borderColor: BUTTON_COLOR,
+              textTransform: 'none',
+              '&:hover': { backgroundColor: '#443b73', color: '#e0dff5', borderColor: BUTTON_COLOR },
+            }}
+            variant="outlined"
+          >
+            בטל
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSubmit}
+            disabled={isCreating || isUpdating}
+            startIcon={(isCreating || isUpdating) ? <CircularProgress size={20} color="inherit" /> : null}
+            sx={{
+              backgroundColor: BUTTON_COLOR,
+              color: 'white',
+              textTransform: 'none',
+              '&:hover': { backgroundColor: '#4e4480' },
+            }}
+          >
+            שמור
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
   );
 };
 
-export default UserList;
+export default UsersListMerged;
