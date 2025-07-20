@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
 import FilePreviewMessage from "./FilePreviewMessage";
 import MessageActions from "./MessageActions";
+import LinkPreview from "./LinkPreview";
 
 interface ForumMessagesProps {
   forum: {
@@ -116,7 +117,8 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
 
             const groupWithPrevious = isSameSender && timeDiff < 60000;
             const marginTop = !groupWithPrevious ? "1rem" : "0.25rem";
-
+            const urlMatch = msg.content?.match(/https?:\/\/[^\s<"]+/);
+            const previewUrl = urlMatch?.[0];
             return (
               <div
                 key={msg.id}
@@ -208,6 +210,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                           dangerouslySetInnerHTML={{ __html: msg.content }}
                         />
                       )}
+                       {previewUrl && <LinkPreview url={previewUrl} />}
                                           {msg.file_url && msg.file_name && (
                       <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
                     )}
