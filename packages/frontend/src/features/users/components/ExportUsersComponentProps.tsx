@@ -49,7 +49,7 @@ export default function ExportCsvButton({ users }: Props) {
       onClick={exportToCSV}
       color="secondary"
     >
-      ייצוא משתתפים
+      ייצוא משתמשים
     </Button>
   );
 }
