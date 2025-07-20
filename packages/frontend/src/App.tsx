@@ -36,6 +36,7 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+import { logAuthEvent } from './features/auth/components/AuthEvent';
 
 function App() {
   const navigate = useNavigate();
@@ -46,7 +47,11 @@ function App() {
   const isLoginModal = location.pathname === '/login';
   const isSignupModal = location.pathname === '/signup';
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    console.log("👋 handleLogout called 1");
+     const userId = user?.id || 'guest_user';
+    await logAuthEvent(userId, 'logout'); // ✅ log to backend
+    console.log("👋 handleLogout called 2");
     dispatch(logout());
     navigate('/');
   };
