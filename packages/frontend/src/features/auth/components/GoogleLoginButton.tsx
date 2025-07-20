@@ -5,6 +5,7 @@ import { signInWithPopup } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '../authSlice';
+import { logAuthEvent } from './AuthEvent';
 
 const PROVIDERS = {
   google: googleProvider,
@@ -74,6 +75,8 @@ export default function GoogleLoginButton({ disabled = false }) {
             token: data.data.token,
           }));
           localStorage.setItem('token', data.data.token);
+          await logAuthEvent(data.data.user.id, 'login');
+          
           navigate('/');
         }
       } else {
