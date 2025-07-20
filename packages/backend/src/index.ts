@@ -178,9 +178,8 @@ app.use('/api/projects', projectRoutes);
 // app.use('/resumes', ResumeRoute);
 app.use('/api/videos', videoRouter);
 app.use('/api/comments', commentsRoute);
-console.log("📥 Received auth event indes1");
 app.use('/api/auth-events', AuthEventRoute);
-console.log("📥 Received auth event index2");
+
 
 
 app.get('/', (req, res) => {
