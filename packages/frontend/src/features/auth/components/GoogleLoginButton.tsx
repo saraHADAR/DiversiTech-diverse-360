@@ -75,9 +75,8 @@ export default function GoogleLoginButton({ disabled = false }) {
             token: data.data.token,
           }));
           localStorage.setItem('token', data.data.token);
-          console.log("📡 Logging auth event:", data.data.user.id);
           await logAuthEvent(data.data.user.id, 'login');
-          console.log("✅ Auth event logged");
+          
           navigate('/');
         }
       } else {

@@ -42,10 +42,9 @@ export default function LogInPage() {
         },
         token: response.data.token,
       }));
- console.log("👋 handleLogIn called 11");
+ 
       await logAuthEvent(response.data.user.id, 'login');
-      console.log("👋 handleLogIn called 22");
-
+  
       navigate('/');
     } catch (error: any) {
       console.error('Login failed:', error);

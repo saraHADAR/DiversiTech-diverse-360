@@ -6,10 +6,7 @@ export const logAuthEvent = async (userId: string, eventType: 'login' | 'logout'
       user_id: userId,
       event_type: eventType,
     });
-    console.log(`[MONITORING] Logged ${eventType} for user ${userId}`);
-    //#
-    console.log(`📤 Sending auth event:`, { userId, eventType });
-    //#
+ 
   } catch (error) {
     console.error('Failed to log auth event:', error);
   }

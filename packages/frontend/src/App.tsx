@@ -48,10 +48,8 @@ function App() {
   const isSignupModal = location.pathname === '/signup';
 
   const handleLogout = async () => {
-    console.log("👋 handleLogout called 1");
      const userId = user?.id || 'guest_user';
     await logAuthEvent(userId, 'logout'); // ✅ log to backend
-    console.log("👋 handleLogout called 2");
     dispatch(logout());
     navigate('/');
   };
