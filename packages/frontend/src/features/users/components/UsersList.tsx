@@ -39,7 +39,7 @@ const emptyUserInput: UserInput = {
   password: '',
 };
 
-const BUTTON_COLOR = '#2C1F54';
+const BUTTON_COLOR = '#442063';
 
 const UsersListMerged: React.FC = () => {
   const { data: users = [], isLoading, error, refetch } = useGetAllUsersQuery();
@@ -202,7 +202,7 @@ const UsersListMerged: React.FC = () => {
           onClick={() => refetch()}
           sx={{
             backgroundColor: BUTTON_COLOR,
-            '&:hover': { backgroundColor: '#4e4480' },
+            '&:hover': { backgroundColor: '#442063' },
           }}
         >
           נסה שוב
@@ -212,7 +212,7 @@ const UsersListMerged: React.FC = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: 1200, margin: 'auto', padding: 3, bgcolor: '#f9f9f9', borderRadius: 2, boxShadow: 3 }}>
+    <Box sx={{ maxWidth: 1200, margin: 'auto', padding: 3, bgcolor: '#ffffff', borderRadius: 2, boxShadow: 3 }}>
       <Typography
         variant="h4"
         mb={2}
@@ -251,11 +251,11 @@ const UsersListMerged: React.FC = () => {
             color: 'white',
             textTransform: 'none',
             '&:hover': {
-              backgroundColor: '#4e4480',
+              backgroundColor: '#442063',
             },
           }}
         >
-          הוספת משתמש
+         הוספת משתמש
         </Button>
 
         <ImportCsvButton
@@ -317,7 +317,7 @@ const UsersListMerged: React.FC = () => {
                     onClick={() => openEditModal(user)}
                     sx={{
                       color: BUTTON_COLOR,
-                      '&:hover': { color: '#4e4480' },
+                      '&:hover': { color: '#442063' },
                     }}
                   >
                     <EditIcon />
@@ -328,7 +328,7 @@ const UsersListMerged: React.FC = () => {
                     disabled={isDeleting}
                     sx={{
                       color: BUTTON_COLOR,
-                      '&:hover': { color: '#4e4480' },
+                      '&:hover': { color: '#442063' },
                     }}
                   >
                     {isDeleting ? <CircularProgress size={20} /> : <DeleteIcon />}
@@ -404,7 +404,7 @@ const UsersListMerged: React.FC = () => {
               color: BUTTON_COLOR,
               borderColor: BUTTON_COLOR,
               textTransform: 'none',
-              '&:hover': { backgroundColor: '#443b73', color: '#e0dff5', borderColor: BUTTON_COLOR },
+              '&:hover': { backgroundColor: '#442063', color: '#442063', borderColor: BUTTON_COLOR },
             }}
             variant="outlined"
           >
@@ -419,7 +419,7 @@ const UsersListMerged: React.FC = () => {
               backgroundColor: BUTTON_COLOR,
               color: 'white',
               textTransform: 'none',
-              '&:hover': { backgroundColor: '#4e4480' },
+              '&:hover': { backgroundColor: '#442063' },
             }}
           >
             שמור
