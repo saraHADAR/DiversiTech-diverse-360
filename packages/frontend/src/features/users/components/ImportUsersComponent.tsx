@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { Button } from "@mui/material";
 import { 
-  Button, 
   Typography, 
   Box, 
   Tooltip, 
@@ -170,14 +170,14 @@ export default function ImportCsvButton({ onUsersAdded }: Props) {
     setShowReport(false);
   };
 
-  const tooltipText = `csv קובץ בסיומת
+  const tooltipText = ` קובץ בסיומת csv
 השדות
 שם פרטי : לפחות 2 תווים, רק אותיות ורווח
 שם משפחה : לפחות 2 תווים, רק אותיות ורווח
 אימייל : מייל תקין ויחודי
 טלפון : עשר ספרות
 תפקיד (מנהל או סטודנט)
-מייל שקיים במערכת לא יכניס משתמש זה שוב
+מייל שקיים במערכת לא יכנס
 `;
 
   return (
@@ -199,7 +199,7 @@ export default function ImportCsvButton({ onUsersAdded }: Props) {
             startIcon={<FileUpload />}
             sx={{ minWidth: 150 }}
           >
-            הכנסת משתמשים
+         -הכנסת משתמשים     
           </Button>
         </Tooltip>
       </label>
