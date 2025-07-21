@@ -81,37 +81,73 @@ useEffect(() => {
 
   const { handleSubmit, reset } = methods;
 
-  const onSubmit = async (data: ForumFormValues) => {
-    window.dispatchEvent(new Event("forumCreated"));
-    if(userId===undefined)
-      console.log("userId not found")
-else{
-   const newForum: Forum = {
-      id: "",
-      title: data.title,
-      description: data.description ?? "",
-      created_by_user_id: userId!,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      last_message_time: new Date().toISOString(),
-      Forum_Permissions: {
-        isPublic: data.isPublic,
-        allowedUserIds: data.allowedUserIds,
-        academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
-      },
-      // last_message_time: new Date().toISOString(),
-    };
+//   const onSubmit = async (data: ForumFormValues) => {
+//     window.dispatchEvent(new Event("forumCreated"));
+//     if(userId===undefined)
+//       console.log("userId not found")
+// else{
+//    const newForum: Forum = {
+//       id: "",
+//       title: data.title,
+//       description: data.description ?? "",
+//       created_by_user_id: userId!,
+//       created_at: new Date().toISOString(),
+//       updated_at: new Date().toISOString(),
+//       last_message_time: new Date().toISOString(),
+//       Forum_Permissions: {
+//         isPublic: data.isPublic,
+//         allowedUserIds: data.allowedUserIds,
+//         academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
+//       },
+//       // last_message_time: new Date().toISOString(),
+//     };
 
-    try {
-      await createForum(newForum).unwrap();
-      reset();
-    toast.success("פורום נוצר בהצלחה!");
+//     try {
+//       await createForum(newForum).unwrap();
+//       reset();
+//     toast.success("פורום נוצר בהצלחה!");
       
-    } catch (e) {
-      console.error(e);
-     toast.error("שגיאה ביצירת הפורום");
-    }
-  }};
+//     } catch (e) {
+//       console.error(e);
+//      toast.error("שגיאה ביצירת הפורום");
+//     }
+//   }};
+
+const onSubmit = async (data: ForumFormValues) => {
+  window.dispatchEvent(new Event("forumCreated"));
+  
+  if (!userId) {
+    console.log("userId not found");
+    return;
+  }
+
+  const isPublic = data.accessType === "public";
+
+  const newForum: Forum = {
+    id: "",
+    title: data.title,
+    description: data.description ?? "",
+    created_by_user_id: userId,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    last_message_time: new Date().toISOString(),
+    Forum_Permissions: {
+      isPublic,
+      allowedUserIds: data.accessType === "specificUsers" ? data.allowedUserIds : [],
+      academicCycleId: data.accessType === "academicCycle" ? data.academicCycleId ?? "" : "",
+    },
+  };
+
+  try {
+    await createForum(newForum).unwrap();
+    reset();
+    toast.success("פורום נוצר בהצלחה!");
+  } catch (e) {
+    console.error(e);
+    toast.error("שגיאה ביצירת הפורום");
+  }
+};
+
 
   return (
   <FormProvider {...methods}>

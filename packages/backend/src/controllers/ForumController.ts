@@ -2,14 +2,16 @@ import { Request, Response } from 'express';
 import { forumService } from '../services/ForumService';
 import {io} from "../index"
 
-// Get all forums sorted by activity (last message and update time)
 export const getAllForumsSortedByActivity = async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 20;
     const offset = parseInt(req.query.offset as string) || 0;
+    const userId = req.query.user_id as string;
+    const userRole = req.query.userRole as string;
 
-    const result = await forumService.getAllForumsSortedByActivity(limit, offset);
-    res.json(result); // { data: [...], total: N }
+    const result = await forumService.getAllForumsSortedByActivity(limit, offset, userId,userRole);
+
+    res.json(result); 
   } catch (error) {
     console.error("שגיאה בקבלת פורומים:", error);
     res.status(500).json({ message: "שגיאה בשרת", error });
@@ -31,7 +33,7 @@ export const addForum = async (req: Request, res: Response) => {
 // Delete a forum by ID
 export const deleteForum = async (req: Request, res: Response) => {
   try {
-    await forumService.deleteForum(req.params.id);
+    await forumService.deleteForum(req.params.id,req.params.userId);
     io.emit("forumDeleted",{id:req.params.id});
     res.status(204).send();
 
