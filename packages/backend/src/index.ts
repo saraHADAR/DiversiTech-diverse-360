@@ -126,6 +126,7 @@ import commentsRoute from './routes/CommentRout';
 import app from './app';
 import { createServer } from "http";
 import { Server, Socket } from "socket.io";
+import AuthEventRoute from './routes/AuthEventRoute';
 
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
@@ -177,6 +178,9 @@ app.use('/api/projects', projectRoutes);
 // app.use('/resumes', ResumeRoute);
 app.use('/api/videos', videoRouter);
 app.use('/api/comments', commentsRoute);
+app.use('/api/auth-events', AuthEventRoute);
+
+
 
 app.get('/', (req, res) => {
   res.send(':tada: השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');

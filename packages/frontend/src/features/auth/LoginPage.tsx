@@ -13,6 +13,7 @@ import { setCredentials, logout } from './authSlice';
 import { LogInValues } from './authTypes';
 import { RootState } from '../../app/store';
 import { Box } from '@mui/material';
+import { logAuthEvent } from './components/AuthEvent';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
@@ -41,6 +42,9 @@ export default function LogInPage() {
         },
         token: response.data.token,
       }));
+ 
+      await logAuthEvent(response.data.user.id, 'login');
+  
       navigate('/');
     } catch (error: any) {
       console.error('Login failed:', error);
