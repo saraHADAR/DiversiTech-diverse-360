@@ -5,7 +5,7 @@ import ArchiveIcon from "@mui/icons-material/Archive";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import { Play, Pause } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { stopCurrentAudio, setCurrentAudio } from "../forumMessage/audioManager";
+import { stopCurrentAudio, setCurrentAudio } from "../audioManager";
 
 interface FilePreviewMessageProps {
   fileUrl: string;

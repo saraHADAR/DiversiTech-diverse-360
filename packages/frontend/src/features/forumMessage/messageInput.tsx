@@ -2,13 +2,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Mic, Upload, Smile, Underline, Video } from "lucide-react";
 import { useSelector } from "react-redux";
-import type { RootState } from "../../../app/store";
-import TextFormatting from "../../forumMessage/TextFormatting";
-import FilePreview from "../../forumMessage/FilePreview";
+import type { RootState } from "../../app/store";
+import TextFormatting from "./components/TextFormatting";
+import FilePreview from "./components/FilePreview";
 import EmojiPicker from "emoji-picker-react";
-import AudioMessagePreview from "../components/AudioMessagePreview"
-import { useUploadAudioMutation, useAddForumMessageMutation } from "../../forumMessage/forumMessageApi";
-import FilePreviewMessage from "features/forumMessage/FilePreviewMessage";
+import AudioMessagePreview from "./components/AudioMessagePreview"
+import { useUploadAudioMutation, useAddForumMessageMutation } from "./forumMessageApi";
+import FilePreviewMessage from "./components/FilePreviewMessage";
 
 export function linkifyHtml(text: string): string {
   const urlRegex = /(\bhttps?:\/\/[^\s<]+)/g;

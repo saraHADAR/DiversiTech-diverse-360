@@ -9,7 +9,7 @@ import {
   useGetViewedForumViewsByUserQuery,
 } from "../fourmApi";
 import { RootState } from "../../../app/store";
-import ForumMessages from "features/forumMessage/forumMessage";
+import ForumMessages from "features/forumMessage/components/forumMessage";
 import { Button } from "@mui/material";
 import { jwtDecode } from "jwt-decode";
 import { useAddScreenAnalyticsMutation } from "../../admin/analyticsApi";

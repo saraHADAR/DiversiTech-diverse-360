@@ -19,11 +19,8 @@ export class ForumMessageService {
 
     console.log("insert message result", { data, error });
 
-
-
     if (error) throw error;
 
-    // Update forum with the latest sender
     const { error: forumError } = await supabase
       .from("forum")
       .update({
@@ -42,7 +39,6 @@ export class ForumMessageService {
       .neq("user_id", message.sender_id);
 
     if (viewUpdateError) throw viewUpdateError;
-
 
     return data;
   }
@@ -90,23 +86,9 @@ export class ForumMessageService {
   }
 
   async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
-    
-  return await uploadFileToBucket('forum-message-audio', buffer, originalName);
-}
 
-  // async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
-  //   const fileExt = originalName.split('.').pop();
-  //   const filePath = `recordings/${Date.now()}.${fileExt}`;
-  //   const { error } = await supabase.storage
-  //     .from('forum-message-audio')
-  //     .upload(filePath, buffer, {
-  //       contentType: 'audio/mpeg',
-  //     });
-
-  //   if (error) throw error;
-  //   return filePath;
-  // }
-
+    return await uploadFileToBucket('forum-message-audio', buffer, originalName);
+  }
 }
 
 export const forumMessageService = new ForumMessageService();
