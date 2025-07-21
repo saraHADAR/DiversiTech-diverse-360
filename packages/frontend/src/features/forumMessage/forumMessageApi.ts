@@ -46,15 +46,6 @@ const forumMessageApi = apiSlice.injectEndpoints({
       invalidatesTags: ["ForumMessage"],
     }),
 
-    // בתוך builder.endpoints:
-    // uploadAudioMessage: builder.mutation<{ audio_path: string }, FormData>({
-    //   query: (formData) => ({
-    //     url: "/api/messages/upload-audio",
-    //     method: "POST",
-    //     body: formData,
-    //   }),
-    //   invalidatesTags: ["ForumMessage"],
-    // }),
     uploadAudio: builder.mutation<{ file_url: string }, FormData>({
       query: (formData) => ({
         url: "/api/messages/upload-audio",
@@ -63,13 +54,6 @@ const forumMessageApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    // addForumMessage: builder.mutation<void, FormData>({
-    //   query: (formData) => ({
-    //     url: "/api/messages",
-    //     method: "POST",
-    //     body: formData,
-    //   }),
-    // }),
   }),
 });
 
@@ -78,10 +62,8 @@ export const {
   useGetForumMessageByIdQuery,
   useAddForumMessageMutation,
   useUpdateForumMessageMutation,
-  // useUploadAudioMessageMutation,
   useDeleteForumMessageMutation,
   useUploadAudioMutation,
-  // useAddForumMessageMutation
 } = forumMessageApi;
 
 export default forumMessageApi;

@@ -43,7 +43,6 @@ export class ForumMessageService {
 
     if (viewUpdateError) throw viewUpdateError;
 
-
     return data;
   }
 

@@ -8,7 +8,7 @@ export class ForumService {
   async getAllForumsSortedByActivity(limit: number, offset: number): Promise<{ data: Forum[]; total: number }> {
     const { data, count, error } = await supabase
       .from(this.tableName)
-      .select('*', { count: 'exact' }) // חשוב! זה מחזיר גם את total
+      .select('*', { count: 'exact' }) 
       .order('last_message_time', { ascending: false })
       .range(offset, offset + limit - 1);
 

@@ -1,4 +1,4 @@
-import { useLinkPreview } from "./useLinkPreview";
+import { useLinkPreview } from "../useLinkPreview";
 
 interface LinkPreviewProps {
   url: string;

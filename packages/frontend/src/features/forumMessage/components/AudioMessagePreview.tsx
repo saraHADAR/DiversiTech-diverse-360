@@ -1,9 +1,8 @@
 
 import { Play, Pause } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
-import { stopCurrentAudio, setCurrentAudio } from "../../forumMessage/audioManager";
+import { stopCurrentAudio, setCurrentAudio } from "../audioManager";
 
-// export default function AudioMessagePreview({ fileUrl }: { fileUrl: string }) {
 export default function AudioMessagePreview({
   fileUrl,
   onCancel,
