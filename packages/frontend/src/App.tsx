@@ -36,6 +36,7 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+import NotificationForm from 'features/notifications/components/NotificationForm';
 
 function App() {
   const navigate = useNavigate();
@@ -119,8 +120,11 @@ function App() {
               <Route path="carousels" element={<CarouselAdmin />} />
               <Route path="projectsAdmin" element={<ProjectsAdmin />} />
               <Route path="users" element={<UsersList />} />
-
-            </Route>
+               <Route path="notifications" element={<NotificationForm onSubmit={(data) => {
+  console.log('Data submitted:', data);
+}} />
+} />
+                </Route>
           )}
         </Routes>
       </main>
