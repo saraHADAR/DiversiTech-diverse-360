@@ -1,62 +1,78 @@
-.App {
-  text-align: center;
-
-}
-
-
+/* בסיס - אתר בגודל רגיל (לדסקטופ) */
 body {
-  font-family:'Heebo', sans-serif;
-  
+  font-family: 'Heebo', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: #fff;
+  direction: rtl;
+  font-size: 16px;
+  /* background-image: url('/images/home.png'); */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
 }
 
-footer {
-    background-color: #ffffff;
-  color: #442063;
+.App {
   text-align: center;
-  padding: 15px 10px;
-  font-size: 1rem;
-  direction: ltr;
-
-}
-code {
-  font-family:'Heebo', sans-serif;
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .App-header h1 {
-    font-size: 1.5rem;
-  }
-  
-  main {
-    padding: 10px !important;
-  }
+  max-width: 50vw;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 }
 
+/* מבטל צבע סגול במצבים מיוחדים */
+.main-nav a:active,
+.main-nav a:focus,
+.main-nav a:visited {
+  color: #fff !important;
+}
 
+.main-nav.transparent {
+  background: transparent !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
 
+/* כותרת רגילה */
+.App-header h1 {
+  font-size: 3rem;
+  transition: font-size 0.3s ease;
+}
 
+/* ניווט */
 .main-nav {
-  position: absolute;
+  position: fixed;
   top: 0;
-  left: 0;
-  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 100vw;
   z-index: 1000;
-  background: rgba(30,30,30,0.7); /* רקע זמני לבדיקה */
+  background: rgba(30, 30, 30, 0.7);
   color: #fff;
   background-image: url('../public/images/nav.png');
-  height: 65px;
+
   background-repeat: no-repeat;
+  background-size: cover;
+  height: 51px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 32px;
-  padding: 16px 0;
+  gap: 48px; /* increased gap for desktop */
+  padding: 0 16px;
   direction: rtl;
-  margin-top: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .main-nav {
+    gap: 20px; /* smaller gap for mobile */
+  }
 }
 
 .main-nav a,
@@ -77,30 +93,24 @@ code {
   text-decoration: underline;
 }
 
-/* מבטל צבע סגול במצבים מיוחדים */
 .main-nav a:active,
 .main-nav a:focus,
 .main-nav a:visited {
   color: #fff !important;
 }
 
-.main-nav.transparent {
-  background: transparent !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-
+/* פרופיל */
 .profile-avatar {
-  background: linear-gradient(135deg, #361950 0%, #3c155c 60%, #291238 100%) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, #361950 0%, #3c155c 60%, #291238 100%);
+  color: #fff;
   border: 0.1px solid #fff;
-  box-shadow: 0 0 6px 1px rgba(255,255,255,0.45);
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.45);
   outline: none;
   font-weight: bold;
-  font-family:'Heebo', sans-serif !important;
-  width: 46px !important;
-  height: 46px !important;
-  font-size: 0.95rem !important;
+  font-family: 'Heebo', sans-serif;
+  width: 46px;
+  height: 46px;
+  font-size: 0.95rem;
   transition: box-shadow 0.3s, transform 0.3s, outline-color 0.3s;
   position: relative;
   display: flex;
@@ -108,14 +118,103 @@ code {
   justify-content: center;
   letter-spacing: 0.5px;
   overflow: visible;
-  text-decoration: none !important;
+  text-decoration: none;
+  border-radius: 50%;
 }
 
 .profile-avatar:hover {
   transform: scale(1.08);
   cursor: pointer;
-  text-decoration: none !important;
-  font-family:'Heebo', sans-serif;
-
+  text-decoration: none;
 }
 
+/* Footer */
+footer {
+  background-color: #ffffff;
+  color: #442063;
+  text-align: center;
+  padding: 15px 10px;
+  font-size: 1rem;
+  direction: ltr;
+  box-sizing: border-box;
+  width: 100%;
+  border-top: 1px solid #ddd;
+}
+
+/* קוד */
+code {
+  font-family: 'Heebo', sans-serif;
+  background-color: #f5f5f5;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/* ------------------ */
+/* רספונסיביות - למסכים קטנים בלבד */
+/* ------------------ */
+@media (max-width: 391px) {
+  body {
+    font-size: 12px;
+  }
+
+  .App {
+    max-width: 100vw;
+    padding: 0 10px;
+  }
+
+  .App-header h1 {
+    font-size: 1.6rem;
+    padding: 0 8px;
+  }
+
+  .main-nav {
+    flex-direction: column;
+    height: auto;
+    gap: 0;
+    padding: 0 1px;
+    align-items: stretch;
+  }
+  .nav-top-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 4px;
+    background: none;
+  }
+  .nav-bottom-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0;
+    background: none;
+    border-top: 1px solid #fff2;
+  }
+  .nav-bottom-row a,
+  .nav-bottom-row button,
+  .nav-bottom-row span {
+    font-size: 0.7rem;
+    margin: 0;
+    padding: 0 4px;
+    border: none;
+  }
+  .main-nav img {
+    height: 32px !important;
+  }
+  .profile-avatar {
+    width: 15px;
+    height: 15px;
+    font-size: 0.30rem;
+  }
+
+  footer {
+    font-size: 0.85rem;
+    padding: 10px 6px;
+  }
+}

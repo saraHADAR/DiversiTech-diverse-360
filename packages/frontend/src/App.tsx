@@ -60,10 +60,13 @@ function App() {
           ? 'main-nav transparent'
           : 'main-nav'
       }>
-        <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
-          <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
-        </Link>
-        <ProfileMenu />
+        <div className="nav-top-row">
+          <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
+            <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
+          </Link>
+          <ProfileMenu />
+        </div>
+        <div className="nav-bottom-row">
         {isLoggedIn ? (
           <>
             <Link to="/" onClick={() => logFeatureClick({ userId, featureName: 'home', screen: 'navbar' })}>דף הבית</Link>
@@ -79,9 +82,9 @@ function App() {
               <>
                 <span>|</span>
                 <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
-
               </>
             )}
+             <span>|</span>
             <button onClick={handleLogout}>התנתק</button>
           </>
         ) : (
@@ -93,6 +96,7 @@ function App() {
             <Link to="/about">אודות</Link>
           </>
         )}
+        </div>
       </nav>
 
       <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
