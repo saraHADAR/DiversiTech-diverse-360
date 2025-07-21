@@ -13,6 +13,7 @@ import Modal from "./Modal";
 import { useNavigate } from "react-router-dom";
 import { useGetAllUsersQuery } from "features/users/usersApi";
 import { TextField } from "@mui/material";
+import { log } from "node:console";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
@@ -39,8 +40,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const navigate = useNavigate();
   const { data: users = [] } = useGetAllUsersQuery();
 
-  const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] =
-    useLazyGetAllForumsQuery();
 
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
@@ -51,7 +50,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId = decoded.userId;
     console.log("userId", decoded.userId)
   }
-
+  
+  const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] = useLazyGetAllForumsQuery();
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
     useGetViewedForumViewsByUserQuery(userId ?? "", { skip: !userId });
 
@@ -59,9 +59,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
   useEffect(() => {
     setOffset(0);
-    setForums([]);
-    trigger({ limit: LIMIT, offset: 0 });
-  }, [trigger]);
+    if (!userId || !userRole) return;
+    trigger({ limit: LIMIT, offset: 0, userId: userId, userRole: userRole });
+  }, [trigger, userId,userRole]);
 
   useEffect(() => {
     if (pageData?.data) {
@@ -69,6 +69,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         const newForums = pageData.data.filter(
           (forum) => !prev.some((f) => f.id === forum.id)
         );
+        console.log("bvhjfh")
         return [...prev, ...newForums];
       });
       setTotalCount(pageData.total);
@@ -134,7 +135,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const handleLoadMore = () => {
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
-    trigger({ limit: LIMIT, offset: newOffset });
+    if (!userId || !userRole) return;
+    trigger({ limit: LIMIT, offset: newOffset, userId: userId,userRole: userRole });
   };
 
   const handleEditClick = (id: string) => setEditingForumId(id);
