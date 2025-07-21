@@ -36,7 +36,7 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
-import { logAuthEvent } from './features/auth/components/AuthEvent';
+import NotificationForm from 'features/notifications/components/NotificationForm';
 
 function App() {
   const navigate = useNavigate();
@@ -47,9 +47,7 @@ function App() {
   const isLoginModal = location.pathname === '/login';
   const isSignupModal = location.pathname === '/signup';
 
-  const handleLogout = async () => {
-     const userId = user?.id || 'guest_user';
-    await logAuthEvent(userId, 'logout'); // ✅ log to backend
+  const handleLogout = () => {
     dispatch(logout());
     navigate('/');
   };
@@ -126,8 +124,11 @@ function App() {
               <Route path="carousels" element={<CarouselAdmin />} />
               <Route path="projectsAdmin" element={<ProjectsAdmin />} />
               <Route path="users" element={<UsersList />} />
-
-            </Route>
+               <Route path="notifications" element={<NotificationForm onSubmit={(data) => {
+  console.log('Data submitted:', data);
+}} />
+} />
+                </Route>
           )}
         </Routes>
       </main>
