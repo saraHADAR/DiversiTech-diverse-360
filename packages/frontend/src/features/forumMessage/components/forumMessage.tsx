@@ -1,12 +1,12 @@
-import { useGetAllForumMessagesByForumIdQuery } from "./forumMessageApi";
-import MessageInput from "../forum/components/messageInput";
-import { useGetAllUsersQuery } from "../users/usersApi";
+import { useGetAllForumMessagesByForumIdQuery } from "../forumMessageApi";
+import MessageInput from "./MessageInput";
+import { useGetAllUsersQuery } from "../../users/usersApi";
 import { useRef, useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
-import socket from "../../app/socket";
+import socket from "../../../app/socket";
 import { useSelector } from "react-redux";
-import type { RootState } from "../../app/store";
+import type { RootState } from "../../../app/store";
 import FilePreviewMessage from "./FilePreviewMessage";
 import MessageActions from "./MessageActions";
 import LinkPreview from "./LinkPreview";
