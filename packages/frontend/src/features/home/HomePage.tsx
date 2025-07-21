@@ -8,6 +8,7 @@ import HomeCarousel from "../home/components/HomeCarousel";
 import ProjectCarousel from "./components/ProjectCarousel";
 import LogoCarousel from "./components/LogoCarousel";
 import TipesCarousel from "./components/TipesCarousel";
+import "../../globalComponents/ui/global.css";
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -58,7 +59,7 @@ const HomePage: React.FC = () => {
           sx={{
              fontFamily: "Heebo, sans-serif",
             color: "white",
-            mt: { xs: 8, md: 18 },
+            mt: { xs: 18, md: 18 }, // more space only on small screens, desktop as before
             mb: 0,
             fontSize: { xs: "1.8rem", sm: "2.2rem", md: "2.5rem" },
             textAlign: { xs: "center", md: "right" },
@@ -219,4 +220,3 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
-
