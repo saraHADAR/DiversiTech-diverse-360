@@ -1,5 +1,5 @@
 import { useGetAllForumMessagesByForumIdQuery } from "../forumMessageApi";
-import MessageInput from "./messageInput";
+import MessageInput from "./MessageInput";
 import { useGetAllUsersQuery } from "../../users/usersApi";
 import { useRef, useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";

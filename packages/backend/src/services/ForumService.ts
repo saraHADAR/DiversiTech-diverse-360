@@ -90,6 +90,7 @@ export class ForumService {
     if (error) throw error;
     return data?.map(view => view.forum_id) || [];
   }
+  
   // Get full forumView objects that the user has viewed
   async getViewedForumObjectsByUser(user_id: string) {
     const { data, error } = await supabase

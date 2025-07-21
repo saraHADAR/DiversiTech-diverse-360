@@ -37,7 +37,7 @@ export default function AudioMessagePreview({
       audio.removeEventListener("loadedmetadata", setMeta);
       audio.removeEventListener("ended", onEnd);
       stopAnimation();
-      URL.revokeObjectURL(fileUrl); // שחרור הזיכרון
+      URL.revokeObjectURL(fileUrl);
     };
   }, [fileUrl]);
 

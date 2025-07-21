@@ -8,7 +8,7 @@ import FilePreview from "./components/FilePreview";
 import EmojiPicker from "emoji-picker-react";
 import AudioMessagePreview from "./components/AudioMessagePreview"
 import { useUploadAudioMutation, useAddForumMessageMutation } from "./forumMessageApi";
-import FilePreviewMessage from "features/forumMessage/components/FilePreviewMessage";
+import FilePreviewMessage from "./components/FilePreviewMessage";
 
 export function linkifyHtml(text: string): string {
   const urlRegex = /(\bhttps?:\/\/[^\s<]+)/g;

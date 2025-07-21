@@ -24,7 +24,6 @@ export const addForumMessage = async (req: Request, res: Response) => {
     if (req.file) {
       const file = req.file;
 
-      // Decode name to UTF-8
       const decodedName = iconv.decode(Buffer.from(file.originalname, 'binary'), 'utf8');
       console.log("📁 שם מתוקן:", decodedName);
 
@@ -36,7 +35,6 @@ export const addForumMessage = async (req: Request, res: Response) => {
       const uploadResult = await uploadFile('forum-uploads', filePath, file.buffer, file.mimetype);
 
       file_url = `${process.env.SUPABASE_URL}/storage/v1/object/public/forum-uploads/${filePath}`;
-
     }
 
     const newMessage = await forumMessageService.addForumMessage({
@@ -132,17 +130,13 @@ export const uploadAudio = async (req: Request, res: Response) => {
   try {
     const { forum_id, sender_id } = req.body;
     const file = req.file!;
-
     const decodedName = iconv.decode(Buffer.from(file.originalname, 'binary'), 'utf8');
     const cleanName = sanitizeFileNameForPath(decodedName);
     const filePath = `forum-audio/${Date.now()}-${cleanName}`;
-
     const savedPath = await uploadFileToBucket('forum-message-audio', file.buffer, filePath);
-
     const file_url = `${process.env.SUPABASE_URL}/storage/v1/object/public/forum-message-audio/${savedPath}`;
     const file_name = decodedName;
     const file_type = file.mimetype;
-
     const newMessage = await forumMessageService.addForumMessage({
       forum_id,
       sender_id,
@@ -152,11 +146,9 @@ export const uploadAudio = async (req: Request, res: Response) => {
       file_type,
       sent_at: new Date().toISOString(),
     });
-
     res.status(201).json(newMessage);
     console.log("🎤 קובץ:", req.file);
     console.log("📨 נתוני גוף הבקשה:", req.body);
-
   } catch (err) {
     console.error("❌ שגיאה בהעלאת אודיו:", err);
     res.status(500).json({ error: 'העלאת הקובץ נכשלה', details: err });

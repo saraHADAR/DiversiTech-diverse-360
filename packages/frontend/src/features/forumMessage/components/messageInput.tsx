@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Send, Mic, Upload, Smile, Underline, Video } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
-import TextFormatting from "../components/TextFormatting";
+import TextFormatting from "./TextFormatting";
 import FilePreview from "./FilePreview";
 import EmojiPicker from "emoji-picker-react";
 import AudioMessagePreview from "./AudioMessagePreview"
@@ -13,10 +13,10 @@ import FilePreviewMessage from "features/forumMessage/components/FilePreviewMess
 export function linkifyHtml(text: string): string {
   const urlRegex = /(\bhttps?:\/\/[^\s<]+)/g;
   return text.replace(urlRegex, (url) => {
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:blue;text-decoration:underline;">${url}</a>`;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" 
+    style="color:blue;text-decoration:underline;">${url}</a>`;
   });
 }
-
 
 interface MessageInputProps {
   forumId: string;
@@ -172,7 +172,6 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
   };
 
   const startRecording = async () => {
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -232,8 +231,6 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
         formData.append("file", selectedFile);
         formData.append("file_type", selectedFile.type);
       }
-
-      // await addForumMessage(formData).unwrap();
       await addForumMessage(formData as any).unwrap();
 
       setMessageHtml("");
@@ -315,7 +312,6 @@ export default function MessageInput({ forumId, initialDraft, onDraftChange, onM
   const renderFilePreview = () => {
     if (!selectedFile) return null;
 
-    // יצירת URL לתצוגה (אם אין כבר קיים)
     const fileUrl = filePreview || URL.createObjectURL(selectedFile);
 
     return (
