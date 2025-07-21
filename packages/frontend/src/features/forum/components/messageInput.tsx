@@ -293,10 +293,11 @@ function getFileIcon(fileType: string): string {
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
 
     try {
+      const htmlWithLinks = linkifyHtml(messageHtml); 
       const formData = new FormData();
       formData.append("forum_id", forumId);
       formData.append("sender_id", user.id);
-      formData.append("content", messageHtml);
+      formData.append("content", htmlWithLinks);
 
       if (selectedFile && selectedFile.type.startsWith("audio/")) {
 
@@ -369,15 +370,15 @@ function getFileIcon(fileType: string): string {
   };
 
   const openGoogleMeet = async () => {
-    const url = `https://meet.google.com/new`;
+  const url = `https://meet.google.com/new`;
 
-    if (contentRef.current) {
-      contentRef.current.focus();
-      contentRef.current.innerHTML += url + "<br/>";
-      setMessageHtml(contentRef.current.innerHTML);
-      await sendMessage();
-    }
-  };
+  if (contentRef.current) {
+    contentRef.current.focus();
+    contentRef.current.innerHTML += url + "<br/>";
+    setMessageHtml(contentRef.current.innerHTML);
+    await sendMessage(); // שליחה מידית
+  }
+};
 
   const handleEmojiMartSelect = (emoji: any) => {
     const emojiChar = emoji.native;

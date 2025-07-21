@@ -16,6 +16,7 @@ import videoRouter from './routes/videoRoutes';
 import logoCarouselRoute from "./routes/LogoCarouselRoute";
 import commentsRoute from './routes/CommentRout'
 import coverLetterRouter from './routes/coverLetterRoute';
+import linkPreviewRoutes from "./routes/linkPreviewRout";
 import analyticsRoute from './routes/ScreenTimeRoute';
 
 const app: Express = express();
@@ -29,7 +30,7 @@ app.use(express.json());
 
 console.log("✅ Backend server initialized");
 
-
+app.use("/api/link-preview", linkPreviewRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/jobs", jobRouter);
 app.use("/api/courses", coursesRouter);
