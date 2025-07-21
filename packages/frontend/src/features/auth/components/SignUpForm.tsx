@@ -104,13 +104,25 @@ export default function SignUp({ onSubmit, isLoading = false, googleUser }: Sign
       maxWidth: '350px',
       margin: '0 auto'
     }}>
-      <Box display="flex" justifyContent="center" style={{ marginBottom: 0, marginTop: 0 }}>
-        <img
-          src="/logo.png"
-          alt="לוגו Diverse360"
-          style={{ maxHeight: "80px", objectFit: "contain", marginBottom: 0, marginTop: 0 }}
-        />
-      </Box>
+      <Box
+  display="flex"
+  justifyContent="center"
+  alignItems="center"
+  sx={{
+    height: "100px", 
+    marginBottom: 1,  
+  }}
+>
+  <img
+    src="/logo3.png"
+    alt="לוגו Diverse360"
+    style={{
+      maxHeight: "210%", 
+      objectFit: "contain",
+    }}
+  />
+</Box>
+
       <Typography variant="h4" component="h1" gutterBottom>
         הרשמה
       </Typography>
