@@ -70,7 +70,8 @@ export default function NotificationForm({ onSubmit, isLoading = false }: Notifi
 
   useEffect(() => {
     setValue('content', editor?.getHTML() || '');
-  }, [editor?.getHTML()]);
+  // }, [editor?.getHTML()]);
+}, [editor, setValue]); // הוסף editor ו־setValue כתלות
 
   useEffect(() => {
     const fetchUsers = async () => {
