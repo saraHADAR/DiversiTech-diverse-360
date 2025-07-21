@@ -9,8 +9,10 @@ interface ForumListResponse {
 const forumApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
 
-    getAllForums: builder.query<ForumListResponse, { limit: number; offset: number }>({
-      query: ({ limit, offset }) => `api/forums?limit=${limit}&offset=${offset}`,
+    getAllForums: builder.query<ForumListResponse, { limit: number; offset: number; userId: string, userRole: string }>({
+      query: ({ limit, offset, userId,userRole }) => {
+        return `api/forums?limit=${limit}&offset=${offset}&user_id=${userId}&userRole=${userRole}`;
+      },
       providesTags: ["Forum"],
     }),
 
@@ -60,10 +62,11 @@ const forumApiSlice = apiSlice.injectEndpoints({
       invalidatesTags: ["Forum"],
     }),
 
-    deleteForum: builder.mutation<void, string>({
-      query: (id) => ({
+    deleteForum: builder.mutation<void, { id: string; userId: string }>({
+      query: ({ id, userId }) => ({
         url: `api/forums/${id}`,
         method: "DELETE",
+        body: { userId }, 
       }),
       invalidatesTags: ["Forum"],
     }),
@@ -75,7 +78,6 @@ export const {
   useGetViewedForumViewsByUserQuery,
   useLazyGetAllForumsQuery,
   useMarkForumViewedMutation,
-  // useMarkViewedBulkMutation,
   useGetForumByIdQuery,
   useGetForumByTitleQuery,
   useCreateForumMutation,

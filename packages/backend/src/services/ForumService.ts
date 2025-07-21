@@ -5,14 +5,59 @@ import { log } from 'console';
 export class ForumService {
   private readonly tableName = 'forum';
 
-  async getAllForumsSortedByActivity(limit: number, offset: number): Promise<{ data: Forum[]; total: number }> {
+  // Get all forums sorted by activity (last message and update time)
+  async getAllForumsSortedByActivity(
+    limit: number,
+    offset: number,
+    userId: string,
+    userRole: string,
+    userAcademicCycleId?: string
+  ): Promise<{ data: Forum[]; total: number }> {
+
+    if (userRole === "manager") {
+      const { data, count, error } = await supabase
+        .from(this.tableName)
+        .select("*", { count: "exact" })
+        .order("last_message_time", { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (error) {
+        console.error("שגיאה בטעינת פורומים (manager):", error.message, error.details);
+        throw error;
+      }
+
+      return {
+        data: data || [],
+        total: count ?? 0,
+      };
+    }
+
+    const orConditions: string[] = [];
+
+    orConditions.push(`Forum_Permissions->>isPublic.eq."true"`);
+
+    if (userId) {
+      const userIdJsonArray = JSON.stringify([userId]);
+      orConditions.push(`Forum_Permissions->allowedUserIds.cs.${userIdJsonArray}`);
+    }
+
+    if (userAcademicCycleId) {
+      orConditions.push(`Forum_Permissions->>academicCycleId.eq.${userAcademicCycleId}`);
+    }
+
+    const orFilter = orConditions.join(",");
+
     const { data, count, error } = await supabase
       .from(this.tableName)
-      .select('*', { count: 'exact' }) // חשוב! זה מחזיר גם את total
-      .order('last_message_time', { ascending: false })
-      .range(offset, offset + limit - 1);
+      .select("*", { count: "exact" })
+      .order("last_message_time", { ascending: false })
+      .range(offset, offset + limit - 1)
+      .or(orFilter);
 
-    if (error) throw error;
+    if (error) {
+      console.error("שגיאה בטעינת פורומים (user):", error.message, error.details);
+      throw error;
+    }
 
     return {
       data: data || [],
@@ -31,12 +76,11 @@ export class ForumService {
     return data;
   }
 
-  // Delete a forum by its ID
-  async deleteForum(id: string): Promise<void> {
+  async deleteForum(id: string, userId: string): Promise<void> {
     const { error } = await supabase
       .from(this.tableName)
       .delete()
-      .eq('id', id);
+      .match({ id });
 
     if (error) {
       console.error('Supabase delete error:', error);
@@ -79,7 +123,7 @@ export class ForumService {
       });
     if (error) throw error;
   }
-  
+
   // Get a list of forum IDs that the user has viewed
   async getViewedForumsByUser(user_id: string) {
     const { data, error } = await supabase

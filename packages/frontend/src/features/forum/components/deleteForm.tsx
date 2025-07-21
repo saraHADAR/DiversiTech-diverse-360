@@ -9,12 +9,17 @@ import {
   DialogTitle,
   Button
 } from '@mui/material';
+import { jwtDecode } from "jwt-decode";
 
 interface DeleteFormProps {
   forum: Forum | null;
   currentUserId: string | null;
   isAdmin: boolean;
   onsave: () => void;
+}
+interface CustomJwtPayload {
+  role: string;
+  userId: string;
 }
 
 const DeleteForm: React.FC<DeleteFormProps> = ({
@@ -29,16 +34,28 @@ const DeleteForm: React.FC<DeleteFormProps> = ({
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
   const [openErrorDialog, setOpenErrorDialog] = useState(false);
   const [hasErrorOccurred, setHasErrorOccurred] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+
 
   useEffect(() => {
     setOpenDialog(true);
   }, []);
 
+
+useEffect(() => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    const decoded = jwtDecode<CustomJwtPayload>(token);
+    setUserId(decoded.userId);
+  }
+}, []);
+  
   const handleDelete = async () => {
     if (forum) {
       if (forum.created_by_user_id === currentUserId || isAdmin) {
         try {
-          await deleteForum(forum.id).unwrap();
+          if(!userId)return;
+          await deleteForum({ id: forum.id, userId }).unwrap();
           setOpenDialog(false);
           setOpenSuccessDialog(true);
         } catch (error: any) {
