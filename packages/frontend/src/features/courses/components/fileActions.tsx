@@ -71,14 +71,11 @@ const VideoReveal = () => {
           });
         });
       }
-
       setThumbnails(results);
     };
-
     generateThumbnails();
   }, [videos]);
   const [deleteComment] = useDeleteCommentMutation();
-
   const handleDeleteComment = async (id: string) => {
     try {
       await deleteComment(id);
@@ -90,32 +87,25 @@ const VideoReveal = () => {
   const handleChangeComment = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setNewComment(event.target.value);
   };
-
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       handleSubmitComment();
     }
   };
-
   const handleSubmitComment = async () => {
-    if (!newComment.trim()) return; // לא שולח אם ריק או רק רווחים
-
+    if (!newComment.trim()) return; 
     const add: Comments = {
       course_id: course.id,
       text: newComment,
       user_name: user?.first_name!,
     };
-
     const res = await CreateComment(add);
     console.log(res);
     setNewComment("");
   };
-
-
   const goToPrevious = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
   const goToNext = () => setCurrentIndex((prev) => Math.min(prev + 1, videos!.length - 1));
   const goToIndex = (index: number) => setCurrentIndex(index);
-
   const toggleDrawer = (inOpen: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
     if (
       event.type === "keydown" &&

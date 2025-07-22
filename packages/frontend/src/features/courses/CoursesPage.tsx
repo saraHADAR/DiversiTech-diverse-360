@@ -132,7 +132,6 @@ const CoursesPage = () => {
         (course) => new Date(course.uploadedAt) >= new Date(date)
       );
     }
-
     setResults(filtered);
     setStatus({ status: "SEARCH" });
   };

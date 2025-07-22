@@ -36,8 +36,8 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+import { ErrorModal } from 'rateLimiter/ErrorModal';
 import NotificationForm from 'features/notifications/components/NotificationForm';
-
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,6 +138,7 @@ function App() {
         <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
       </footer>
       <ToastContainer />
+      <ErrorModal />
     </>
 
   );
