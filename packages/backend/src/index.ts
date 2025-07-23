@@ -27,6 +27,7 @@ import forumMessageRouter from './routes/ForumMessageRoute';
 import videoRouter from './routes/videoRoutes';
 import commentsRoute from './routes/CommentRout';
 import { rateLimiter } from "./rateLimiter/rateLimiterMiddleware";
+import AuthEventRoute from './routes/AuthEventRoute';
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 const server = createServer(app);
@@ -75,6 +76,7 @@ app.use("/api/analyze-resume", ResumeAnalysisRoute);
 app.use('/api/logo-carousel', logoCarouselRoute);
 app.use('/api/videos', videoRouter);
 app.use('/api/comments', commentsRoute);
+app.use('/api/auth-events', AuthEventRoute);
 app.use('/api/coverLetter', coverLetterRouter);
 app.get('/', (req, res) => {
   res.send(':tada: השרת שלך פועל! ברוכה הבאה ל־backend של Diverse360');

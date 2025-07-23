@@ -76,7 +76,7 @@ export default function GoogleLoginButton({ disabled = false }) {
           }));
           localStorage.setItem('token', data.data.token);
           await logAuthEvent(data.data.user.id, 'login');
-          
+
           navigate('/');
         }
       } else {

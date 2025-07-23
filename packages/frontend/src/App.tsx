@@ -38,6 +38,7 @@ import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
 import { ErrorModal } from 'rateLimiter/ErrorModal';
 import NotificationForm from 'features/notifications/components/NotificationForm';
+import { logAuthEvent } from 'features/auth/components/AuthEvent';
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,7 +48,11 @@ function App() {
   const isLoginModal = location.pathname === '/login';
   const isSignupModal = location.pathname === '/signup';
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+     
+     const userId = user?.id || 'guest_user';
+    await logAuthEvent(userId, 'logout'); // ✅ log to backend
+
     dispatch(logout());
     navigate('/');
   };

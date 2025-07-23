@@ -42,8 +42,9 @@ export default function LogInPage() {
         },
         token: response.data.token,
       }));
- 
+     
       await logAuthEvent(response.data.user.id, 'login');
+      
   
       navigate('/');
     } catch (error: any) {
