@@ -3,8 +3,8 @@ import ReactDOM from "react-dom";
 import {
   useDeleteForumMessageMutation,
   useUpdateForumMessageMutation,
-} from "../forumMessage/forumMessageApi";
-import { ForumMessage } from "../forumMessage/forumMessageTypes";
+} from "../forumMessageApi";
+import { ForumMessage } from "../forumMessageTypes";
 import { Edit, Trash2 } from "lucide-react";
 
 interface MessageActionsProps {

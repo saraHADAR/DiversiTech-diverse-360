@@ -77,6 +77,14 @@ const AdminPage = () => {
         >
           אנליטיקות
         </NavLink>
+        <NavLink
+          to="notifications"
+          style={({ isActive }) => getLinkStyle(isActive)}
+          onMouseOver={handleMouseOver}
+          onMouseOut={handleMouseOut}
+        >
+          הודעות למשתמשים
+        </NavLink>
       </nav>
 
       <Outlet />

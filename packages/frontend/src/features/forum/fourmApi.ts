@@ -21,14 +21,15 @@ const forumApiSlice = apiSlice.injectEndpoints({
     }),
 
 
-    markForumViewed: builder.mutation<void, { forum_id: string; user_id: string; viewed_at: string; was_opened: boolean }>({
-      query: ({ forum_id, user_id, viewed_at, was_opened }) => ({
-        url: "/api/forums/mark-viewed",
-        method: "POST",
-        body: { forum_id, user_id, viewed_at, was_opened },
+    markForumViewed: builder.mutation<void,
+      { forum_id: string; user_id: string; viewed_at: string; was_opened: boolean }>({
+        query: ({ forum_id, user_id, viewed_at, was_opened }) => ({
+          url: "/api/forums/mark-viewed",
+          method: "POST",
+          body: { forum_id, user_id, viewed_at, was_opened },
+        }),
+        invalidatesTags: ["Forum"],
       }),
-      invalidatesTags: ["Forum"],
-    }),
 
     getForumById: builder.query<Forum, string>({
       query: (id) => `api/forums/${id}`,

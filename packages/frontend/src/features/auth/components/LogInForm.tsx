@@ -47,9 +47,10 @@ type LogInFormProps = {
   onSubmit: (data: LogInValues) => void;
   isLoading?: boolean;
   errorMessage?: string | null;
+  onForgotPassword?: (email: string) => Promise<string>;
 };
 
-const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, errorMessage }) => {
+const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, errorMessage, onForgotPassword }) => {
   const {
     register,
     handleSubmit,
@@ -61,6 +62,10 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
   const [showPassword, setShowPassword] = useState(false);
   const handleClickShowPassword = () => setShowPassword((prev) => !prev);
   const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault();
+
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotMessage, setForgotMessage] = useState('');
 
   const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
 
@@ -197,62 +202,45 @@ const LogInForm: React.FC<LogInFormProps> = ({ onSubmit, isLoading = false, erro
           </Link>
         </Typography>
 
-
-
+        {/* Forgot Password Section */}
         <Button
-          type="submit"
-          variant="contained"
+          type="button"
+          variant="text"
           fullWidth
-          disabled={isLoading}
-          sx={{
-            bgcolor: '#442063',
-            mt: 2,
-            mb: 2,
-            height: '48px',
-            fontSize: '1.1rem',
-            position: 'relative',
-            borderRadius: '30px',
-            '&:hover': {
-              bgcolor: '#442063',
-            },
-          }}
+          sx={{ mt: 1, color: '#442063', fontWeight: 'bold' }}
+          onClick={() => setShowForgotPassword((prev) => !prev)}
         >
-          {isLoading ? (
-            <CircularProgress
-              size={24}
-              sx={{
-                bgcolor: '#442063',
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                marginTop: '-12px',
-                marginLeft: '-12px',
-              }}
-            />
-          ) : (
-            'התחבר'
-          )}
+          שכחתי סיסמה
         </Button>
+        {showForgotPassword && (
+          <Box sx={{ width: '100%', mt: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <OutlinedInput
+              type="email"
+              placeholder="הכנס כתובת מייל"
+              value={forgotEmail}
+              onChange={e => setForgotEmail(e.target.value)}
+              sx={{ ...outlinedInputSx, width: '95%', mb: 1 }}
+              disabled={isLoading}
+            />
+            <Button
+              type="button"
+              variant="contained"
+              sx={{ bgcolor: '#442063', borderRadius: '30px', width: '95%' }}
+              disabled={isLoading || !forgotEmail}
+              onClick={async () => {
+                if (onForgotPassword && forgotEmail) {
+                  setForgotMessage('');
+                  const msg = await onForgotPassword(forgotEmail);
+                  setForgotMessage(msg);
+                }
+              }}
+            >
+              שלח קישור איפוס
+            </Button>
+            {forgotMessage && <Typography color="primary" sx={{ mt: 1 }}>{forgotMessage}</Typography>}
+          </Box>
+        )}
 
-        <GoogleLoginButton disabled={isLoading} />
-
-        <Typography variant="body2" align="center" sx={{ mt: 2 }}>
-          אין לך חשבון במערכת?{' '}
-          <Link
-            component={RouterLink}
-            to="/signup"
-            sx={{
-              color: '#442063',
-              fontWeight: 'bold',
-              '&:hover': {
-                color: '#442063',
-                textDecoration: 'underline',
-              },
-            }}
-          >
-            להרשמה
-          </Link>
-        </Typography>
 
       </form>
     </Box>
