@@ -48,7 +48,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
     userId = decoded.userId;
-    console.log("userId", decoded.userId)
   }
   
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] = useLazyGetAllForumsQuery();
@@ -69,7 +68,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         const newForums = pageData.data.filter(
           (forum) => !prev.some((f) => f.id === forum.id)
         );
-        console.log("bvhjfh")
         return [...prev, ...newForums];
       });
       setTotalCount(pageData.total);

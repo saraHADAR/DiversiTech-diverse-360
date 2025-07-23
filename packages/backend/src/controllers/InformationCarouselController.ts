@@ -4,7 +4,6 @@ import { informationCarouselService } from '../services/InformationCarouselServi
 
 export const getAllInformationCarouselSortedByActivity = async (req: Request, res: Response) => {
   try {
-    console.log('GET /api/InformationCarouse hit');
     const forums = await informationCarouselService.getAllInformationCarouselSortedByActivity();
     res.json(forums);
   } catch (error) {
