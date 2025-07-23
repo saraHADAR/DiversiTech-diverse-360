@@ -92,14 +92,14 @@ const JobsAdminCards: React.FC = () => {
                 <p><strong>תיאור:</strong> {job.description?.slice(0, 50)}...</p>
                 <p><strong>דרישות:</strong> {job.requirements?.slice(0, 50)}...</p>
 
-                <p>
+                <div>
                   <strong>סטטוס:</strong>{' '}
                   {job.isActive ? (
                     <Chip label="פעילה" color="success" size="small" />
                   ) : (
                     <Chip label="לא פעילה" color="default" size="small" />
                   )}
-                </p>
+                </div>
 
                 <p>
                   <strong>סוג משרה:</strong>{' '}

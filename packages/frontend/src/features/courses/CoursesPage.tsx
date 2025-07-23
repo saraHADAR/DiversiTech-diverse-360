@@ -9,9 +9,16 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Drawer,
+  IconButton,
+  Box,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import CloseIcon from "@mui/icons-material/Close";
 
 import { useAddScreenAnalyticsMutation } from "../admin/analyticsApi";
 import { useSelector } from "react-redux";
@@ -26,6 +33,8 @@ const CoursesPage = () => {
   const [selectedLecturers, setSelectedLecturers] = useState<string[]>([]);
   const [sortByDate, setSortByDate] = useState<string>("");
   const [hoveredFilter, setHoveredFilter] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedAccordion, setExpandedAccordion] = useState<string | false>(false);
 
   // ✅ ניטור זמן מסך
   const [addAnalyticsMutation] = useAddScreenAnalyticsMutation();
@@ -40,6 +49,10 @@ const CoursesPage = () => {
     [addAnalyticsMutation]
   );
 
+  // רספונסיביות
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
   useEffect(() => {
     enterTimeRef.current = Date.now();
     return () => {
@@ -53,6 +66,9 @@ const CoursesPage = () => {
       }
     };
   }, [addAnalytics, user_id]);
+
+  // Debounce search effect
+  // REMOVE the debounce useEffect
 
   const getFilterLabelStyle = (id: string): React.CSSProperties => ({
     padding: "6px 10px",
@@ -116,10 +132,205 @@ const CoursesPage = () => {
         (course) => new Date(course.uploadedAt) >= new Date(date)
       );
     }
-
     setResults(filtered);
     setStatus({ status: "SEARCH" });
   };
+
+  const FilterSection = () => (
+    <div style={{ direction: "rtl" }}>
+      {/* Search Section for Mobile */}
+      {isMobile && (
+        <div style={{ marginBottom: "2rem" }}>
+          <h3 style={{ marginBottom: "1rem", textAlign: "center" }}>חיפוש</h3>
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              padding: "0.5rem 1rem",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+              marginBottom: "1rem",
+            }}
+          >
+            <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
+            <TextField
+              type="text"
+              value={query}
+              placeholder="חפש קורס לפי מילת מפתח..."
+              onChange={(e) => handleChange(e.target.value)}
+              variant="standard"
+              fullWidth
+              InputProps={{ disableUnderline: true }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSearch();
+              }}
+            />
+          </div>
+          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+            <Button
+              onClick={handleSearch}
+              variant="contained"
+              sx={{
+                backgroundColor: "#442063",
+                "&:hover": { backgroundColor: "#331a4a" },
+              }}
+            >
+              חיפוש
+            </Button>
+            <Button
+              onClick={handleReset}
+              variant="outlined"
+              sx={{
+                borderColor: "#442063",
+                color: "#442063",
+                "&:hover": {
+                  borderColor: "#331a4a",
+                  backgroundColor: "#f5f5f5",
+                },
+              }}
+            >
+              אפס
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {isMobile && (
+        <h3 style={{ marginBottom: "1rem", textAlign: "center" }}>סינון</h3>
+      )}
+      {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
+        <Accordion
+          key={index}
+          expanded={expandedAccordion === filterType}
+          onChange={(_, isExpanded) => setExpandedAccordion(isExpanded ? filterType : false)}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon />}
+            sx={{
+              "&:hover": {
+                background: "#442063",
+                color: "white",
+                transition: "0.3s",
+                borderRadius: "4px",
+              },
+            }}
+          >
+            <p style={{ fontWeight: "bold", margin: 0 }}>
+              {`סינון לפי ${filterType}`}
+            </p>
+          </AccordionSummary>
+          <AccordionDetails
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.5rem",
+              textAlign: "right",
+            }}
+          >
+            {filterType === "נושא" &&
+              Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
+                (category) => (
+                  <label
+                    key={category}
+                    style={getFilterLabelStyle(category)}
+                    onMouseEnter={() => setHoveredFilter(category)}
+                    onMouseLeave={() => setHoveredFilter(null)}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(category)}
+                      onChange={() => {
+                        const newSelection = selectedCategories.includes(
+                          category
+                        )
+                          ? selectedCategories.filter((c) => c !== category)
+                          : [...selectedCategories, category];
+                        setSelectedCategories(newSelection);
+                        applyFilters(newSelection, selectedLecturers, sortByDate);
+                        setExpandedAccordion("נושא"); // Keep open
+                      }}
+                      style={{ marginLeft: "6px" }}
+                    />
+                    {category}
+                  </label>
+                )
+              )}
+
+            {filterType === "מרצה" &&
+              Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
+                (lecturer) => (
+                  <label
+                    key={lecturer}
+                    style={getFilterLabelStyle(lecturer)}
+                    onMouseEnter={() => setHoveredFilter(lecturer)}
+                    onMouseLeave={() => setHoveredFilter(null)}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedLecturers.includes(lecturer)}
+                      onChange={() => {
+                        const newSelection = selectedLecturers.includes(
+                          lecturer
+                        )
+                          ? selectedLecturers.filter((l) => l !== lecturer)
+                          : [...selectedLecturers, lecturer];
+                        setSelectedLecturers(newSelection);
+                        applyFilters(selectedCategories, newSelection, sortByDate);
+                        setExpandedAccordion("מרצה"); // Keep open
+                      }}
+                      style={{ marginLeft: "6px" }}
+                    />
+                    {lecturer}
+                  </label>
+                )
+              )}
+
+            {filterType === "תאריך" && (
+              <TextField
+                label="הצג קורסים מתאריך זה"
+                type="date"
+                InputLabelProps={{ shrink: true }}
+                fullWidth
+                value={sortByDate}
+                onChange={(e) => {
+                  const selectedDate = e.target.value;
+                  setSortByDate(selectedDate);
+                  applyFilters(selectedCategories, selectedLecturers, selectedDate);
+                  setExpandedAccordion("תאריך"); // Keep open
+                }}
+              />
+            )}
+          </AccordionDetails>
+        </Accordion>
+      ))}
+
+      <Button
+        fullWidth
+        onClick={() => {
+          setSelectedLecturers([]);
+          setSelectedCategories([]);
+          setSortByDate("");
+          applyFilters([], [], "");
+        }}
+        sx={{
+          marginTop: "0.5rem",
+          backgroundColor: "#442063",
+          transition: "all 0.3s ease",
+          border: "1px solid blue",
+          borderRadius: "8px",
+          padding: "7px 16px",
+          color: "white",
+          "&:hover": {
+            background: "white",
+            color: "#442063",
+          },
+        }}
+      >
+        איפוס
+      </Button>
+    </div>
+  );
 
   if (isLoading) return <CircularProgress color="success" />;
 
@@ -162,196 +373,153 @@ const CoursesPage = () => {
             marginTop: "10vh",
           }}
         >
-          <div
-            style={{
-              backgroundColor: "white",
-              borderRadius: "30px",
-              display: "flex",
-              alignItems: "center",
-              padding: "0.2rem 1rem",
-              width: "50%",
-              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-            }}
-          >
-            <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
-            <TextField
-              type="text"
-              value={query}
-              placeholder="חפש קורס לפי מילת מפתח..."
-              onChange={(e) => handleChange(e.target.value)}
-              variant="standard"
-              fullWidth
-              InputProps={{ disableUnderline: true }}
-            />
-          </div>
-          <button
-            onClick={handleSearch}
-            style={{
-              borderRadius: "30px",
-              padding: "0.5rem 2rem",
-              backgroundColor: "#e0e0e0",
-              color: "black",
-            }}
-          >
-            חיפוש
-          </button>
-          <button
-            onClick={handleReset}
-            style={{
-              borderRadius: "30px",
-              padding: "0.5rem 2rem",
-              backgroundColor: "#e0e0e0",
-              color: "black",
-            }}
-          >
-            אפס
-          </button>
+          {/* Search Section - Hidden on Mobile */}
+          {!isMobile && (
+            <>
+              <div
+                style={{
+                  backgroundColor: "white",
+                  borderRadius: "30px",
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "0.2rem 1rem",
+                  width: "50%",
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                }}
+              >
+                <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
+                <TextField
+                  type="text"
+                  value={query}
+                  placeholder="חפש קורס לפי מילת מפתח..."
+                  onChange={(e) => handleChange(e.target.value)}
+                  variant="standard"
+                  fullWidth
+                  InputProps={{ disableUnderline: true }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleSearch();
+                  }}
+                />
+              </div>
+              <button
+                onClick={handleSearch}
+                style={{
+                  borderRadius: "30px",
+                  padding: "0.5rem 2rem",
+                  backgroundColor: "#e0e0e0",
+                  color: "black",
+                }}
+              >
+                חיפוש
+              </button>
+              <button
+                onClick={handleReset}
+                style={{
+                  borderRadius: "30px",
+                  padding: "0.5rem 2rem",
+                  backgroundColor: "#e0e0e0",
+                  color: "black",
+                }}
+              >
+                אפס
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "row", width: "100%" }}>
-        <div
-          style={{
-            width: "20%",
-            padding: "1rem",
-            boxSizing: "border-box",
-            paddingTop: "7vh",
-            backgroundColor: "rgb(243, 243, 243)",
-          }}
-        >
-          {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
-            <Accordion key={index}>
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
-                sx={{
-                  "&:hover": {
-                    background: "#442063",
-                    color: "white",
-                    transition: "0.3s",
-                    borderRadius: "4px",
-                  },
-                }}
-              >
-                <p style={{ fontWeight: "bold", margin: 0 }}>
-                  {`סינון לפי ${filterType}`}
-                </p>
-              </AccordionSummary>
-              <AccordionDetails
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.5rem",
-                  textAlign: "right",
-                }}
-              >
-                {filterType === "נושא" &&
-                  Array.from(new Set(AllCourses?.map((c) => c.subject))).map(
-                    (category) => (
-                      <label
-                        key={category}
-                        style={getFilterLabelStyle(category)}
-                        onMouseEnter={() => setHoveredFilter(category)}
-                        onMouseLeave={() => setHoveredFilter(null)}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedCategories.includes(category)}
-                          onChange={() => {
-                            const newSelection = selectedCategories.includes(
-                              category
-                            )
-                              ? selectedCategories.filter((c) => c !== category)
-                              : [...selectedCategories, category];
-                            setSelectedCategories(newSelection);
-                            applyFilters(newSelection, selectedLecturers, sortByDate);
-                          }}
-                          style={{ marginLeft: "6px" }}
-                        />
-                        {category}
-                      </label>
-                    )
-                  )}
-
-                {filterType === "מרצה" &&
-                  Array.from(new Set(AllCourses?.map((c) => c.lecturer))).map(
-                    (lecturer) => (
-                      <label
-                        key={lecturer}
-                        style={getFilterLabelStyle(lecturer)}
-                        onMouseEnter={() => setHoveredFilter(lecturer)}
-                        onMouseLeave={() => setHoveredFilter(null)}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedLecturers.includes(lecturer)}
-                          onChange={() => {
-                            const newSelection = selectedLecturers.includes(
-                              lecturer
-                            )
-                              ? selectedLecturers.filter((l) => l !== lecturer)
-                              : [...selectedLecturers, lecturer];
-                            setSelectedLecturers(newSelection);
-                            applyFilters(selectedCategories, newSelection, sortByDate);
-                          }}
-                          style={{ marginLeft: "6px" }}
-                        />
-                        {lecturer}
-                      </label>
-                    )
-                  )}
-
-                {filterType === "תאריך" && (
-                  <TextField
-                    label="הצג קורסים מתאריך זה"
-                    type="date"
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    value={sortByDate}
-                    onChange={(e) => {
-                      const selectedDate = e.target.value;
-                      setSortByDate(selectedDate);
-                      applyFilters(selectedCategories, selectedLecturers, selectedDate);
-                    }}
-                  />
-                )}
-              </AccordionDetails>
-            </Accordion>
-          ))}
-
-          <Button
-            fullWidth
-            onClick={() => {
-              setSelectedLecturers([]);
-              setSelectedCategories([]);
-              setSortByDate("");
-              applyFilters([], [], "");
+        {/* Desktop Sidebar */}
+        {!isMobile && (
+          <div
+            style={{
+              width: "20%",
+              padding: "1rem",
+              boxSizing: "border-box",
+              paddingTop: "7vh",
+              backgroundColor: "rgb(243, 243, 243)",
             }}
-            sx={{
-              marginTop: "0.5rem",
-              backgroundColor: "#442063",
-              transition: "all 0.3s ease",
-              border: "1px solid blue",
-              borderRadius: "8px",
-              padding: "7px 16px",
-              color: "white",
-              "&:hover": {
-                background: "white",
-                color: "#442063",
+          >
+            <FilterSection />
+          </div>
+        )}
+
+        {/* Mobile Filter Button */}
+        {isMobile && (
+          <div
+            style={{
+              width: "20%",
+              padding: "1rem",
+              boxSizing: "border-box",
+              paddingTop: "7vh",
+              backgroundColor: "rgb(243, 243, 243)",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "flex-start",
+            }}
+          >
+            <IconButton
+              onClick={() => {
+                setMobileMenuOpen(true);
+              }}
+              sx={{
+                backgroundColor: "#442063",
+                color: "white",
+                "&:hover": {
+                  backgroundColor: "#331a4a",
+                },
+              }}
+            >
+              <FilterListIcon />
+            </IconButton>
+          </div>
+        )}
+
+        {/* Mobile Drawer */}
+        {isMobile && (
+          <Drawer
+            anchor="right"
+            open={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+            PaperProps={{
+              sx: {
+                width: "80%",
+                maxWidth: "300px",
+                padding: "1rem",
+                direction: "rtl",
               },
             }}
           >
-            איפוס
-          </Button>
-        </div>
+            <Box sx={{ position: "relative" }}>
+              <IconButton
+                onClick={() => setMobileMenuOpen(false)}
+                sx={{
+                  position: "absolute",
+                  top: "10px",
+                  left: "10px",
+                  zIndex: 1,
+                }}
+              >
+                <CloseIcon />
+              </IconButton>
+              <div style={{ marginTop: "50px" }}>
+                <FilterSection />
+              </div>
+            </Box>
+          </Drawer>
+        )}
 
         <div
           style={{
-            width: "75%",
+            width: isMobile ? "80%" : "75%",
             padding: "1rem",
             display: "flex",
-            justifyContent: "space-around",
-            flexWrap: "wrap",
+            flexDirection: isMobile ? "column" : "row",
+            justifyContent: isMobile ? "flex-start" : "space-around",
+            flexWrap: isMobile ? "nowrap" : "wrap",
             marginBottom: "20vh",
+            marginTop: "0",
+            gap: isMobile ? "1rem" : "0",
           }}
         >
           {!coursesToShow || coursesToShow.length === 0 ? (
@@ -360,7 +528,13 @@ const CoursesPage = () => {
             </p>
           ) : (
             coursesToShow.map((course) => (
-              <div key={course.id} style={{ marginBottom: "1.5rem" }}>
+              <div 
+                key={course.id} 
+                style={{ 
+                  marginBottom: isMobile ? "1rem" : "1.5rem",
+                  width: isMobile ? "100%" : "auto",
+                }}
+              >
                 <CourseCard course={course} />
               </div>
             ))

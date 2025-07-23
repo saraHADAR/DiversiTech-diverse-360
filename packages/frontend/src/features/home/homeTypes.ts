@@ -8,6 +8,7 @@ export interface InfoItem {
   referenceLinkURL: string;
 }
 
+
 export interface ProjectItem {
   id: string; 
   created_at?: string; // שדה תאריך אוטומטי

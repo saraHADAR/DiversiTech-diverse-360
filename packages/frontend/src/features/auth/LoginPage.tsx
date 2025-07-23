@@ -13,6 +13,7 @@ import { setCredentials, logout } from './authSlice';
 import { LogInValues } from './authTypes';
 import { RootState } from '../../app/store';
 import { Box } from '@mui/material';
+import { logAuthEvent } from './components/AuthEvent';
 
 export default function LogInPage() {
   const [loading, setLoading] = useState(false);
@@ -41,6 +42,10 @@ export default function LogInPage() {
         },
         token: response.data.token,
       }));
+     
+      await logAuthEvent(response.data.user.id, 'login');
+      
+  
       navigate('/');
     } catch (error: any) {
       console.error('Login failed:', error);
@@ -158,12 +163,27 @@ export default function LogInPage() {
     }
   };
 
+  const handleForgotPassword = async (email: string): Promise<string> => {
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      return data.message || 'אם כתובת המייל קיימת, נשלח קישור לאיפוס סיסמה';
+    } catch (e) {
+      return 'שגיאה בשליחת קישור איפוס סיסמה';
+    }
+  };
+
   return (
     <Box>
       <LogInForm
         onSubmit={handleLogIn}
         isLoading={loading}
         errorMessage={loginError}
+        onForgotPassword={handleForgotPassword}
       />
     </Box>
   );

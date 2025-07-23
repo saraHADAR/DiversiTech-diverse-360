@@ -128,5 +128,24 @@ export const authController = {
         error: error.message
       });
     }
-  }
+  },
+
+  async forgotPassword(req: Request, res: Response) {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'יש לספק כתובת מייל.' });
+    }
+    try {
+      // שימוש ב-Supabase לשליחת מייל איפוס
+      const { error } = await require('../config/supabaseConfig').supabase.auth.api.resetPasswordForEmail(email, {
+        redirectTo: process.env.PASSWORD_RESET_REDIRECT_URL || undefined
+      });
+      if (error) {
+        return res.status(400).json({ success: false, message: 'שגיאה בשליחת מייל איפוס.' });
+      }
+      return res.json({ success: true, message: 'אם כתובת המייל קיימת, נשלח קישור לאיפוס סיסמה.' });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: 'שגיאה בשרת.' });
+    }
+  },
 }; 

@@ -1,0 +1,272 @@
+import { useGetAllForumMessagesByForumIdQuery } from "../forumMessageApi";
+import MessageInput from "./messageInput";
+import { useGetAllUsersQuery } from "../../users/usersApi";
+import { useRef, useEffect, useState } from "react";
+import { formatDistanceToNow } from "date-fns";
+import he from "date-fns/locale/he";
+import socket from "../../../app/socket";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../../app/store";
+import FilePreviewMessage from "./FilePreviewMessage";
+import MessageActions from "./MessageActions";
+import LinkPreview from "./LinkPreview";
+
+interface ForumMessagesProps {
+  forum: {
+    id: string;
+    title: string;
+    description: string;
+  };
+}
+
+export default function ForumMessages({ forum }: ForumMessagesProps) {
+  const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (forum?.id) {
+      socket.emit("joinForum", forum.id);
+      console.log("📥 הצטרפת לחדר פורום", forum.id);
+
+      return () => {
+        socket.emit("leaveForum", forum.id);
+        console.log("📤 עזבת את חדר פורום", forum.id);
+      };
+    }
+  }, [forum?.id]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const handleDraftChange = (forumId: string, newContent: string) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [forumId]: newContent,
+    }));
+  };
+
+  const currentUser = useSelector((state: RootState) => state.auth.user);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { data: users = [] } = useGetAllUsersQuery();
+
+  const getSenderName = (id: string): string => {
+    const user = users.find((u) => u.id === id);
+    return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+  };
+
+  const {
+    data: messages = [],
+    isLoading,
+    error,
+    refetch,
+  } = useGetAllForumMessagesByForumIdQuery(forum.id);
+
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  if (isLoading) return <p>טוען הודעות...</p>;
+  if (error) return <p>שגיאה בטעינת ההודעות</p>;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+      <div
+        style={{
+          padding: "1rem",
+          height: "70px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexDirection: "column",
+          borderBottom: "1px solid #cccccc",
+          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h2 style={{ margin: 0 }}>{forum.title}</h2>
+        <p style={{ margin: 0 }}>{forum.description}</p>
+      </div>
+
+      <div
+        style={{
+          width: "98%",
+          flexGrow: 1,
+          marginBottom: "1rem",
+          overflowY: "scroll",
+          padding: "1rem",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {[...messages]
+          .sort((a, b) => new Date(a.sent_at).getTime() - new Date(b.sent_at).getTime())
+          .map((msg, index, arr) => {
+            const isOwnMessage = msg.sender_id === currentUser?.id;
+            const senderName = getSenderName(msg.sender_id);
+            const firstLetter = senderName.trim().charAt(0);
+
+            const previousMsg = index > 0 ? arr[index - 1] : null;
+            const isSameSender = previousMsg?.sender_id === msg.sender_id;
+
+            const timeDiff = previousMsg
+              ? Math.abs(new Date(msg.sent_at).getTime() - new Date(previousMsg.sent_at).getTime())
+              : Infinity;
+
+            const groupWithPrevious = isSameSender && timeDiff < 60000;
+            const marginTop = !groupWithPrevious ? "1rem" : "0.25rem";
+            const urlMatch = msg.content?.match(/https?:\/\/[^\s<"]+/);
+            const previewUrl = urlMatch?.[0];
+            return (
+              <div
+                key={msg.id}
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  justifyContent: isOwnMessage ? "flex-end" : "flex-start",
+                  width: "100%",
+                  marginTop,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: isOwnMessage ? "row" : "row-reverse",
+                    alignItems: "flex-start",
+                    gap: "10px",
+                    direction: "rtl",
+                    maxWidth: "75%",
+                  }}
+                >
+                  {!isOwnMessage && (
+                    <div
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        borderRadius: "50%",
+                        backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                        color: "#fff",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: "bold",
+                        fontSize: "1rem",
+                        flexShrink: 0,
+                        order: 2,
+                      }}
+                    >
+                      {!groupWithPrevious ? firstLetter : null}
+                    </div>
+                  )}
+
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: isOwnMessage ? "flex-end" : "flex-start" }}>
+                    {!groupWithPrevious && (
+                      <div
+                        style={{
+                          fontSize: "0.75rem",
+                          color: "#666",
+                          marginBottom: "0.2rem",
+                          display: "flex",
+                          justifyContent: "flex-start",
+                          gap: "5px",
+                        }}
+                      >
+                        {!isOwnMessage && <strong>{senderName}</strong>}
+                        <span>
+                          {formatDistanceToNow(new Date(msg.sent_at), {
+                            addSuffix: true,
+                            locale: he,
+                          })}
+                        </span>
+                      </div>
+                    )}
+
+                    <div
+                      onMouseEnter={() => setHoveredMessageId(msg.id)}
+                      onMouseLeave={() => setHoveredMessageId(null)}
+                      style={{
+                        position: "relative",
+                        width: "100%",
+                      }}
+                    >
+                      {msg.content?.trim().replace(/<[^>]*>/g, "").length > 0 && (
+                        <div
+                          style={{
+                            backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
+                            color: "#000",
+                            borderRadius: isOwnMessage ? "18px 18px 18px 0px" : "18px 18px 0px 18px",
+                            padding: "0.75rem 1rem",
+                            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                            whiteSpace: "pre-wrap",
+                            wordBreak: "break-word",
+                            overflowWrap: "break-word",
+                            fontFamily: "Arial, sans-serif",
+                            fontSize: "1rem",
+                            textAlign: "right",
+                            direction: "rtl",
+                          }}
+                          dangerouslySetInnerHTML={{ __html: msg.content }}
+                        />
+                      )}
+                       {previewUrl && <LinkPreview url={previewUrl} />}
+                                          {msg.file_url && msg.file_name && (
+                      <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
+                    )}
+
+                      {isOwnMessage && hoveredMessageId === msg.id && editingMessageId !== msg.id && (
+                        <div
+                          style={{
+                            position: "absolute",
+                          top: "-20px", 
+                          left: "80%",
+                          transform: "translateX(-50%)",
+                          width: "80px",
+                          backgroundColor: "white",
+                          boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                          borderRadius: "8px",
+                          padding: "0.3rem 0.6rem",
+                          display: "flex",
+                          justifyContent: "center",
+                          gap: "0.5rem",
+                          zIndex: 10,
+                       
+                          }}
+                        >
+                          <MessageActions message={msg} onUpdateDone={refetch} setEditing={() => setEditingMessageId(msg.id)} />
+                        </div>
+                      )}
+                    </div>
+
+                    {isOwnMessage && editingMessageId === msg.id && (
+                      <div style={{ marginTop: "0.5rem" }}>
+                        <MessageActions message={msg} onUpdateDone={() => { refetch(); setEditingMessageId(null); }} isEditingOnly />
+                      </div>
+                    )}
+
+
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div style={{ paddingTop: "1rem" }}>
+        <MessageInput
+          forumId={forum.id}
+          initialDraft={drafts[forum.id] || ""}
+          onDraftChange={(content) => handleDraftChange(forum.id, content)}
+          onMessageSent={() => {
+            handleDraftChange(forum.id, "");
+            refetch();
+          }}
+        />
+
+      </div>
+    </div>
+  );
+}

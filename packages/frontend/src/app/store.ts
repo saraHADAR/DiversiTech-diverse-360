@@ -6,9 +6,10 @@ import authReducer from '../features/auth/authSlice';
 import coursesSlice from "../features/courses/coursesSlice";
 import courseApiSlice from "../features/courses/coursesApi";
 import projectsSlice from "../features/admin/ProjectsAdmin/projectsSlice";
-
+import errorModalReducer from '../rateLimiter/errorModalSlice';
 import { adminJobsApi } from '../features/admin/jobsAdmin/adminJobsApi';
-
+import { errorMiddleware } from '../rateLimiter/errorMiddleware';
+import { api } from "rateLimiter/api";
 
 const store = configureStore({
     reducer: {
@@ -18,19 +19,15 @@ const store = configureStore({
         auth: authReducer,
         [authApi.reducerPath]: authApi.reducer,
         projects: projectsSlice,
-
         [adminJobsApi.reducerPath]: adminJobsApi.reducer,
-
-
-
-
+        errorModal: errorModalReducer,
     },
     middleware: (getDefaultMiddleware) => {
+        
         return getDefaultMiddleware().concat(apiSlice.middleware)
             .concat(authApi.middleware)
-            .concat(adminJobsApi.middleware);
-
-
+            .concat(adminJobsApi.middleware)
+            .concat(api.middleware, errorMiddleware)
     },
 });
 

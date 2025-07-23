@@ -4,6 +4,7 @@ import { handleUpload, handleDelete, handleDownload } from '../services/ResumeSe
 
 export const handleFileUpload = async (req: Request, res: Response) => {
   try {
+
     const { file_path } = await handleUpload(req);    
     res.status(201).json({ success: true, file_path });
   }
@@ -26,14 +27,11 @@ export const handleFileDownload = async (req: Request, res: Response) => {
   try {
     const filePath = decodeURIComponent(req.params.path);
     const response = await handleDownload(filePath);
-
     if (!response) {
       return res.status(404).json({ success: false, message: 'הקובץ לא נמצא' });
     }
-
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${filePath.split('/').pop()}"`);
     res.send(buffer);

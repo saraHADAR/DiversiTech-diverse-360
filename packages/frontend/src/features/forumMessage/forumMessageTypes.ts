@@ -3,9 +3,9 @@ export interface ForumMessage {
   forum_id: string;
   sender_id: string;
   content: string;
-  sent_at: string; 
-  updated_at: string | null; 
-  file_url:string|null;
-   file_name?: string | null;
+  sent_at: string;
+  updated_at: string | null;
+  file_url: string | null;
+  file_name?: string | null;
 }
 

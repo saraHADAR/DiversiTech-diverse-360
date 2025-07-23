@@ -1,6 +1,7 @@
 
 import { supabase } from '../config/supabaseConfig';
 import { ForumMessage } from '../models/ForumMessage';
+import { uploadFileToBucket } from './uploadService';
 
 export class ForumMessageService {
 
@@ -18,11 +19,8 @@ export class ForumMessageService {
 
     console.log("insert message result", { data, error });
 
-
-
     if (error) throw error;
 
-    // Update forum with the latest sender
     const { error: forumError } = await supabase
       .from("forum")
       .update({
@@ -41,7 +39,6 @@ export class ForumMessageService {
       .neq("user_id", message.sender_id);
 
     if (viewUpdateError) throw viewUpdateError;
-
 
     return data;
   }
@@ -86,6 +83,11 @@ export class ForumMessageService {
       .single();
     if (error) throw error;
     return data;
+  }
+
+  async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
+
+    return await uploadFileToBucket('forum-message-audio', buffer, originalName);
   }
 }
 
