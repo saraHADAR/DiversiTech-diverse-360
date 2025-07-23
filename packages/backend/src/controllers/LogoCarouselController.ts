@@ -4,7 +4,6 @@ import { logoCarouselService } from '../services/LogoCarouselService';
 
 export const getAllLogoCarousel = async (req: Request, res: Response) => {
   try {
-    console.log('GET /api/LogoCarousel hit');
     const forums = await logoCarouselService.getAllLogoCarousel();
     res.json(forums);
   } catch (error) {

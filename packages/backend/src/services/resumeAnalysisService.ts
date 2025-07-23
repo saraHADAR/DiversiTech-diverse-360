@@ -55,7 +55,6 @@ const openai = new OpenAI({
 
 export const analyzeResume = async (text: string): Promise<string | undefined> => {
   try {
-    console.log('📥 Received text for analysis:', text.slice(0, 300));
 
     const response = await openai.chat.completions.create({
       model: "gpt-3.5-turbo", // אפשר גם "gpt-4" אם יש לך גישה
@@ -88,7 +87,6 @@ ${text}
     });
 
     const choice = response.choices?.[0]?.message?.content;
-    console.log('📤 AI response:', choice);
 
     if (!choice) {
       console.error("No valid response from OpenAI:", response);
