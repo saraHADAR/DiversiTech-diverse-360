@@ -132,6 +132,7 @@ const CoursesPage = () => {
         (course) => new Date(course.uploadedAt) >= new Date(date)
       );
     }
+
     setResults(filtered);
     setStatus({ status: "SEARCH" });
   };
@@ -345,7 +346,7 @@ const CoursesPage = () => {
           backgroundPosition: "center",
           padding: "2rem 1rem",
           borderBottom: "4px solid #ccc",
-          height: "50vh",
+          height: isMobile ? "34vh" : "50vh",
           marginTop: "-80px",
         }}
       >
@@ -354,7 +355,7 @@ const CoursesPage = () => {
             style={{
               marginBottom: "0.5rem",
               color: "white",
-              marginTop: "100px",
+              marginTop: isMobile ? "140px" : "100px",
             }}
           >
             ספריית קורסים והדרכות
