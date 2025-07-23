@@ -2,16 +2,13 @@
   --color-primary: #442063;
   --color-secondary: #000000;
   --color-background: #FFFFFF;
-  --color-text: #2b143e;
+  --color-text: #2B143E;
   --color-button: #442063;
   --border-radius: 8px;
-
 }
 h5{
     font-family:  'Heebo', sans-serif !important;
-
 }
-
 body {
   min-height: 100vh;
   min-width: 100vw;
@@ -20,44 +17,36 @@ body {
   direction: rtl;
   /* אין רקע גלובלי */
 }
-
 html {
   min-height: 100vh;
   width: 100vw;
   overflow-x: hidden;
   background: transparent;
 }
-
 * {
   box-sizing: border-box;
 }
-
 ::-webkit-scrollbar {
   width: 4px;
   background:#f4faff;
 }
-
 ::-webkit-scrollbar-thumb {
   background: #442063;
   border-radius: 4px;
 }
-
 a,
 a:visited,
 a:active {
-  color: #18181b;
+  color: #18181B;
   text-decoration: none;
 }
-
 a:hover {
   color: #442063;
 }
-
-
 button {
   all: unset; /* מאפס הכל כולל צבע ברירת מחדל */
   background-color: #442063;
-  /* color: white; */
+  color: white;
   padding: 10px 20px;
   border: none;
   border-radius: var(--border-radius);
@@ -67,8 +56,6 @@ button {
   display: inline-block;
   text-align: center;
 }
-
-
 button:hover {
   background-color: #442063;
 }
@@ -82,12 +69,8 @@ button:hover {
     transform: translateY(0);
   }
 }
-
 .animated-title {
   animation: fadeInUp 1s ease forwards;
   opacity: 0;
-
   font-family: "Heebo", sans-serif !important;
-
 }
-

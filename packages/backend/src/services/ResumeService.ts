@@ -1,38 +1,48 @@
 import { Request } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
-import { uploadFile, deleteFile, downloadFile } from './supabaseUploadIntoStorageService';
-import { Resume } from '../models/ResumeModel'; // כאן מוגדר הטייפ
-import { log } from 'node:console';
+import { uploadFile, downloadFile, deleteFile } from './supabaseUploadIntoStorageService';
+import { Resume } from '../models/ResumeModel';
 
 const BUCKET_NAME = 'user-files-uploads';
 
-export const handleUpload = async (req: Request) => {
-  console.log("----------- Starting file upload -----------");
+const validateUploadRequest = (req: Request) => {
   const file = req.file;
   const jobId = req.body.job_id;
-
   if (!file || !jobId) {
     throw new Error("חסר קובץ או מזהה משרה");
   }
+  return { file, jobId };
+};
 
+const generateResumeMetadata = (file: Express.Multer.File, jobId: string) => {
   const fileId = uuidv4();
   const extension = file.originalname.split('.').pop();
   const filePath = `resumes/${jobId}/${fileId}.${extension}`;
-try {
-  console.log("📥 Uploading file to Supabase:", filePath);
-  await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
-  console.log("----------- File uploaded successfully -----------");
-} catch (e) {
-  console.error("❌ Error in uploadFile:", e);
-}
+  return { fileId, filePath };
+};
 
-  // // העלאה ל-Supabase Storage
-  // await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
-  // console.log("----------- File uploaded successfully -----------");
-  
+const saveResumeToDatabase = async (resume: Resume) => {
+  const { error } = await supabase.from('resumes').insert([resume]);
+  if (error) {
+    console.error("❌ שגיאה בהכנסת הנתונים לטבלה:", error);
+    throw new Error("שמירת פרטי הקובץ נכשלה");
+  }
+};
 
-  // יצירת רשומה בהתאם לטיפוס Resume
+export const handleUpload = async (req: Request) => {
+
+  const { file, jobId } = validateUploadRequest(req);
+  const { fileId, filePath } = generateResumeMetadata(file, jobId);
+
+  try {
+    await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
+  } 
+  catch (e) {
+    console.error("❌ שגיאה בהעלאת הקובץ ל־Storage:", e);
+    throw new Error("העלאת הקובץ נכשלה");
+  }
+
   const newResume: Resume = {
     id: fileId,
     job_id: jobId,
@@ -40,16 +50,7 @@ try {
     uploaded_at: new Date().toISOString(),
   };
 
-  try {
-  const { error } = await supabase.from('resumes').insert([newResume]);
-  if (error) throw error;
-  console.log("✅ Resume inserted into DB");
-} catch (e) {
-  console.error("❌ Error inserting resume:", e);
-}
-  // const { error } = await supabase.from('resumes').insert([newResume]);
-
-  // if (error) throw new Error(error.message);
+  await saveResumeToDatabase(newResume);
 
   return { file_path: filePath };
 };
