@@ -17,6 +17,7 @@ import videoRouter from './routes/videoRoutes';
 import logoCarouselRoute from "./routes/LogoCarouselRoute";
 import commentsRoute from './routes/CommentRout'
 import coverLetterRouter from './routes/coverLetterRoute';
+import TipesCarouselRoute from './routes/TipesCarouselRoute';
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
@@ -31,5 +32,6 @@ console.log("✅ Backend server initialized");
 
 console.log('✅ Routes mounted successfully');
 
+app.use('/api/tipes-carousel', TipesCarouselRoute);
 
 export default app;
