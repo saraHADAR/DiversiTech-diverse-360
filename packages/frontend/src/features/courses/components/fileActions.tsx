@@ -71,11 +71,14 @@ const VideoReveal = () => {
           });
         });
       }
+
       setThumbnails(results);
     };
+
     generateThumbnails();
   }, [videos]);
   const [deleteComment] = useDeleteCommentMutation();
+
   const handleDeleteComment = async (id: string) => {
     try {
       await deleteComment(id);
@@ -87,25 +90,32 @@ const VideoReveal = () => {
   const handleChangeComment = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setNewComment(event.target.value);
   };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       handleSubmitComment();
     }
   };
+
   const handleSubmitComment = async () => {
-    if (!newComment.trim()) return; 
+    if (!newComment.trim()) return; // לא שולח אם ריק או רק רווחים
+
     const add: Comments = {
       course_id: course.id,
       text: newComment,
       user_name: user?.first_name!,
     };
+
     const res = await CreateComment(add);
     console.log(res);
     setNewComment("");
   };
+
+
   const goToPrevious = () => setCurrentIndex((prev) => Math.max(prev - 1, 0));
   const goToNext = () => setCurrentIndex((prev) => Math.min(prev + 1, videos!.length - 1));
   const goToIndex = (index: number) => setCurrentIndex(index);
+
   const toggleDrawer = (inOpen: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
     if (
       event.type === "keydown" &&
@@ -163,6 +173,19 @@ const VideoReveal = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // סגנון אחיד לכפתורי ניווט
+  const navButtonStyle = {
+    backgroundColor: "#6d3c98",
+    color: "white",
+    borderRadius: "8px",
+    border: "none",
+    fontSize: isSmallMobile ? "0.95rem" : "1rem",
+    height: isSmallMobile ? 36 : 44,
+    padding: isSmallMobile ? "6px 10px" : "10px 16px",
+    opacity: 1,
+    cursor: "pointer",
+  };
+
   if (isLoading) return <div>טוען...</div>;
 
   if (isError || !videos || videos.length === 0) {
@@ -205,7 +228,7 @@ const VideoReveal = () => {
         direction: "rtl",
         backgroundImage: 'url("/images/rignt.png")',
         backgroundSize: "cover",
-        backgroundPosition: "center",
+        backgroundPosition: mobile ? "right center" : "center",
         minHeight: "100vh",
         width: "100vw",
         zIndex: 0,
@@ -292,7 +315,7 @@ const VideoReveal = () => {
         )}
 
         {/* Main content */}
-        <div style={{ flex: 1, padding: isSmallMobile ? "0.5rem" : mobile ? "1rem" : "2rem", width: "100%", marginTop: mobile ? (isSmallMobile ? "16px" : "32px") : 0, background: mobile ? "transparent" : undefined }}>
+        <div style={{ flex: 1, padding: isSmallMobile ? "0.5rem" : mobile ? "1rem" : "2rem", width: "100%", marginTop: mobile ? 32 : 0, background: mobile ? "transparent" : undefined, paddingBottom: 0 }}>
           <h2 style={{ fontSize: isSmallMobile ? "1.3rem" : "2rem", marginBottom: isSmallMobile ? "0.5rem" : "1rem", color: "#333" }}>
             {course.title}
           </h2>
@@ -338,30 +361,6 @@ const VideoReveal = () => {
                 height={isSmallMobile ? "220px" : mobile ? "40vw" : "65vh"}
                 style={{ maxWidth: "100vw", borderRadius: "20px" }}
               />
-              {isSmallMobile && (
-                <button
-                  onClick={toggleDrawer(true)}
-                  aria-label="תגובות"
-                  style={{
-                    position: "absolute",
-                    bottom: 12,
-                    right: 12,
-                    zIndex: 10,
-                    borderRadius: "50%",
-                    width: 48,
-                    height: 48,
-                    background: "#fff",
-                    boxShadow: "0 2px 8px rgba(68,32,99,0.10)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  <MessageCircle size={28} color="#6d3c98" />
-                </button>
-              )}
             </div>
           </div>
 
@@ -374,8 +373,8 @@ const VideoReveal = () => {
                 overflowX: "auto",
                 width: "100%",
                 marginTop: isSmallMobile ? "0.5rem" : "1rem",
-                gap: isSmallMobile ? "0.25rem" : "0.5rem",
-                paddingBottom: isSmallMobile ? "0.25rem" : "0.5rem",
+                gap: isSmallMobile ? "0.15rem" : "0.3rem",
+                paddingBottom: isSmallMobile ? "0.1rem" : "0.2rem",
               }}
             >
               {thumbnails.map((thumb, index) => {
@@ -387,7 +386,7 @@ const VideoReveal = () => {
                     alt={`סרטון ${index + 1}`}
                     onClick={() => goToIndex(index)}
                     style={{
-                      width: isSmallMobile ? "80px" : "120px",
+                      width: isSmallMobile ? "120px" : "160px",
                       aspectRatio: "16 / 9",
                       objectFit: "cover",
                       border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
@@ -402,7 +401,7 @@ const VideoReveal = () => {
             </div>
           )}
 
-          <div
+<div
             style={{
               marginTop: isSmallMobile ? "0.5rem" : "1rem",
               display: "flex",
@@ -414,17 +413,8 @@ const VideoReveal = () => {
             <button
               onClick={goToPrevious}
               disabled={currentIndex === 0}
-              style={{
-                backgroundColor: "#6d3c98",
-                color: "white",
-                opacity: currentIndex === 0 ? 0.5 : 1,
-                cursor: currentIndex === 0 ? "not-allowed" : "pointer",
-                height: isSmallMobile ? 36 : 44,
-                fontSize: isSmallMobile ? "0.95rem" : "1rem",
-                borderRadius: "8px",
-                border: "none",
-                padding: isSmallMobile ? "6px 10px" : "10px 16px",
-              }}
+              className="nav-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 4 }}
             >
               הקודם
             </button>
@@ -434,30 +424,35 @@ const VideoReveal = () => {
             <button
               onClick={goToNext}
               disabled={currentIndex === videos!.length - 1}
-              style={{
-                backgroundColor: "#6d3c98",
-                color: "white",
-                opacity: currentIndex === videos!.length - 1 ? 0.5 : 1,
-                cursor: currentIndex === videos!.length - 1 ? "not-allowed" : "pointer",
-                height: isSmallMobile ? 36 : 44,
-                fontSize: isSmallMobile ? "0.95rem" : "1rem",
-                borderRadius: "8px",
-                border: "none",
-                padding: isSmallMobile ? "6px 10px" : "10px 16px",
-              }}
+              className="nav-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 4 }}
             >
               הבא
             </button>
           </div>
 
-          {/* כפתור ותגובות – כמו בקוד שלך */}
-          {!isSmallMobile && (
+          {/* כפתור תגובות יוצג תמיד, עם עיצוב אחיד */}
+          {mobile ? (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+              <button
+                onClick={toggleDrawer(true)}
+                aria-label="תגובות"
+                style={{
+                  borderRadius: "50%",
+                  width: "30px",
+                  height: "45px",
+                }}
+              >
+                <MessageCircle />
+              </button>
+            </div>
+          ) : (
             <button
               onClick={toggleDrawer(true)}
               aria-label="תגובות"
               style={{
                 position: "fixed",
-                top: "88vh",
+                bottom: "16px",
                 left: "20px",
                 zIndex: 1000,
                 borderRadius: "50%",
@@ -470,21 +465,7 @@ const VideoReveal = () => {
           )}
         </div>
       </div>
-      <button
-        onClick={toggleDrawer(true)}
-        aria-label="תגובות"
-        style={{
-          position: "fixed",
-          top: "88vh",
-          left: "20px",
-          zIndex: 1000,
-          borderRadius: "50%",
-          width: "30px",
-          height: "45px",
-        }}
-      >
-        <MessageCircle />
-      </button>
+
 
       <Drawer
         open={openDrawer}
@@ -643,3 +624,51 @@ const VideoReveal = () => {
 };
 
 export default VideoReveal;
+
+/* גלובלי */
+if (typeof document !== 'undefined') {
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .nav-btn {
+      background: linear-gradient(90deg, #6d3c98 0%, #8f5cc2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      height: 38px;
+      min-width: 56px;
+      padding: 0 14px;
+      box-shadow: 0 2px 8px rgba(68,32,99,0.10);
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      outline: none;
+      opacity: 1;
+      margin: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: linear-gradient(90deg, #8f5cc2 0%, #6d3c98 100%);
+      box-shadow: 0 4px 16px rgba(68,32,99,0.18);
+    }
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #bba6d6;
+      box-shadow: none;
+    }
+    @media (max-width: 400px) {
+      .nav-btn {
+        font-size: 0.92rem;
+        height: 32px;
+        min-width: 44px;
+        padding: 0 8px;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
