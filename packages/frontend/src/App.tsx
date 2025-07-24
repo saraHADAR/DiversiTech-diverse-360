@@ -82,7 +82,7 @@ function App() {
             {user?.role === 'manager' && (
               <>
                 <span>|</span>
-                <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
+                <Link to="/admin">ניהול</Link>
               </>
             )}
              <span>|</span>
