@@ -12,6 +12,7 @@ import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, B
 
 const forumEditSchema = z.object({
   title: z.string().min(1),
+  icon: z.string().optional(),
   description: z.string().optional(),
   isPublic: z.boolean(),
   allowedUserIds: z.array(z.string()),
@@ -97,6 +98,7 @@ const EditForum: React.FC<EditForumProps> = ({
       await updateForum({
         id: forum.id,
         title: (emoji ? emoji + " " : "") + data.title,
+        icon: emoji || "",
         description: data.description ?? "",
         created_by_user_id: forum.created_by_user_id,
         created_at: forum.created_at,
@@ -114,11 +116,10 @@ const EditForum: React.FC<EditForumProps> = ({
       console.error("Error updating forum:", e);
       setErrorMessage("שגיאה בעדכון הפורום");
       setOpenErrorDialog(true);
-    }
-  };
+    }}
 
-  return (
-    <FormProvider {...methods}>
+
+    return (<FormProvider {...methods}>
       <h2 style={{ textAlign: "center" }}>עדכון פורום</h2>
       <form
         onSubmit={methods.handleSubmit(onSubmit)}
@@ -171,15 +172,17 @@ const EditForum: React.FC<EditForumProps> = ({
                 zIndex: 999,
                 direction: "ltr"
               }}>
-
               <EmojiPicker
                 onEmojiClick={(emojiData) => {
-                  setEmoji(emojiData.emoji);
+                  const selectedEmoji = emojiData.emoji;
+                  setEmoji(selectedEmoji);
+                  methods.setValue("icon", selectedEmoji);
                   setShowEmojiPicker(false);
                 }}
               />
             </div>
           )}
+
         </label>
 
         <label style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
@@ -225,7 +228,6 @@ const EditForum: React.FC<EditForumProps> = ({
         </Dialog>
       </form>
     </FormProvider>
-  );
-};
-
+    );
+  };
 export default EditForum;

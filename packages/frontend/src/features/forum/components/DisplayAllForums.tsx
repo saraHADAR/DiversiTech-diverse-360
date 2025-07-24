@@ -44,7 +44,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userRole = decoded.role;
     userId = decoded.userId;
   }
-  
+
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] = useLazyGetAllForumsQuery();
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
     useGetViewedForumViewsByUserQuery(userId ?? "", { skip: !userId });
@@ -55,7 +55,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     setOffset(0);
     if (!userId || !userRole) return;
     trigger({ limit: LIMIT, offset: 0, userId: userId, userRole: userRole });
-  }, [trigger, userId,userRole]);
+  }, [trigger, userId, userRole]);
 
   useEffect(() => {
     if (pageData?.data) {
@@ -104,6 +104,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
+  const shortenText = (text: string) => {
+    return text.length > 20 ? text.slice(0, 16) + "..." : text;
+  };
 
   const handleForumClick = async (forum: Forum) => {
     if (!userId) return;
@@ -127,7 +130,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
     if (!userId || !userRole) return;
-    trigger({ limit: LIMIT, offset: newOffset, userId: userId,userRole: userRole });
+    trigger({ limit: LIMIT, offset: newOffset, userId: userId, userRole: userRole });
   };
 
 
@@ -180,8 +183,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
             onClick={() => handleForumClick(forum)}
             style={{
               display: "flex",
-              justifyContent:"center",
-              alignItems:"center",
+              justifyContent: "center",
+              alignItems: "center",
               flexDirection: "column",
               cursor: "pointer",
               padding: "12px",
@@ -190,16 +193,45 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
               border: "1px solid #ccc",
               borderRadius: "8px",
               transition: "background-color 0.3s",
-              minHeight:"100px"
+              minHeight: "100px",
             }}
           >
-            <h3 style={{ fontWeight: hasUnread? "bold":"normal", margin: "0 0 5px", fontSize: "18px" }}>{forum.title}</h3>
-            <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
-              {forum.description}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  backgroundColor: "#f1f1f1",
+                  color: "#442063",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                  flexShrink: 0,
+                }}
+              >
+                {forum.icon}
+              </div>
+
+              <div>
+                <h3
+                  style={{
+                    fontWeight: hasUnread ? "bold" : "normal",
+                    margin: "0 0 5px",
+                    fontSize: "18px",
+                  }}
+                >
+                  {shortenText(forum.title)}
+                </h3>
+                <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
+                  {forum.description}
+                </p>
+              </div>
+            </div>
           </div>
         ))}
-
 
         {forums.length < totalCount && (
           <button onClick={handleLoadMore} style={{ marginTop: 10 }}>
@@ -208,7 +240,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         )}
       </div>
     </div>
-  );
-};
 
+  )
+
+}
 export default DisplayAllForums;
