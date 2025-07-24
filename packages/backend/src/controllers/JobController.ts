@@ -4,6 +4,8 @@ import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel';
 import { jobService } from "../services/JobService";
 import { z } from "zod";
+import { generateEmbedding } from '../services/embeddingService';
+import { cosineSimilarity } from '../utils/cosineSimilarity';
 
 const jobSchema = z.object({
   title: z.string().min(2),
@@ -49,47 +51,53 @@ export class JobController {
     }
   }
 
-  // יצירת משרה חדשה (מתוקנת)
   async createJob(req: Request, res: Response): Promise<void> {
-    const parsed = jobSchema.safeParse(req.body);
+    try {
+      const parsed = jobSchema.safeParse(req.body);
 
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors });
-      return;
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.errors });
+        return;
+      }
+      const {
+        title,
+        description,
+        location,
+        requirements,
+        workMode = "מרחוק",
+        isActive = true,
+      } = parsed.data;
+
+      const id = uuidv4();
+      const createdAt = new Date();
+      const jobText = `${title} ${description} ${requirements}`;
+      const embedding = await generateEmbedding(jobText);
+
+      const newJob = {
+        id,
+        title,
+        description,
+        location,
+        requirements,
+        workMode,
+        isActive,
+        createdAt,
+        embedding,
+      };
+
+      const { error } = await supabase.from("jobs").insert([newJob]);
+
+      if (error) {
+        console.error("Supabase error:", error);
+        res.status(500).json({ error: "שגיאה בהכנסת משרה", details: error.message });
+        return;
+      }
+
+      res.status(201).json({ job: newJob });
+    } catch (err: any) {
+      console.error("Unhandled error:", err);
+      res.status(500).json({ error: "שגיאה כללית", details: err.message });
     }
-
-    const {
-      title,
-      description,
-      location,
-      requirements,
-      workMode = "מרחוק",
-      isActive = true,
-    } = parsed.data;
-
-    const id = uuidv4();
-    const createdAt = new Date();
-
-    const newJob = {
-      id,
-      title,
-      description,
-      location,
-      requirements,
-      workMode,
-      isActive,
-      createdAt,
-    };
-
-    const { data, error } = await supabase.from("jobs").insert([newJob]);
-
-    if (error) {
-      console.error("שגיאה ביצירת משרה:", error);
-      res.status(500).json({ error: "Error creating job", details: error.message });
-      return;
-    }
-
-    res.status(201).json(data?.[0]);
   }
 
   // עדכון משרה לפי ID
@@ -101,11 +109,6 @@ export class JobController {
       if (!id || typeof id !== 'string') {
         res.status(400).json({ message: 'Invalid job id' });
         return;
-      }
-
-      if ('isActive' in updatedData) {
-        updatedData.iActive = updatedData.isActive;
-        delete updatedData.isActive;
       }
 
       const updatedJob: Job | null = await jobService.updateJob(id, updatedData);
@@ -136,7 +139,8 @@ export class JobController {
       const id = req.params.id;
       const success = await jobService.deleteJob(id);
       if (!success) {
-         res.status(404).json({ success: false, message: "job not found" });
+        res.status(404).json({ success: false, message: "job not found" });
+        return;
       }
       res.json({ success: true, message: "Job deleted" });
     } catch (error: unknown) {
@@ -147,4 +151,54 @@ export class JobController {
       }
     }
   }
-}
+
+  // שליפת מועמדים מתאימים למשרה
+  async getMatchingCandidates(req: Request, res: Response): Promise<void> {
+    const jobId = req.params.id;
+  
+    const { data: jobData, error: jobErr } = await supabase
+      .from("jobs")
+      .select("embedding")
+      .eq("id", jobId)
+      .single();
+  
+    if (jobErr || !jobData?.embedding) {
+      res.status(404).json({ message: "משרה לא נמצאה או ללא embedding" });
+      return;
+    }
+  
+    const { data: resumes, error: resumesErr } = await supabase
+      .from("resumes")
+      .select("id, file_path, uploaded_at, embedding");
+  
+    if (resumesErr) {
+      res.status(500).json({ message: "שגיאה בשליפת קורות חיים" });
+      return;
+    }
+  
+    const jobEmbedding = typeof jobData.embedding === "string"
+      ? JSON.parse(jobData.embedding)
+      : jobData.embedding;
+  
+    const matches = resumes
+      .map((r) => {
+        const resumeEmbedding = typeof r.embedding === "string"
+          ? JSON.parse(r.embedding)
+          : r.embedding;
+  
+        const score = cosineSimilarity(jobEmbedding, resumeEmbedding);
+  
+        return {
+          id: r.id,
+          resumeUrl: `/api/resumes/${encodeURIComponent(r.file_path)}`,
+          uploaded_at: r.uploaded_at,
+          score
+        };
+      })
+      .filter(match => match.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10);
+  
+    res.json(matches);
+  }
+  }

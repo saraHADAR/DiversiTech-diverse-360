@@ -3,6 +3,7 @@ import { Job } from "../../types/jobsTypes";
 
 const jobApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
+
         getAllJobs: builder.query<Job[], void>({
             query: () => "/jobs",
             providesTags: ["Job"],
@@ -14,17 +15,16 @@ const jobApiSlice = apiSlice.injectEndpoints({
         }),
 
         createJob: builder.mutation<
-        Job,
-        Pick<Job, "title" | "description" | "location" | "requirements">
-      >({
-        query: (newJob) => ({
-          url: "/jobs",
-          method: "POST",
-          body: newJob,
+            Job,
+            Pick<Job, "title" | "description" | "location" | "requirements">
+        >({
+            query: (newJob) => ({
+                url: "/jobs",
+                method: "POST",
+                body: newJob,
+            }),
+            invalidatesTags: ["Job"]
         }),
-        invalidatesTags: ["Job"]
-      }),
-      
 
         updateJob: builder.mutation<Job, Job>({
             query: (updateJob) => ({
@@ -43,6 +43,14 @@ const jobApiSlice = apiSlice.injectEndpoints({
             invalidatesTags: ["Job"],
         }),
 
+        // ✅ זה החלק החדש שהוספת:
+        getMatchingCandidates: builder.query<
+            { id: string; name: string; resumeUrl: string; score: number }[],
+            string
+        >({
+            query: (jobId) => `/jobs/${jobId}/matching-candidates`,
+        }),
+
     }),
 });
 
@@ -52,6 +60,7 @@ export const {
     useCreateJobMutation,
     useUpdateJobMutation,
     useDeleteJobMutation,
+    useGetMatchingCandidatesQuery, 
 } = jobApiSlice;
 
 export default jobApiSlice;

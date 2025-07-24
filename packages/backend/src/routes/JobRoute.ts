@@ -9,5 +9,6 @@ router.get('/', jobController.getAllJobs.bind(jobController));
 router.get('/:id', jobController.getJobById.bind(jobController));
 router.put('/:id', jobController.updateJob.bind(jobController));
 router.delete('/:id', jobController.deleteJob.bind(jobController));
+router.get('/:id/matching-candidates', jobController.getMatchingCandidates.bind(jobController));
 
 export default router;
