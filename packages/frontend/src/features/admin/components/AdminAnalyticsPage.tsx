@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Box, Button, Stack, Typography, Paper } from '@mui/material';
 import { Assessment } from '@mui/icons-material';
 import CompactAnalyticsPopup from './ScreenAnalyticsChart';
-import FeatureClicksPopup from './FeatureClicksPopup'; // ← הקומפוננטה החדשה שהכנת
+import FeatureClicksPopup from './FeatureClicksPopup';
+
 
 const AdminAnalyticsPage = () => {
   const [openScreenPopup, setOpenScreenPopup] = useState(false);

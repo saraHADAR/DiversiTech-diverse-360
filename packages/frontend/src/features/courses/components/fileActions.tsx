@@ -11,6 +11,7 @@ import {
   useGetCommentsByCourseIdQuery,
 } from "features/comments/commentsApi";
 import { Comments } from "features/comments/commentsTypes";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 type ThisUser = {
   id: string;
@@ -22,6 +23,8 @@ type ThisUser = {
   password: string;
   created_at: string;
 };
+
+const isMobile = () => typeof window !== 'undefined' && window.innerWidth < 900;
 
 const VideoReveal = () => {
   const location = useLocation();
@@ -154,6 +157,35 @@ const VideoReveal = () => {
     });
   };
 
+  // Responsive main content layout
+  const [mobile, setMobile] = useState(isMobile());
+  useEffect(() => {
+    const handleResize = () => setMobile(isMobile());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const getIsSmallMobile = () => typeof window !== 'undefined' && window.innerWidth <= 400;
+  const [isSmallMobile, setIsSmallMobile] = useState(getIsSmallMobile());
+  useEffect(() => {
+    const handleResize = () => setIsSmallMobile(getIsSmallMobile());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // סגנון אחיד לכפתורי ניווט
+  const navButtonStyle = {
+    backgroundColor: "#6d3c98",
+    color: "white",
+    borderRadius: "8px",
+    border: "none",
+    fontSize: isSmallMobile ? "0.95rem" : "1rem",
+    height: isSmallMobile ? 36 : 44,
+    padding: isSmallMobile ? "6px 10px" : "10px 16px",
+    opacity: 1,
+    cursor: "pointer",
+  };
+
   if (isLoading) return <div>טוען...</div>;
 
   if (isError || !videos || videos.length === 0) {
@@ -190,124 +222,135 @@ const VideoReveal = () => {
   return (
     <>
       <div style={{
+        position: "relative",
         display: "flex",
+        flexDirection: mobile ? "column" : "row",
         direction: "rtl",
         backgroundImage: 'url("/images/rignt.png")',
         backgroundSize: "cover",
-        backgroundPosition: "center",
-        minHeight: "90vh",
+        backgroundPosition: mobile ? "right center" : "center",
+        minHeight: "100vh",
         width: "100vw",
-
+        zIndex: 0,
       }}>
-        <div
-          style={{
-            width: "260px",
-            display: "flex",
-            flexDirection: "column",
-            height: "100vh",
-            position: "sticky",
-            top: 0,
-          }}
-        >
+        {/* כפתור חזור לקורסים במובייל */}
+        {/* Sidebar (desktop only) */}
+        {!mobile && (
           <div
             style={{
-              padding: "1rem",
-              backgroundColor: "#fff",
-              borderBottom: "1px solid #ccc",
-              zIndex: 1,
-              // marginTop: "30px",
-              marginRight: "-17px",
-            }}
-          >
-            <button
-              onClick={() => navigate(-1)}
-              style={{
-                color: "white",
-                border: "none",
-                padding: "10px 8px",
-                borderRadius: "8px",
-                cursor: "pointer",
-                fontSize: "1rem",
-                backgroundColor: "#6d3c98",
-                width: "100%",
-              }}
-            >
-              ← חזור לקורסים
-            </button>
-          </div>
-
-          <div
-            style={{
-              flex: 1,
-              backgroundColor: "#f7f4fc",
+              width: "260px",
               display: "flex",
               flexDirection: "column",
-              padding: "1rem",
-              gap: "1rem",
-              overflowY: "auto",
+              height: "100vh",
+              position: "sticky",
+              top: 0,
+              background: mobile ? "transparent" : undefined,
             }}
           >
-            <div style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#4b2a6a", textAlign: "center" }}>
-              סרטונים נוספים בקורס            </div>
+            <div
+              style={{
+                padding: "1rem",
+                backgroundColor: "#fff",
+                borderBottom: "1px solid #ccc",
+                zIndex: 1,
+                // marginTop: "30px",
+                marginRight: "-17px",
+              }}
+            >
+              <button
+                onClick={() => navigate(-1)}
+                style={{
+                  marginTop: "48px", // או top: 48 אם position: absolute
+                  color: "white",
+                  border: "none",
+                  padding: "10px 8px",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  fontSize: "1rem",
+                  backgroundColor: "#6d3c98",
+                  width: "100%",
+                }}
+              >
+                ← חזור לקורסים
+              </button>
+            </div>
 
-            {thumbnails.map((thumb, index) => {
-              const isCurrent = index === currentIndex;
-              return (
-                <img
-                  key={index}
-                  src={thumb}
-                  alt={`סרטון ${index + 1}`}
-                  onClick={() => goToIndex(index)}
-                  style={{
-                    width: "100%",
-                    aspectRatio: "16 / 9", // יחס קלאסי לווידאו
-                    objectFit: "cover",
-                    border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
-                    cursor: "pointer",
-                    borderRadius: "6px",
-                    opacity: isCurrent ? 1 : 0.7,
-                    transition: "0.2s",
-                  }}
-                />
-              );
-            })}
+            <div
+              style={{
+                flex: 1,
+                backgroundColor: "#f7f4fc",
+                display: "flex",
+                flexDirection: "column",
+                padding: "1rem",
+                gap: "1rem",
+                overflowY: "auto",
+              }}
+            >
+              <div style={{ fontWeight: "bold", fontSize: "1.1rem", color: "#4b2a6a", textAlign: "center" }}>
+                סרטונים נוספים בקורס            </div>
+
+              {thumbnails.map((thumb, index) => {
+                const isCurrent = index === currentIndex;
+                return (
+                  <img
+                    key={index}
+                    src={thumb}
+                    alt={`סרטון ${index + 1}`}
+                    onClick={() => goToIndex(index)}
+                    style={{
+                      width: "100%",
+                      aspectRatio: "16 / 9", // יחס קלאסי לווידאו
+                      objectFit: "cover",
+                      border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
+                      cursor: "pointer",
+                      borderRadius: "6px",
+                      opacity: isCurrent ? 1 : 0.7,
+                      transition: "0.2s",
+                    }}
+                  />
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* צד שמאל – תוכן הקורס */}
-        <div style={{ flex: 1, padding: "2rem" }}>
-          <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#333" }}>
+        {/* Main content */}
+        <div style={{ flex: 1, padding: isSmallMobile ? "0.5rem" : mobile ? "1rem" : "2rem", width: "100%", marginTop: mobile ? 32 : 0, background: mobile ? "transparent" : undefined, paddingBottom: 0 }}>
+          <h2 style={{ fontSize: isSmallMobile ? "1.3rem" : "2rem", marginBottom: isSmallMobile ? "0.5rem" : "1rem", color: "#333" }}>
             {course.title}
           </h2>
 
           <p style={{
-            fontSize: "1.1rem",
+            fontSize: isSmallMobile ? "0.95rem" : "1.1rem",
             color: "#444",
-            lineHeight: "1.6",
-            marginBottom: "1.5rem",
+            lineHeight: "1.5",
+            marginBottom: isSmallMobile ? "0.7rem" : "1.5rem",
             width: "90%",
           }}>
             {course.description}
           </p>
 
-          <div style={{ width: "80%", height: "auto", marginLeft: "20vw", margin: "auto", overflow: "hidden", borderRadius: "12px", marginRight: 0 }}>
+          <div style={{
+            width: "100%",
+            maxWidth: 900,
+            margin: mobile ? (isSmallMobile ? "8px auto 0 auto" : "auto") : 0,
+            marginLeft: mobile ? 0 : "24px",
+            marginRight: 0,
+            marginTop: mobile ? (isSmallMobile ? "8px" : "32px") : 0,
+            overflow: isSmallMobile ? "visible" : "hidden",
+            borderRadius: "12px",
+            position: "relative",
+          }}>
             {/* נגן הווידאו */}
             <div
               style={{
-                maxWidth: "900px",
-                // margin: "2rem auto",
+                width: "100%",
                 borderRadius: "20px",
                 overflow: "hidden",
-                // boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
                 border: "4px solid #442063",
-                backgroundColor: "#000", // רקע כהה סביב הווידאו
+                backgroundColor: "#000",
                 transition: "transform 0.3s ease-in-out",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLDivElement).style.transform = "scale(1)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLDivElement).style.transform = "scale(1)";
+                position: "relative",
               }}
             >
               <ReactPlayer
@@ -315,97 +358,166 @@ const VideoReveal = () => {
                 url={videos![currentIndex].video_url}
                 controls
                 width="100%"
-                height="65vh"
+                height={isSmallMobile ? "220px" : mobile ? "40vw" : "65vh"}
+                style={{ maxWidth: "100vw", borderRadius: "20px" }}
               />
             </div>
           </div>
 
-          <div
+          {/* Thumbnails bar for mobile */}
+          {mobile && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                overflowX: "auto",
+                width: "100%",
+                marginTop: isSmallMobile ? "0.5rem" : "1rem",
+                gap: isSmallMobile ? "0.15rem" : "0.3rem",
+                paddingBottom: isSmallMobile ? "0.1rem" : "0.2rem",
+              }}
+            >
+              {thumbnails.map((thumb, index) => {
+                const isCurrent = index === currentIndex;
+                return (
+                  <img
+                    key={index}
+                    src={thumb}
+                    alt={`סרטון ${index + 1}`}
+                    onClick={() => goToIndex(index)}
+                    style={{
+                      width: isSmallMobile ? "120px" : "160px",
+                      aspectRatio: "16 / 9",
+                      objectFit: "cover",
+                      border: isCurrent ? "3px solid #6d3c98" : "1px solid #ccc",
+                      cursor: "pointer",
+                      borderRadius: "6px",
+                      opacity: isCurrent ? 1 : 0.7,
+                      transition: "0.2s",
+                    }}
+                  />
+                );
+              })}
+            </div>
+          )}
+
+<div
             style={{
-              marginTop: "1rem",
+              marginTop: isSmallMobile ? "0.5rem" : "1rem",
               display: "flex",
               justifyContent: "center",
-              gap: "1rem",
-              marginLeft: "28vw",
+              gap: isSmallMobile ? "0.5rem" : "1rem",
+              marginLeft: mobile ? 0 : "28vw",
             }}
           >
             <button
               onClick={goToPrevious}
               disabled={currentIndex === 0}
-              style={{
-                backgroundColor: "#6d3c98",
-                color: "white",
-                opacity: currentIndex === 0 ? 0.5 : 1,
-                cursor: currentIndex === 0 ? "not-allowed" : "pointer",
-              }}
+              className="nav-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 4 }}
             >
               הקודם
             </button>
-            <span>
+            <span style={{ fontSize: isSmallMobile ? "0.95rem" : "1rem" }}>
               סרטון {currentIndex + 1} מתוך {videos!.length}
             </span>
             <button
               onClick={goToNext}
               disabled={currentIndex === videos!.length - 1}
-              style={{
-                backgroundColor: "#6d3c98",
-                color: "white",
-                opacity: currentIndex === videos!.length - 1 ? 0.5 : 1,
-                cursor: currentIndex === videos!.length - 1 ? "not-allowed" : "pointer",
-              }}
+              className="nav-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 4 }}
             >
               הבא
             </button>
           </div>
 
-          {/* כפתור ותגובות – כמו בקוד שלך */}
-          <button
-            onClick={toggleDrawer(true)}
-            aria-label="תגובות"
-            style={{
-              position: "fixed",
-              top: "88vh",
-              left: "20px",
-              zIndex: 1000,
-              borderRadius: "50%",
-              width: "30px",
-              height: "45px",
-            }}
-          >
-            <MessageCircle />
-          </button>
+          {/* כפתור תגובות יוצג תמיד, עם עיצוב אחיד */}
+          {mobile ? (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+              <button
+                onClick={toggleDrawer(true)}
+                aria-label="תגובות"
+                style={{
+                  borderRadius: "50%",
+                  width: "30px",
+                  height: "45px",
+                }}
+              >
+                <MessageCircle />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={toggleDrawer(true)}
+              aria-label="תגובות"
+              style={{
+                position: "fixed",
+                bottom: "16px",
+                left: "20px",
+                zIndex: 1000,
+                borderRadius: "50%",
+                width: "30px",
+                height: "45px",
+              }}
+            >
+              <MessageCircle />
+            </button>
+          )}
         </div>
       </div>
-      <button
-        onClick={toggleDrawer(true)}
-        aria-label="תגובות"
-        style={{
-          position: "fixed",
-          top: "88vh",
-          left: "20px",
-          zIndex: 1000,
-          borderRadius: "50%",
-          width: "30px",
-          height: "45px",
+
+
+      <Drawer
+        open={openDrawer}
+        onClose={toggleDrawer(false)}
+        PaperProps={{
+          sx: {
+            width: mobile ? '100vw' : '27vw',
+            maxWidth: '100vw',
+            height: '100vh',
+          }
         }}
       >
-        <MessageCircle />
-      </button>
-
-      <Drawer open={openDrawer} onClose={toggleDrawer(false)}>
         <Box
           role="presentation"
           sx={{
-            width: "27vw",
-            height: "100vh",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "flex-end",
-            padding: "16px",
-            boxSizing: "border-box",
-            direction: "rtl",
+            width: '100%',
+            height: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            padding: '16px',
+            boxSizing: 'border-box',
+            direction: 'rtl',
           }}
         >
+          {/* כפתור חזור במובייל */}
+          {mobile && (
+            <button
+              onClick={toggleDrawer(false)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                alignSelf: 'flex-end',
+                marginBottom: '1rem',
+                background: '#f5f5f5',
+                color: '#442063',
+                border: 'none',
+                borderRadius: '24px',
+                padding: '10px 20px',
+                fontSize: '1.1rem',
+                fontWeight: 500,
+                boxShadow: '0 2px 8px rgba(68,32,99,0.08)',
+                cursor: 'pointer',
+                transition: 'background 0.2s',
+              }}
+              onMouseOver={e => (e.currentTarget.style.background = '#e0e0e0')}
+              onMouseOut={e => (e.currentTarget.style.background = '#f5f5f5')}
+            >
+              <ArrowBackIcon style={{ marginLeft: 8 }} />
+              חזור
+            </button>
+          )}
           {/* תגובות עם גלילה בצד ימין */}
           <div
             style={{
@@ -417,78 +529,85 @@ const VideoReveal = () => {
               direction: "rtl",
             }}
           >
-            {CommentsByCourse?.slice().reverse().map((comment) => {
-              const isCurrentUser = comment.user_name === user?.first_name;
-              const isHovered = hoveredCommentId === comment.id;
+            {CommentsByCourse
+              ?.slice()
+              .sort((a, b) => {
+                const aDate = new Date(a.created_at || '').getTime();
+                const bDate = new Date(b.created_at || '').getTime();
+                return bDate - aDate;
+              })
+              .map((comment) => {
+                const isCurrentUser = comment.user_name === user?.first_name;
+                const isHovered = hoveredCommentId === comment.id;
 
-              return (
-                <div
-                  key={comment.id}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: isCurrentUser ? "flex-end" : "flex-start",
-                    marginBottom: "1.5rem",
-                    paddingLeft: isCurrentUser ? "20px" : "0",
-                    paddingRight: !isCurrentUser ? "20px" : "0",
-                    position: "relative",
-                  }}
-                  onMouseEnter={() => setHoveredCommentId(comment.id!)}
-                  onMouseLeave={() => setHoveredCommentId(null)}
-                >
-                  {/* אייקון מחיקה שמופיע מעל הבועה */}
-                  {isCurrentUser && isHovered && (
+                return (
+                  <div
+                    key={comment.id}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: isCurrentUser ? "flex-end" : "flex-start",
+                      marginBottom: "1.5rem",
+                      paddingLeft: isCurrentUser ? "20px" : "0",
+                      paddingRight: !isCurrentUser ? "20px" : "0",
+                      position: "relative",
+                    }}
+                    onMouseEnter={() => setHoveredCommentId(comment.id!)}
+                    onMouseLeave={() => setHoveredCommentId(null)}
+                  >
+                    {/* אייקון מחיקה שמופיע מעל הבועה */}
+                    {isCurrentUser && isHovered && (
+                      <div
+                        onClick={() => handleDeleteComment(comment.id!)}
+                        style={{
+                          position: "absolute",
+                          top: "-24px",
+                          left: "2",
+                          cursor: "pointer",
+                          zIndex: 10,
+                          borderRadius: "50%",
+                          padding: 4,
+                        }}
+                        title="מחק תגובה"
+                      >
+                        <Trash2 size={16} color="gray" />
+                      </div>
+                    )}
+
                     <div
-                      onClick={() => handleDeleteComment(comment.id!)}
                       style={{
-                        position: "absolute",
-                        top: "-24px",
-                        left: "2",
-                        cursor: "pointer",
-                        zIndex: 10,
-                        borderRadius: "50%",
-                        padding: 4,
+                        fontWeight: "bold",
+                        color: "#333",
+                        alignSelf: isCurrentUser ? "flex-end" : "flex-start",
                       }}
-                      title="מחק תגובה"
                     >
-                      <Trash2 size={16} color="gray" />
+                      {comment.user_name}
                     </div>
-                  )}
-
-                  <div
-                    style={{
-                      fontWeight: "bold",
-                      color: "#333",
-                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
-                    }}
-                  >
-                    {comment.user_name}
+                    <div
+                      style={{
+                        backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
+                        padding: "0.8rem 1rem",
+                        borderRadius: 16,
+                        wordBreak: "break-word",
+                        whiteSpace: "normal",
+                        overflowWrap: "break-word"
+                      }}
+                    >
+                      {comment.text}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.8rem",
+                        color: "#777",
+                        marginTop: "4px",
+                        alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                      }}
+                    >
+                      {comment.created_at ? formatDate(comment.created_at) : ""}
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
-                      padding: "0.8rem 1rem",
-                      borderRadius: 16,
-                      wordBreak: "break-word",
-                      whiteSpace: "normal",
-                      overflowWrap: "break-word"
-                    }}
-                  >
-                    {comment.text}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.8rem",
-                      color: "#777",
-                      marginTop: "4px",
-                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
-                    }}
-                  >
-                    {comment.created_at ? formatDate(comment.created_at) : ""}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
 
           {/* שורת הקלדה בתחתית */}
@@ -512,3 +631,51 @@ const VideoReveal = () => {
 };
 
 export default VideoReveal;
+
+/* גלובלי */
+if (typeof document !== 'undefined') {
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .nav-btn {
+      background: linear-gradient(90deg, #6d3c98 0%, #8f5cc2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      height: 38px;
+      min-width: 56px;
+      padding: 0 14px;
+      box-shadow: 0 2px 8px rgba(68,32,99,0.10);
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      outline: none;
+      opacity: 1;
+      margin: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: linear-gradient(90deg, #8f5cc2 0%, #6d3c98 100%);
+      box-shadow: 0 4px 16px rgba(68,32,99,0.18);
+    }
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #bba6d6;
+      box-shadow: none;
+    }
+    @media (max-width: 400px) {
+      .nav-btn {
+        font-size: 0.92rem;
+        height: 32px;
+        min-width: 44px;
+        padding: 0 8px;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
