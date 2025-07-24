@@ -2,54 +2,64 @@ import { Request } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
 import { uploadFile, deleteFile, downloadFile } from './supabaseUploadIntoStorageService';
-import { Resume } from '../models/ResumeModel'; // כאן מוגדר הטייפ
+import { Resume } from '../models/ResumeModel';
 import { log } from 'node:console';
+import { generateEmbedding } from "../services/embeddingService";
+import { parseResumeText } from './resumeParserService';
+import { OpenAI } from "openai";
 
 const BUCKET_NAME = 'user-files-uploads';
 
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_KEY,
+});
+
+function isNumberArray(arr: any): arr is number[] {
+  return Array.isArray(arr) && arr.every(num => typeof num === 'number');
+}
+
 export const handleUpload = async (req: Request) => {
-  console.log("----------- Starting file upload -----------");
   const file = req.file;
   const jobId = req.body.job_id;
-
   if (!file || !jobId) {
     throw new Error("חסר קובץ או מזהה משרה");
   }
-
   const fileId = uuidv4();
   const extension = file.originalname.split('.').pop();
   const filePath = `resumes/${jobId}/${fileId}.${extension}`;
-try {
-  console.log("📥 Uploading file to Supabase:", filePath);
+
+  // העלאה ל-storage
   await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
-  console.log("----------- File uploaded successfully -----------");
-} catch (e) {
-  console.error("❌ Error in uploadFile:", e);
-}
 
-  // // העלאה ל-Supabase Storage
-  // await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
-  // console.log("----------- File uploaded successfully -----------");
-  
+  // ניתוח הטקסט מתוך הקובץ
+  const text = await parseResumeText(file.buffer);
 
-  // יצירת רשומה בהתאם לטיפוס Resume
+  // יצירת embedding
+  const embeddingRaw = await generateEmbedding(text);
+
+  // לוג ראשון לפני המרה
+  log("Raw embedding from generateEmbedding:", embeddingRaw);
+
+  // המרה אם צריך (מחרוזת JSON => מערך)
+  const embedding = typeof embeddingRaw === 'string' ? JSON.parse(embeddingRaw) : embeddingRaw;
+
+  // בדיקת טיפוס מערך מספרים
+  if (!isNumberArray(embedding)) {
+    throw new Error('Embedding חייב להיות מערך של מספרים בלבד');
+  }
+
+  log("Validated embedding length:", embedding.length);
+
   const newResume: Resume = {
     id: fileId,
     job_id: jobId,
     file_path: filePath,
     uploaded_at: new Date().toISOString(),
+    embedding,
   };
 
-  try {
   const { error } = await supabase.from('resumes').insert([newResume]);
   if (error) throw error;
-  console.log("✅ Resume inserted into DB");
-} catch (e) {
-  console.error("❌ Error inserting resume:", e);
-}
-  // const { error } = await supabase.from('resumes').insert([newResume]);
-
-  // if (error) throw new Error(error.message);
 
   return { file_path: filePath };
 };
