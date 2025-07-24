@@ -46,6 +46,7 @@ export const addForumMessage = async (req: Request, res: Response) => {
       file_type,
       sent_at: new Date().toISOString(),
     });
+    io.emit("newMessage", newMessage);
 
     res.status(201).json(newMessage);
 
@@ -63,7 +64,7 @@ export const deleteForumMessage = async (req: Request, res: Response) => {
     await forumMessageService.deleteForumMessage(req.params.id);
 
     if (deletedMessage) {
-      io.to(deletedMessage.forum_id).emit("messageDeleted", { id: deletedMessage.id });
+      io.emit("messageDeleted", { id: deletedMessage.id, forum_id: deletedMessage.forum_id });
     }
 
     res.status(204).send();
@@ -116,7 +117,7 @@ export const updateForumMessage = async (req: Request, res: Response) => {
     res.json(updatedForum);
 
     if (updatedForum?.forum_id) {
-      io.to(updatedForum.forum_id).emit("messageUpdated", updatedForum);
+      io.emit("messageUpdated", updatedForum);
     }
   } catch (error) {
     res.status(500).json({ error: 'Failed to update forum message' });
