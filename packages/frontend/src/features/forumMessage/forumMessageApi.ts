@@ -85,7 +85,7 @@ const forumMessageApi = apiSlice.injectEndpoints({
     addForumMessage: builder.mutation<
       ForumMessage,
       Omit<ForumMessage, 'id' | 'sent_at' | 'updated_at'>
-    >({
+      >({
       query: (newMessage) => ({
         url: "/api/messages",
         method: "POST",
