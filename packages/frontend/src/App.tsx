@@ -62,44 +62,44 @@ function App() {
           : 'main-nav'
       }>
         <div className="nav-top-row">
-          <Link to="/" style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 }}>
-            <img src="/logo.png" alt="Logo" style={{ height: 50 }} />
+          <Link to="/" style={{ position: 'absolute', right: 40, top: 3, zIndex: 1000 }}>
+            <img src="/logo.png" alt="Logo" style={{ height: 60 }} />
           </Link>
-          <ProfileMenu />
         </div>
         <div className="nav-bottom-row">
         {isLoggedIn ? (
           <>
             <Link to="/" onClick={() => logFeatureClick({ userId, featureName: 'home', screen: 'navbar' })}>דף הבית</Link>
-            <span>|</span>
+            <span>    </span>  <span>    </span> 
             <Link to="/about" onClick={() => logFeatureClick({ userId, featureName: 'about', screen: 'navbar' })}>אודות</Link>
-            <span>|</span>
+            <span>    </span>  <span>    </span> 
             <Link to="/ForumPage" onClick={() => logFeatureClick({ userId, featureName: 'forums', screen: 'navbar' })}>פורומים</Link>
-            <span>|</span>
+            <span>    </span>  <span>    </span> 
             <Link to="/courses" onClick={() => logFeatureClick({ userId, featureName: 'courses', screen: 'navbar' })}>קורסים</Link>
-            <span>|</span>
+            <span>    </span>  <span>    </span> 
             <Link to="/jobs" onClick={() => logFeatureClick({ userId, featureName: 'jobs', screen: 'navbar' })}>משרות</Link>
             {user?.role === 'manager' && (
               <>
-                <span>|</span>
+                <span>   </span>  <span>    </span> 
                 <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
               </>
             )}
-             <span>|</span>
-            <button onClick={handleLogout}>התנתק</button>
           </>
         ) : (
           <>
             <Link to="/login">התחברות</Link>
-            <span>|</span>
+            <span>    </span> 
             <Link to="/">דף הבית</Link>
-            <span>|</span>
+            <span>    </span>
             <Link to="/about">אודות</Link>
           </>
         )}
         </div>
+        <span>    </span>
+       
       </nav>
-
+      <button onClick={handleLogout} style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 ,color: "white" }}>התנתק</button>
+      <ProfileMenu />
       <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
         <ForumSocket />
         <ForumMessageSocket />
