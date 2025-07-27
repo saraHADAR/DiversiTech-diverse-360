@@ -13,6 +13,8 @@ import ForumMessages from "features/forumMessage/components/forumMessage";
 import { Button } from "@mui/material";
 import { jwtDecode } from "jwt-decode";
 import { useAddScreenAnalyticsMutation } from "../../admin/analyticsApi";
+import { ForumMessage } from "features/forumMessage/forumMessageTypes";
+import ThreadMessages from "features/ThreadMessages/ThreadMessages";
 
 interface CustomJwtPayload {
   role: string;
@@ -25,7 +27,7 @@ export default function ForumPage() {
   const [markViewed] = useMarkForumViewedMutation();
   const [addAnalytics] = useAddScreenAnalyticsMutation();
   const enterTimeRef = useRef(Date.now());
-
+const [selectedForumMessage, setSelectedForumMessage] = useState<ForumMessage | null>(null);
   // קריאת טוקן ופענוח
   const token = localStorage.getItem("token");
   let userRole: string | null = null,
@@ -88,6 +90,12 @@ export default function ForumPage() {
       }
     }
   };
+  const hendelOpenTreadMassage = async (ForumMessage: ForumMessage) => {
+    setSelectedForumMessage(ForumMessage);
+  }
+const hendelcloseTreadMassage = async () => {
+    setSelectedForumMessage(null);
+  }
 
   return (
     <div
@@ -164,6 +172,7 @@ export default function ForumPage() {
           <DisplayAllForums
             onSelectForum={handleSelectForum}
             userAcademicCycleId={userAcademicCycleId}
+            onClose={()=>(hendelcloseTreadMassage())}
           />
         </div>
 
@@ -178,7 +187,7 @@ export default function ForumPage() {
           }}
         >
           {selectedForum ? (
-            <ForumMessages forum={selectedForum} />
+            <ForumMessages forum={selectedForum} onSelectForumMessage={hendelOpenTreadMassage}/>
           ) : (
             <div
               style={{
@@ -280,6 +289,20 @@ export default function ForumPage() {
 
               <AddForum />
             </div>
+          </div>
+        )}
+        {selectedForumMessage && (
+          <div
+            style={{
+              flex: 2,
+              display: "flex",
+              flexDirection: "column",
+              backgroundColor: "#f0f0f5",
+              color: "#222",
+              overflow: "hidden",
+            }}
+          >
+            <ThreadMessages forumMessage={selectedForumMessage} onClose={()=>(hendelcloseTreadMassage())}/>
           </div>
         )}
       </div>

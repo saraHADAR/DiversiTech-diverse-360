@@ -13,45 +13,46 @@ import { Forum } from "../../forum/forumTypes";
 import ForumCard from "../../forum/components/ForumCard"
 import { backdropClasses } from "@mui/material";
 import LinkPreview from "./LinkPreview";
+import { ForumMessage } from "../forumMessageTypes";
+import { MessageSquareMore } from "lucide-react";
 
 
 
 interface ForumMessagesProps {
-  forum: Forum;
+  forum: Forum
+  onSelectForumMessage: (ForumMessage: ForumMessage) => void;
 }
 
-
-
-export default function ForumMessages({ forum }: ForumMessagesProps) {
+export default function ForumMessages({ forum, onSelectForumMessage }: ForumMessagesProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-const user = useSelector((state: RootState) => state.auth.user);
-const [over, setOver]=useState(false);
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [over, setOver] = useState(false);
 
- useEffect(() => {
-const handleClickOutside = (e: MouseEvent) => {
-  const target = e.target as HTMLElement;
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
 
-  // בדיקה אם נלחץ בתוך דיאלוג של MUI
-  const isInMuiDialog = target.closest(".MuiDialog-root");
-  if (isInMuiDialog) return;
+      // בדיקה אם נלחץ בתוך דיאלוג של MUI
+      const isInMuiDialog = target.closest(".MuiDialog-root");
+      if (isInMuiDialog) return;
 
-  if (cardRef.current && !cardRef.current.contains(target)) {
-    setShowOptions(false);
-  }
-};
+      if (cardRef.current && !cardRef.current.contains(target)) {
+        setShowOptions(false);
+      }
+    };
 
 
-  if (showOptions) {
-    document.addEventListener("mousedown", handleClickOutside);
-  }
+    if (showOptions) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
 
-  return () => {
-    document.removeEventListener("mousedown", handleClickOutside);
-  };
-}, [showOptions]);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showOptions]);
 
 
 
@@ -79,7 +80,7 @@ const handleClickOutside = (e: MouseEvent) => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { data: users = [] } = useGetAllUsersQuery();
 
-  const option =()=>{
+  const option = () => {
     setShowOptions((prev) => !prev);
   }
 
@@ -87,6 +88,10 @@ const handleClickOutside = (e: MouseEvent) => {
     const user = users.find((u) => u.id === id);
     return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
   };
+  const openTread = (msg: ForumMessage) => {
+    onSelectForumMessage(msg)
+  }
+
 
   const {
     data: messages = [],
@@ -109,7 +114,7 @@ const handleClickOutside = (e: MouseEvent) => {
   if (error) return <p>שגיאה בטעינת ההודעות</p>;
 
   return (
-    <div   style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
       <div
         style={{
           padding: "1rem",
@@ -122,32 +127,32 @@ const handleClickOutside = (e: MouseEvent) => {
           boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
         }}
       >
-        <div ref={cardRef} style={{ backgroundColor: over||showOptions?"#d1d1d1":"transparent",padding:"10px", borderRadius:"8px" ,textAlign:"center"}}>
-       <h2
-  style={{ margin: 0, cursor: "pointer"}}
-  onClick={option}
-      onMouseEnter={() => setOver(true)}
-      onMouseLeave={() => setOver(false)}
->
-  {forum.title}▼
-  <p style={{ margin: 0, fontSize:"15px" }}>{forum.description}</p>
-</h2>
-        
-        {showOptions && (
-          <div
-          style={{
-            position: "absolute",
-            right: "70%",
-            zIndex: 20,
-            background: "white",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-            borderRadius: "20px",
-          }}
-        >
-    <ForumCard forum={forum} user={user!}  />
-  </div>
-)}
-</div>
+        <div ref={cardRef} style={{ backgroundColor: over || showOptions ? "#d1d1d1" : "transparent", padding: "10px", borderRadius: "8px", textAlign: "center" }}>
+          <h2
+            style={{ margin: 0, cursor: "pointer" }}
+            onClick={option}
+            onMouseEnter={() => setOver(true)}
+            onMouseLeave={() => setOver(false)}
+          >
+            {forum.title}▼
+            <p style={{ margin: 0, fontSize: "15px" }}>{forum.description}</p>
+          </h2>
+
+          {showOptions && (
+            <div
+              style={{
+                position: "absolute",
+                right: "70%",
+                zIndex: 20,
+                background: "white",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                borderRadius: "20px",
+              }}
+            >
+              <ForumCard forum={forum} user={user!} />
+            </div>
+          )}
+        </div>
       </div>
 
       <div
@@ -180,7 +185,7 @@ const handleClickOutside = (e: MouseEvent) => {
 
             const urlMatch = msg.content?.match(/https?:\/\/[^\s<"]+/);
             const previewUrl = urlMatch?.[0];
-            
+
             return (
               <div
                 key={msg.id}
@@ -271,33 +276,98 @@ const handleClickOutside = (e: MouseEvent) => {
                           }}
                           dangerouslySetInnerHTML={{ __html: msg.content }}
                         />
-                                  
+
                       )}
-                          {previewUrl && <LinkPreview url={previewUrl} />}
-                          {msg.file_url && msg.file_name && (
-                      <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
-                    )}
+                      {previewUrl && <LinkPreview url={previewUrl} />}
+                      {msg.file_url && msg.file_name && (
+                        <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
+                      )}
+                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1)&&(
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "-20px",
+                            right: "80%",
+                            transform: "translateX(50%)",
+                            //width: "80px",
+                            backgroundColor: "white",
+                            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                            borderRadius: "8px",
+                            padding: "0.3rem 0.6rem",
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: "0.5rem",
+                            zIndex: 10,
+
+                          }}
+                        >
+                          <div
+                            onClick={() => openTread(msg)}
+                            style={{
+                              marginTop: "4px",
+                              cursor: "pointer",
+                              fontSize: "0.9rem"
+                            }}>
+                            <MessageSquareMore size={20} />
+                          </div>
+
+                        </div>)}
+                      {!isOwnMessage && index === arr.length - 1 && (
+                        <button
+                          onClick={() => openTread(msg)}
+                          style={{
+                            marginTop: "8px",
+                            padding: "6px 12px",
+                            backgroundColor: "transparent",
+                            // border: "1px solid #007bff",
+                            borderRadius: "15px",
+                            color: "#007bff",
+                            cursor: "pointer",
+                            fontSize: "0.9rem",
+                            transition: "all 0.2s ease",
+                          }}
+                          onMouseOver={(e) => {
+                            e.currentTarget.style.backgroundColor = "#007bff";
+                            e.currentTarget.style.color = "white";
+                          }}
+                          onMouseOut={(e) => {
+                            e.currentTarget.style.backgroundColor = "transparent";
+                            e.currentTarget.style.color = "#007bff";
+                          }}
+                        >
+                          ◞שליחת תשובה
+                        </button>
+                      )}
+
 
                       {isOwnMessage && hoveredMessageId === msg.id && editingMessageId !== msg.id && (
                         <div
                           style={{
                             position: "absolute",
-                          top: "-20px", 
-                          left: "80%",
-                          transform: "translateX(-50%)",
-                          width: "80px",
-                          backgroundColor: "white",
-                          boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                          borderRadius: "8px",
-                          padding: "0.3rem 0.6rem",
-                          display: "flex",
-                          justifyContent: "center",
-                          gap: "0.5rem",
-                          zIndex: 10,
-                       
+                            top: "-20px",
+                            left: "80%",
+                            transform: "translateX(-50%)",
+                            width: "80px",
+                            backgroundColor: "white",
+                            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                            borderRadius: "8px",
+                            padding: "0.3rem 0.6rem",
+                            display: "flex",
+                            justifyContent: "center",
+                            gap: "0.5rem",
+                            zIndex: 10,
+
                           }}
                         >
                           <MessageActions message={msg} onUpdateDone={refetch} setEditing={() => setEditingMessageId(msg.id)} />
+                          <div
+                            onClick={() => openTread(msg)}
+                            style={{
+                              marginTop: "4px",
+                            }}
+                          >
+                            <MessageSquareMore size={20} />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -336,4 +406,3 @@ const handleClickOutside = (e: MouseEvent) => {
 
 
 
-                     

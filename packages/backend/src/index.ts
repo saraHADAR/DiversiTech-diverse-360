@@ -127,7 +127,7 @@ import app from './app';
 import { createServer } from "http";
 import { Server, Socket } from "socket.io";
 import AuthEventRoute from './routes/AuthEventRoute';
-
+import ThreadMessagesRoutes from './routes/ThreadMessagesRoutes';
 const PORT = process.env.PORT || 3001;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 dotenv.config();
@@ -172,6 +172,7 @@ app.use('/api/courses', coursesRouter);
 app.use('/courses', coursesRouter);
 app.use('/api/forums', forumRoute);
 app.use('/api/messages', forumMessageRouter);
+app.use('/api/thread-messages', ThreadMessagesRoutes);
 app.use('/api/users', userRouter);
 app.use('/courses', coursesRouter);
 app.use('/api/projects', projectRoutes);

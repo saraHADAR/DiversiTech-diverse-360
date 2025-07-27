@@ -17,6 +17,7 @@ import { log } from "node:console";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
+   onClose: () => void;
 }
 interface CustomJwtPayload {
   role: string;
@@ -27,6 +28,7 @@ const LIMIT = 20;
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
+   onClose,
 }) => {
   const [forums, setForums] = useState<Forum[]>([]);
   const [offset, setOffset] = useState(0);
@@ -106,6 +108,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   };
 
   const handleForumClick = async (forum: Forum) => {
+    onClose();
     if (!userId) return;
     const now = new Date().toISOString();
     try {
