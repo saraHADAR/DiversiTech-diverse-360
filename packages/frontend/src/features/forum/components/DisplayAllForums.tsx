@@ -96,10 +96,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
         return { forum, forumView, hasUnread, lastActivity };
       })
-      .sort((a, b) => {
-        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
-        return b.lastActivity - a.lastActivity;
-      });
+      .sort((a, b) => b.lastActivity - a.lastActivity);
   }, [forums, searchTerm, forumViews, userId]);
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
