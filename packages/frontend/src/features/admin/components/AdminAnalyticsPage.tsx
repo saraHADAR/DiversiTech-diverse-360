@@ -2,11 +2,17 @@ import React, { useState } from 'react';
 import { Box, Button, Stack, Typography, Paper } from '@mui/material';
 import { Assessment } from '@mui/icons-material';
 import CompactAnalyticsPopup from './ScreenAnalyticsChart';
-import FeatureClicksPopup from './FeatureClicksPopup'; // ← הקומפוננטה החדשה שהכנת
+import FeatureClicksPopup from './FeatureClicksPopup';
+import AuthEventPopup from './AuthEventPopup';
 
 const AdminAnalyticsPage = () => {
   const [openScreenPopup, setOpenScreenPopup] = useState(false);
   const [openFeaturePopup, setOpenFeaturePopup] = useState(false);
+console.log('AdminAnalyticsPage rendered base 1');
+  const [openAuthPopup, setOpenAuthPopup] = useState(false);
+  console.log('AdminAnalyticsPage rendered base 2');
+
+
 
   return (
     <Box sx={{ p: 4 }}>
@@ -69,10 +75,31 @@ const AdminAnalyticsPage = () => {
         >
           📊 הצג לחיצות בפיצ'רים
         </Button>
+
+        <Button
+  variant="contained"
+  onClick={() => setOpenAuthPopup(true)}
+  sx={{
+    bgcolor: '#f59e0b',
+    color: 'white',
+    '&:hover': {
+      bgcolor: '#d97706',
+    },
+    borderRadius: 2,
+    textTransform: 'none',
+    fontWeight: 500,
+    px: 3,
+    py: 1,
+  }}
+>
+  📈 ניתוח התחברויות / התנתקויות
+</Button>
       </Stack>
 
       <CompactAnalyticsPopup open={openScreenPopup} onClose={() => setOpenScreenPopup(false)} />
       <FeatureClicksPopup open={openFeaturePopup} onClose={() => setOpenFeaturePopup(false)} />
+   <AuthEventPopup open={openAuthPopup} onClose={() => setOpenAuthPopup(false)} />
+
     </Box>
   );
 };

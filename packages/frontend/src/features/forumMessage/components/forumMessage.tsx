@@ -9,19 +9,51 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../app/store";
 import FilePreviewMessage from "./FilePreviewMessage";
 import MessageActions from "./MessageActions";
+import { Forum } from "../../forum/forumTypes";
+import ForumCard from "../../forum/components/ForumCard"
+import { backdropClasses } from "@mui/material";
 import LinkPreview from "./LinkPreview";
 
+
+
 interface ForumMessagesProps {
-  forum: {
-    id: string;
-    title: string;
-    description: string;
-  };
+  forum: Forum;
 }
 
+
+
 export default function ForumMessages({ forum }: ForumMessagesProps) {
+  const [showOptions, setShowOptions] = useState(false);
   const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+const user = useSelector((state: RootState) => state.auth.user);
+const [over, setOver]=useState(false);
+
+ useEffect(() => {
+const handleClickOutside = (e: MouseEvent) => {
+  const target = e.target as HTMLElement;
+
+  // בדיקה אם נלחץ בתוך דיאלוג של MUI
+  const isInMuiDialog = target.closest(".MuiDialog-root");
+  if (isInMuiDialog) return;
+
+  if (cardRef.current && !cardRef.current.contains(target)) {
+    setShowOptions(false);
+  }
+};
+
+
+  if (showOptions) {
+    document.addEventListener("mousedown", handleClickOutside);
+  }
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, [showOptions]);
+
+
 
   useEffect(() => {
     if (forum?.id) {
@@ -46,6 +78,10 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { data: users = [] } = useGetAllUsersQuery();
+
+  const option =()=>{
+    setShowOptions((prev) => !prev);
+  }
 
   const getSenderName = (id: string): string => {
     const user = users.find((u) => u.id === id);
@@ -73,11 +109,11 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
   if (error) return <p>שגיאה בטעינת ההודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+    <div   style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
       <div
         style={{
           padding: "1rem",
-          height: "70px",
+          height: "100px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -86,8 +122,32 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
           boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
         }}
       >
-        <h2 style={{ margin: 0 }}>{forum.title}</h2>
-        <p style={{ margin: 0 }}>{forum.description}</p>
+        <div ref={cardRef} style={{ backgroundColor: over||showOptions?"#d1d1d1":"transparent",padding:"10px", borderRadius:"8px" ,textAlign:"center"}}>
+       <h2
+  style={{ margin: 0, cursor: "pointer"}}
+  onClick={option}
+      onMouseEnter={() => setOver(true)}
+      onMouseLeave={() => setOver(false)}
+>
+  {forum.title}▼
+  <p style={{ margin: 0, fontSize:"15px" }}>{forum.description}</p>
+</h2>
+        
+        {showOptions && (
+          <div
+          style={{
+            position: "absolute",
+            right: "70%",
+            zIndex: 20,
+            background: "white",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            borderRadius: "20px",
+          }}
+        >
+    <ForumCard forum={forum} user={user!}  />
+  </div>
+)}
+</div>
       </div>
 
       <div
@@ -117,8 +177,10 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
 
             const groupWithPrevious = isSameSender && timeDiff < 60000;
             const marginTop = !groupWithPrevious ? "1rem" : "0.25rem";
+
             const urlMatch = msg.content?.match(/https?:\/\/[^\s<"]+/);
             const previewUrl = urlMatch?.[0];
+            
             return (
               <div
                 key={msg.id}
@@ -209,9 +271,10 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
                           }}
                           dangerouslySetInnerHTML={{ __html: msg.content }}
                         />
+                                  
                       )}
-                       {previewUrl && <LinkPreview url={previewUrl} />}
-                                          {msg.file_url && msg.file_name && (
+                          {previewUrl && <LinkPreview url={previewUrl} />}
+                          {msg.file_url && msg.file_name && (
                       <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
                     )}
 
@@ -270,3 +333,7 @@ export default function ForumMessages({ forum }: ForumMessagesProps) {
     </div>
   );
 }
+
+
+
+                     

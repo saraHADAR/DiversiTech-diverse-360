@@ -15,6 +15,7 @@ export interface Message {
 export interface Forum {
   id: string;
   title: string;
+  icon: string;
   description: string;
   created_by_user_id: string;
   created_at: string;

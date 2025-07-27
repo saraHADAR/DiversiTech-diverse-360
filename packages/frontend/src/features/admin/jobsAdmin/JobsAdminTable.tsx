@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { IconButton, Tooltip, Chip } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
@@ -10,6 +9,7 @@ import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
 import Card from '../../../globalComponents/ui/Card';
 import DeleteJobDialog from './DeleteJobDialog';
+import SmartMatchingResults from '../SmartMatchingResults';
 
 const JobsAdminCards: React.FC = () => {
   const {
@@ -25,6 +25,7 @@ const JobsAdminCards: React.FC = () => {
   const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [jobIdToDelete, setJobIdToDelete] = useState<string | null>(null);
+  const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null); // ✅ הוספה
 
   const handleOpenDeleteDialog = (jobId: string) => {
     setJobIdToDelete(jobId);
@@ -113,6 +114,7 @@ const JobsAdminCards: React.FC = () => {
                   paddingTop: '10px',
                   display: 'flex',
                   justifyContent: 'space-between',
+                  gap: '4px'
                 }}
               >
                 <Tooltip title="עריכה">
@@ -139,6 +141,7 @@ const JobsAdminCards: React.FC = () => {
                     <DeleteIcon />
                   </IconButton>
                 </Tooltip>
+
                 <Tooltip title="צפייה במועמדות">
                   <IconButton
                     onClick={() => console.log('צפייה במועמדות', job.id)}
@@ -149,6 +152,18 @@ const JobsAdminCards: React.FC = () => {
                     }}
                   >
                     <VisibilityIcon />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="התאמה חכמה עם AI">
+                  <IconButton
+                    onClick={() => setSelectedJobForMatch(job)}
+                    style={{
+                      color: '#6c757d',
+                      backgroundColor: '#f0f0f0',
+                      borderRadius: '8px',
+                    }}
+                  >
+                    🤖
                   </IconButton>
                 </Tooltip>
               </div>
@@ -170,8 +185,15 @@ const JobsAdminCards: React.FC = () => {
         open={deleteDialogOpen}
         jobId={jobIdToDelete}
         onClose={handleCloseDeleteDialog}
-        afterDelete={() => {}}
+        afterDelete={() => { }}
       />
+
+      {selectedJobForMatch && (
+        <SmartMatchingResults
+          jobId={selectedJobForMatch.id}
+          onClose={() => setSelectedJobForMatch(null)}
+        />
+      )}
     </>
   );
 };

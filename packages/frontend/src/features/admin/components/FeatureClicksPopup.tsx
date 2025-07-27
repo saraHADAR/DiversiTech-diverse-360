@@ -27,12 +27,9 @@ import {
   CartesianGrid,
   Legend,
 } from 'recharts';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../../config/supabaseConfig';
+import { useGetAllUsersQuery } from 'features/users/usersApi';
 
-const supabase = createClient(
-  process.env.REACT_APP_SUPABASE_URL!,
-  process.env.REACT_APP_SUPABASE_ANON_KEY!
-);
 
 type FeatureClickRecord = { feature_name: string; clicks_count: number };
 type UserClickRecord = { user_id: string; clicks_count: number };
@@ -51,6 +48,15 @@ const FeatureClicksPopup = ({ open, onClose }: Props) => {
   const [userData, setUserData] = useState<UserClickRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>('features_bar');
+
+  // שליפת כל המשתמשים
+  const { data: users = [] } = useGetAllUsersQuery();
+
+  // פונקציה למציאת שם משתמש לפי id
+  const getUserName = (id: string) => {
+    const user = users.find(u => u.id === id);
+    return user ? `${user.firstName} ${user.lastName}` : id;
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -145,11 +151,11 @@ const FeatureClicksPopup = ({ open, onClose }: Props) => {
                   <Pie
                     data={data}
                     dataKey="clicks_count"
-                    nameKey={dataKeyName}
+                    nameKey={isFeature ? 'feature_name' : undefined}
+                    label={isFeature ? undefined : (entry) => getUserName(entry.user_id)}
                     cx="50%"
                     cy="50%"
                     outerRadius={140}
-                    label
                   >
                     {data.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -161,7 +167,7 @@ const FeatureClicksPopup = ({ open, onClose }: Props) => {
               ) : (
                 <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey={dataKeyName} />
+                  <XAxis dataKey={isFeature ? 'feature_name' : (item) => getUserName(item.user_id)} />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
                   <Legend />
@@ -180,7 +186,7 @@ const FeatureClicksPopup = ({ open, onClose }: Props) => {
                 {data.map((item, index) => (
                   <Chip
                     key={index}
-                    label={`${(item as any)[dataKeyName]}: ${item.clicks_count}`}
+                    label={`${isFeature ? (item as any)[dataKeyName] : getUserName((item as any).user_id)}: ${item.clicks_count}`}
                     sx={{
                       bgcolor: COLORS[index % COLORS.length],
                       color: 'white',
