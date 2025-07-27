@@ -27,6 +27,21 @@ const AdminPage = () => {
 
   return (
     <div style={{ marginTop: "50px" }}>
+      {/* רקע עם תמונת הניווט */}
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "65px",
+          backgroundImage: "url('/images/nav.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          zIndex: 999,
+        }}
+      />
       <nav style={navStyle}>
         <NavLink
           to="jobs"
