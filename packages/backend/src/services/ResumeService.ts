@@ -26,7 +26,10 @@ export const handleUpload = async (req: Request) => {
   // העלאה ל-storage
   await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
   // ניתוח הטקסט מתוך הקובץ
-  const text = await parseResumeText(file.buffer);
+  if (!file.mimetype) {
+  throw new Error("File mimetype is missing");
+}
+  const text = await parseResumeText(file.buffer, file.mimetype);
   // יצירת embedding
   const embeddingRaw = await generateEmbedding(text);
   // לוג ראשון לפני המרה

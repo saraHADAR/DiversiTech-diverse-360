@@ -17,16 +17,17 @@ import { log } from "node:console";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
+   onClose: () => void;
 }
 interface CustomJwtPayload {
   role: string;
   userId: string;
 }
 
-const LIMIT = 20;
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
+   onClose,
 }) => {
   const [forums, setForums] = useState<Forum[]>([]);
   const [offset, setOffset] = useState(0);
@@ -34,6 +35,11 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const { data: users = [] } = useGetAllUsersQuery();
+
+  const [limit, setLimit] = useState(() => {
+    const saved = localStorage.getItem("forumLimit");
+    return saved ? parseInt(saved) : 20;
+  });
 
 
   const token = localStorage.getItem("token");
@@ -54,24 +60,48 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   useEffect(() => {
     setOffset(0);
     if (!userId || !userRole) return;
-    trigger({ limit: LIMIT, offset: 0, userId: userId, userRole: userRole });
-  }, [trigger, userId, userRole]);
+    trigger({ limit: limit, offset: 0, userId: userId, userRole: userRole });
+  }, [trigger, userId, userRole,limit]);
 
-  useEffect(() => {
-    if (pageData?.data) {
-      setForums((prev) => {
-        const newForums = pageData.data.filter(
-          (forum) => !prev.some((f) => f.id === forum.id)
-        );
-        return [...prev, ...newForums];
+  // useEffect(() => {
+  //   if (pageData?.data) {
+  //     setForums((prev) => {
+  //       const newForums = pageData.data.filter(
+  //         (forum) => !prev.some((f) => f.id === forum.id)
+  //       );
+  //       return [...prev, ...newForums];
+  //     });
+  //     setTotalCount(pageData.total);
+  //   }
+  // }, [pageData]);
+useEffect(() => {
+  if (pageData?.data) {
+    setForums((prev) => {
+      const updated = pageData.data.map((incomingForum) => {
+        const existing = prev.find((f) => f.id === incomingForum.id);
+        return existing ? { ...existing, ...incomingForum } : incomingForum;
       });
-      setTotalCount(pageData.total);
-    }
-  }, [pageData]);
+
+      const merged = [
+        ...updated,
+        ...prev.filter((f) => !updated.some((u) => u.id === f.id)),
+      ];
+
+      return merged;
+    });
+  }
+}, [pageData]);
 
   useEffect(() => {
     if (userRole === "manager") setIsAdmin(true);
   }, [userRole]);
+useEffect(() => {
+  localStorage.setItem("forumLimit", limit.toString());
+}, [limit]);
+
+useEffect(() => {
+  localStorage.setItem("forumOffset", offset.toString());
+}, [offset]);
 
 
   const enriched = useMemo(() => {
@@ -96,10 +126,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
         return { forum, forumView, hasUnread, lastActivity };
       })
-      .sort((a, b) => {
-        if (a.hasUnread !== b.hasUnread) return a.hasUnread ? -1 : 1;
-        return b.lastActivity - a.lastActivity;
-      });
+      .sort((a, b) => b.lastActivity - a.lastActivity);
   }, [forums, searchTerm, forumViews, userId]);
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
@@ -109,6 +136,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   };
 
   const handleForumClick = async (forum: Forum) => {
+    onClose();
     if (!userId) return;
     const now = new Date().toISOString();
     try {
@@ -127,10 +155,10 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   };
 
   const handleLoadMore = () => {
-    const newOffset = offset + LIMIT;
+    const newOffset = offset + limit;
     setOffset(newOffset);
     if (!userId || !userRole) return;
-    trigger({ limit: LIMIT, offset: newOffset, userId: userId, userRole: userRole });
+    trigger({ limit: limit, offset: newOffset, userId: userId, userRole: userRole });
   };
 
 

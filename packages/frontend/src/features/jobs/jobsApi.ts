@@ -87,4 +87,5 @@ export const {
   useLazyGetFilteredJobsQuery,
   useGetMatchingCandidatesQuery,
 } = jobApiSlice;
+
 export default jobApiSlice;

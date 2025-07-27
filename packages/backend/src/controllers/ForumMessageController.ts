@@ -13,6 +13,7 @@ function sanitizeFileNameForPath(filename: string): string {
  * Controller for handling forum message operations.
  * This controller provides endpoints to add, delete, update, and retrieve forum messages.
 */
+
 export const addForumMessage = async (req: Request, res: Response) => {
   try {
     const { forum_id, sender_id, content } = req.body;
@@ -28,13 +29,14 @@ export const addForumMessage = async (req: Request, res: Response) => {
       console.log("📁 שם מתוקן:", decodedName);
 
       file_name = decodedName;
-      const file_type = file.mimetype;
+      file_type = file.mimetype;
 
       const cleanName = sanitizeFileNameForPath(decodedName);
       const filePath = `forum-files/${Date.now()}-${cleanName}`;
       const uploadResult = await uploadFile('forum-uploads', filePath, file.buffer, file.mimetype);
-
+      console.log(uploadResult) 
       file_url = `${process.env.SUPABASE_URL}/storage/v1/object/public/forum-uploads/${filePath}`;
+
     }
 
     const newMessage = await forumMessageService.addForumMessage({
@@ -46,6 +48,7 @@ export const addForumMessage = async (req: Request, res: Response) => {
       file_type,
       sent_at: new Date().toISOString(),
     });
+    io.emit("newMessage", newMessage);
 
     res.status(201).json(newMessage);
 
@@ -63,7 +66,7 @@ export const deleteForumMessage = async (req: Request, res: Response) => {
     await forumMessageService.deleteForumMessage(req.params.id);
 
     if (deletedMessage) {
-      io.to(deletedMessage.forum_id).emit("messageDeleted", { id: deletedMessage.id });
+      io.emit("messageDeleted", { id: deletedMessage.id, forum_id: deletedMessage.forum_id });
     }
 
     res.status(204).send();
@@ -116,7 +119,7 @@ export const updateForumMessage = async (req: Request, res: Response) => {
     res.json(updatedForum);
 
     if (updatedForum?.forum_id) {
-      io.to(updatedForum.forum_id).emit("messageUpdated", updatedForum);
+      io.emit("messageUpdated", updatedForum);
     }
   } catch (error) {
     res.status(500).json({ error: 'Failed to update forum message' });
@@ -146,6 +149,7 @@ export const uploadAudio = async (req: Request, res: Response) => {
       file_type,
       sent_at: new Date().toISOString(),
     });
+    io.emit("newMessage", newMessage)
     res.status(201).json(newMessage);
     console.log("🎤 קובץ:", req.file);
     console.log("📨 נתוני גוף הבקשה:", req.body);
