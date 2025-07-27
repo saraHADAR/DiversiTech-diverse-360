@@ -529,78 +529,85 @@ const VideoReveal = () => {
               direction: "rtl",
             }}
           >
-            {CommentsByCourse?.slice().reverse().map((comment) => {
-              const isCurrentUser = comment.user_name === user?.first_name;
-              const isHovered = hoveredCommentId === comment.id;
+            {CommentsByCourse
+              ?.slice()
+              .sort((a, b) => {
+                const aDate = new Date(a.created_at || '').getTime();
+                const bDate = new Date(b.created_at || '').getTime();
+                return bDate - aDate;
+              })
+              .map((comment) => {
+                const isCurrentUser = comment.user_name === user?.first_name;
+                const isHovered = hoveredCommentId === comment.id;
 
-              return (
-                <div
-                  key={comment.id}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: isCurrentUser ? "flex-end" : "flex-start",
-                    marginBottom: "1.5rem",
-                    paddingLeft: isCurrentUser ? "20px" : "0",
-                    paddingRight: !isCurrentUser ? "20px" : "0",
-                    position: "relative",
-                  }}
-                  onMouseEnter={() => setHoveredCommentId(comment.id!)}
-                  onMouseLeave={() => setHoveredCommentId(null)}
-                >
-                  {/* אייקון מחיקה שמופיע מעל הבועה */}
-                  {isCurrentUser && isHovered && (
+                return (
+                  <div
+                    key={comment.id}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: isCurrentUser ? "flex-end" : "flex-start",
+                      marginBottom: "1.5rem",
+                      paddingLeft: isCurrentUser ? "20px" : "0",
+                      paddingRight: !isCurrentUser ? "20px" : "0",
+                      position: "relative",
+                    }}
+                    onMouseEnter={() => setHoveredCommentId(comment.id!)}
+                    onMouseLeave={() => setHoveredCommentId(null)}
+                  >
+                    {/* אייקון מחיקה שמופיע מעל הבועה */}
+                    {isCurrentUser && isHovered && (
+                      <div
+                        onClick={() => handleDeleteComment(comment.id!)}
+                        style={{
+                          position: "absolute",
+                          top: "-24px",
+                          left: "2",
+                          cursor: "pointer",
+                          zIndex: 10,
+                          borderRadius: "50%",
+                          padding: 4,
+                        }}
+                        title="מחק תגובה"
+                      >
+                        <Trash2 size={16} color="gray" />
+                      </div>
+                    )}
+
                     <div
-                      onClick={() => handleDeleteComment(comment.id!)}
                       style={{
-                        position: "absolute",
-                        top: "-24px",
-                        left: "2",
-                        cursor: "pointer",
-                        zIndex: 10,
-                        borderRadius: "50%",
-                        padding: 4,
+                        fontWeight: "bold",
+                        color: "#333",
+                        alignSelf: isCurrentUser ? "flex-end" : "flex-start",
                       }}
-                      title="מחק תגובה"
                     >
-                      <Trash2 size={16} color="gray" />
+                      {comment.user_name}
                     </div>
-                  )}
-
-                  <div
-                    style={{
-                      fontWeight: "bold",
-                      color: "#333",
-                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
-                    }}
-                  >
-                    {comment.user_name}
+                    <div
+                      style={{
+                        backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
+                        padding: "0.8rem 1rem",
+                        borderRadius: 16,
+                        wordBreak: "break-word",
+                        whiteSpace: "normal",
+                        overflowWrap: "break-word"
+                      }}
+                    >
+                      {comment.text}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.8rem",
+                        color: "#777",
+                        marginTop: "4px",
+                        alignSelf: isCurrentUser ? "flex-end" : "flex-start",
+                      }}
+                    >
+                      {comment.created_at ? formatDate(comment.created_at) : ""}
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      backgroundColor: isCurrentUser ? "#d1ecf1" : "#f1f1f1",
-                      padding: "0.8rem 1rem",
-                      borderRadius: 16,
-                      wordBreak: "break-word",
-                      whiteSpace: "normal",
-                      overflowWrap: "break-word"
-                    }}
-                  >
-                    {comment.text}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.8rem",
-                      color: "#777",
-                      marginTop: "4px",
-                      alignSelf: isCurrentUser ? "flex-end" : "flex-start",
-                    }}
-                  >
-                    {comment.created_at ? formatDate(comment.created_at) : ""}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
 
           {/* שורת הקלדה בתחתית */}

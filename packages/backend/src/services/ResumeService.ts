@@ -1,65 +1,58 @@
 import { Request } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../config/supabaseConfig';
-import { uploadFile, downloadFile, deleteFile } from './supabaseUploadIntoStorageService';
+import { uploadFile, deleteFile, downloadFile } from './supabaseUploadIntoStorageService';
 import { Resume } from '../models/ResumeModel';
-
+import { log } from 'node:console';
+import { generateEmbedding } from "../services/embeddingService";
+import { parseResumeText } from './resumeParserService';
+import { OpenAI } from "openai";
 const BUCKET_NAME = 'user-files-uploads';
-
-const validateUploadRequest = (req: Request) => {
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_KEY,
+});
+function isNumberArray(arr: any): arr is number[] {
+  return Array.isArray(arr) && arr.every(num => typeof num === 'number');
+}
+export const handleUpload = async (req: Request) => {
   const file = req.file;
   const jobId = req.body.job_id;
   if (!file || !jobId) {
     throw new Error("חסר קובץ או מזהה משרה");
   }
-  return { file, jobId };
-};
-
-const generateResumeMetadata = (file: Express.Multer.File, jobId: string) => {
   const fileId = uuidv4();
   const extension = file.originalname.split('.').pop();
   const filePath = `resumes/${jobId}/${fileId}.${extension}`;
-  return { fileId, filePath };
-};
-
-const saveResumeToDatabase = async (resume: Resume) => {
-  const { error } = await supabase.from('resumes').insert([resume]);
-  if (error) {
-    console.error("❌ שגיאה בהכנסת הנתונים לטבלה:", error);
-    throw new Error("שמירת פרטי הקובץ נכשלה");
+  // העלאה ל-storage
+  await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
+  // ניתוח הטקסט מתוך הקובץ
+  const text = await parseResumeText(file.buffer);
+  // יצירת embedding
+  const embeddingRaw = await generateEmbedding(text);
+  // לוג ראשון לפני המרה
+  log("Raw embedding from generateEmbedding:", embeddingRaw);
+  // המרה אם צריך (מחרוזת JSON => מערך)
+  const embedding = typeof embeddingRaw === 'string' ? JSON.parse(embeddingRaw) : embeddingRaw;
+  // בדיקת טיפוס מערך מספרים
+  if (!isNumberArray(embedding)) {
+    throw new Error('Embedding חייב להיות מערך של מספרים בלבד');
   }
-};
-
-export const handleUpload = async (req: Request) => {
-
-  const { file, jobId } = validateUploadRequest(req);
-  const { fileId, filePath } = generateResumeMetadata(file, jobId);
-
-  try {
-    await uploadFile(BUCKET_NAME, filePath, file.buffer, file.mimetype);
-  } 
-  catch (e) {
-    console.error("❌ שגיאה בהעלאת הקובץ ל־Storage:", e);
-    throw new Error("העלאת הקובץ נכשלה");
-  }
-
+  log("Validated embedding length:", embedding.length);
   const newResume: Resume = {
     id: fileId,
     job_id: jobId,
     file_path: filePath,
     uploaded_at: new Date().toISOString(),
+    embedding,
   };
-
-  await saveResumeToDatabase(newResume);
-
+  const { error } = await supabase.from('resumes').insert([newResume]);
+  if (error) throw error;
   return { file_path: filePath };
 };
-
 export const handleDelete = async (filePath: string) => {
   if (!filePath) throw new Error("לא נשלח path");
   await deleteFile(BUCKET_NAME, filePath);
 };
-
 export const handleDownload = async (filePath: string) => {
   if (!filePath) throw new Error("לא נשלח path");
   return await downloadFile(BUCKET_NAME, filePath);

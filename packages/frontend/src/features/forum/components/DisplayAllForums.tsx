@@ -32,12 +32,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [offset, setOffset] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [editingForumId, setEditingForumId] = useState<string | null>(null);
-  const [deleteForumId, setDeleteForumId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
-
-  const navigate = useNavigate();
   const { data: users = [] } = useGetAllUsersQuery();
 
 
@@ -49,7 +44,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userRole = decoded.role;
     userId = decoded.userId;
   }
-  
+
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] = useLazyGetAllForumsQuery();
   const { data: forumViews = [], isLoading: loadingViews, refetch } =
     useGetViewedForumViewsByUserQuery(userId ?? "", { skip: !userId });
@@ -60,7 +55,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     setOffset(0);
     if (!userId || !userRole) return;
     trigger({ limit: LIMIT, offset: 0, userId: userId, userRole: userRole });
-  }, [trigger, userId,userRole]);
+  }, [trigger, userId, userRole]);
 
   useEffect(() => {
     if (pageData?.data) {
@@ -78,8 +73,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     if (userRole === "manager") setIsAdmin(true);
   }, [userRole]);
 
-  const forumToEdit = forums.find((f) => f.id === editingForumId) ?? null;
-  const forumToDelete = forums.find((f) => f.id === deleteForumId) ?? null;
 
   const enriched = useMemo(() => {
     return forums
@@ -111,6 +104,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
 
   if (loadingPage || loadingViews) return <p>טוען פורומים…</p>;
   if (pageError) return <p>שגיאה בטעינת פורומים</p>;
+  const shortenText = (text: string) => {
+    return text.length > 20 ? text.slice(0, 16) + "..." : text;
+  };
 
   const handleForumClick = async (forum: Forum) => {
     if (!userId) return;
@@ -134,15 +130,10 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     const newOffset = offset + LIMIT;
     setOffset(newOffset);
     if (!userId || !userRole) return;
-    trigger({ limit: LIMIT, offset: newOffset, userId: userId,userRole: userRole });
+    trigger({ limit: LIMIT, offset: newOffset, userId: userId, userRole: userRole });
   };
 
-  const handleEditClick = (id: string) => setEditingForumId(id);
-  const handleDeleteClick = (id: string) => setDeleteForumId(id);
-  const handleEditCancel = () => setEditingForumId(null);
-  const handleDeleteCancel = () => setDeleteForumId(null);
-  const handleDropdownToggle = (index: number) =>
-    setOpenDropdownIndex(openDropdownIndex === index ? null : index);
+
 
   return (
     <div>
@@ -186,47 +177,61 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           backgroundColor: "#f0f0f0",
         }}
       >
-        {enriched.map(({ forum, forumView, hasUnread }, idx) => (
-          <div key={forum.id} style={{ marginBottom: 20 }}>
-            <ForumCard
-              forum={forum}
-              forumView={forumView}
-              hasUnread={hasUnread}
-              onEditClick={() => handleEditClick(forum.id)}
-              onClick={() => handleForumClick(forum)}
-              onDeleteClick={() => handleDeleteClick(forum.id)}
-              onViewDetails={() => navigate(`/forums/${forum.id}`)}
-              isDropdownOpen={openDropdownIndex === idx}
-              onDropdownToggle={() => handleDropdownToggle(idx)}
-              getCreatererName={(id) => {
-                const u = users.find((x) => x.id === id);
-                return u ? `${u.firstName} ${u.lastName}` : "משתמש לא ידוע";
-              }}
-            />
+        {enriched.map(({ forum, hasUnread }) => (
+          <div
+            key={forum.id}
+            onClick={() => handleForumClick(forum)}
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              flexDirection: "column",
+              cursor: "pointer",
+              padding: "12px",
+              marginBottom: "10px",
+              backgroundColor: "#ffffff",
+              border: "1px solid #ccc",
+              borderRadius: "8px",
+              transition: "background-color 0.3s",
+              minHeight: "100px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  backgroundColor: "#f1f1f1",
+                  color: "#442063",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: "bold",
+                  fontSize: "16px",
+                  flexShrink: 0,
+                }}
+              >
+                {forum.icon}
+              </div>
+
+              <div>
+                <h3
+                  style={{
+                    fontWeight: hasUnread ? "bold" : "normal",
+                    margin: "0 0 5px",
+                    fontSize: "18px",
+                  }}
+                >
+                  {shortenText(forum.title)}
+                </h3>
+                <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
+                  {forum.description}
+                </p>
+              </div>
+            </div>
           </div>
         ))}
-
-        {editingForumId && forumToEdit && (
-          <Modal isOpen onClose={handleEditCancel}>
-            <EditForum
-              forum={forumToEdit}
-              onCancel={handleEditCancel}
-              onSave={handleEditCancel}
-              userAcademicCycleId={userAcademicCycleId}
-              currentUserId={userId!}
-              isAdmin={isAdmin}
-            />
-          </Modal>
-        )}
-
-        {deleteForumId && forumToDelete && (
-          <DeleteForm
-            forum={forumToDelete}
-            currentUserId={userId!}
-            isAdmin={isAdmin}
-            onsave={handleDeleteCancel}
-          />
-        )}
 
         {forums.length < totalCount && (
           <button onClick={handleLoadMore} style={{ marginTop: 10 }}>
@@ -235,7 +240,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
         )}
       </div>
     </div>
-  );
-};
 
+  )
+
+}
 export default DisplayAllForums;

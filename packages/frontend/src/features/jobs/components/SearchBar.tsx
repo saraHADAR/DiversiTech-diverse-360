@@ -1,54 +1,38 @@
-
-
 import React, { useEffect, useState } from "react";
-import { Job } from "../../../types/jobsTypes";
 import { Search } from "lucide-react";
+import { Job } from "../../../types/jobsTypes";
+import { useLazyGetFilteredJobsQuery } from "../jobsApi";
 
 interface SearchBarProps {
-  jobs: Job[];
   onSearchResults: (results: Job[]) => void;
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
-  const [notFound, setNotFound] = useState(false);
+const SearchBar: React.FC<SearchBarProps> = ({ onSearchResults }) => {
   const [userSearch, setUserSearch] = useState("");
   const [field, setField] = useState("");
   const [jobType, setJobType] = useState("");
   const [location, setLocation] = useState("");
   const [dateFrom, setDateFrom] = useState("");
+  const [notFound, setNotFound] = useState(false);
+  const [triggerFilteredJobs, { data, isLoading }] = useLazyGetFilteredJobsQuery();
 
   useEffect(() => {
-    const normalizedTerm = userSearch.trim().toLowerCase();
+    const dateFromFormatted = dateFrom ? dateFrom : undefined;
+    triggerFilteredJobs({
+      search: userSearch,
+      field,
+      jobType,
+      location,
+      ...(dateFromFormatted ? { dateFrom: dateFromFormatted } : {}),
+    });
+  }, [userSearch, field, jobType, location, dateFrom, triggerFilteredJobs]);
 
-    let filtered = [...jobs];
-
-    if (normalizedTerm) {
-      filtered = filtered.filter((job) =>
-        job.title.toLowerCase().includes(normalizedTerm)
-      );
+  useEffect(() => {
+    if (data) {
+      onSearchResults(data);
+      setNotFound(data.length === 0);
     }
-
-    if (field) {
-      filtered = filtered.filter((job) => job.description.includes(field));
-    }
-
-    if (jobType) {
-      filtered = filtered.filter((job) => job.requirements.includes(jobType));
-    }
-
-    if (location) {
-      filtered = filtered.filter((job) => job.location === location);
-    }
-
-    if (dateFrom) {
-      filtered = filtered.filter(
-        (job) => new Date(job.createdAt) >= new Date(dateFrom)
-      );
-    }
-
-    onSearchResults(filtered);
-    setNotFound(filtered.length === 0);
-  }, [userSearch, field, jobType, location, dateFrom, jobs, onSearchResults]);
+  }, [data, onSearchResults]);
 
   const resetFilters = () => {
     setUserSearch("");
@@ -159,23 +143,18 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
         className="searchbar-select"
       >
         <option value="">סוג משרה</option>
-        <option value="מלאה">משרה מלאה</option>
-        <option value="חלקית">משרה חלקית</option>
-        <option value="פרילנס">פרילנס</option>
+        <option value="מרחוק">מרחוק</option>
+        <option value="משרד">משרד</option>
+        <option value="היברידי">היברידי</option>
       </select>
 
-      <select
+      <input
+        type="text"
+        placeholder="עיר/מיקום..."
         value={location}
         onChange={(e) => setLocation(e.target.value)}
         className="searchbar-select"
-      >
-        <option value="">מיקום</option>
-        {Array.from(new Set(jobs.map((job) => job.location))).map((loc) => (
-          <option key={loc} value={loc}>
-            {loc}
-          </option>
-        ))}
-      </select>
+      />
 
       <input
         type="date"
@@ -188,11 +167,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ jobs, onSearchResults }) => {
         איפוס
       </button>
 
-      {notFound && (
-        <p className="searchbar-notfound">
-          לא נמצאו משרות מתאימות לפי הנתונים שהוזנו.
-        </p>
-      )}
+      {isLoading && <p>טוען משרות...</p>}
     </div>
   );
 };

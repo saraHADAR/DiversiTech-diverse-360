@@ -32,6 +32,42 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
   const [isHovered, setIsHovered] = React.useState(false);
   const [isHovered1, setIsHovered1] = React.useState(false);
 
+const editableRef = useRef<HTMLDivElement>(null);
+
+const contentEditableStyle: React.CSSProperties = {
+  width: "100%",
+  minHeight: "60px", // שורה אחת
+  maxHeight: "150px", // בערך 3 שורות
+  overflowY: "auto", // גלילה מעבר לזה
+  fontSize: "1rem",
+  fontFamily: "Arial, sans-serif",
+  padding: "0.5rem 1rem",
+  borderRadius: "18px",
+  border: "1px solid #ccc",
+  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.1)",
+  outline: "none",
+  backgroundColor: "rgba(0, 0, 0, 0)",
+  color: "#000",
+  lineHeight: "1.4",
+  whiteSpace: "pre-wrap", // חשוב: מאפשר ירידת שורה
+  wordBreak: "break-word", // מונע גלילה לצדדים
+overflowWrap: "break-word", // שובר מילים ארוכות
+
+
+};
+
+useEffect(() => {
+  if (editableRef.current && editableRef.current.innerHTML.trim() === "") {
+    editableRef.current.innerHTML = "<br>";
+  }
+}, []);
+
+
+useEffect(() => {
+  if (editableRef.current) {
+    editableRef.current.innerHTML = message.content;
+  }
+}, [message.content]);
 
 
   const handleDelete = async () => {
@@ -127,7 +163,7 @@ width:"50px", backgroundColor: "#f0f0f5", border: "2px solid purple",borderRadiu
   // ----- תצוגה של עריכה -----
 if (isEditingOnly) {
   const isSaveDisabled =
-    newContent.trim() === "" || newContent.trim() === message.content.trim();
+    newContent.replace(/<br\s*\/?>/gi, "").replace(/&nbsp;|\s/g, "").trim() === ""|| newContent.trim() === message.content.trim();
 
   return (
     <div
@@ -138,17 +174,19 @@ if (isEditingOnly) {
         maxWidth: "400px",
       }}
     >
-      <textarea
-        value={newContent}
-        onChange={(e) => setNewContent(e.target.value)}
-        rows={3}
-        style={textareaStyle}
-        placeholder="ערוך את ההודעה..."
-      />
+<div
+  contentEditable
+  ref={editableRef}
+  onInput={(e) => setNewContent(e.currentTarget.innerHTML)}
+  style={contentEditableStyle}
+/>
+
+
+
       <div
         style={{
           display: "flex",
-          justifyContent: "center",
+         justifyContent:"end",
           gap: "0.5rem",
         }}
       >
@@ -179,6 +217,7 @@ if (isEditingOnly) {
           style={{
             ...(!isHovered1
               ? {
+                
                   width: "50px",
                   backgroundColor: "white",
                   border: "2px solid purple",

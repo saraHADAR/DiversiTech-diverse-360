@@ -140,66 +140,6 @@ const CoursesPage = () => {
   const FilterSection = () => (
     <div style={{ direction: "rtl" }}>
       {/* Search Section for Mobile */}
-      {isMobile && (
-        <div style={{ marginBottom: "2rem" }}>
-          <h3 style={{ marginBottom: "1rem", textAlign: "center" }}>חיפוש</h3>
-          <div
-            style={{
-              backgroundColor: "white",
-              borderRadius: "10px",
-              display: "flex",
-              alignItems: "center",
-              padding: "0.5rem 1rem",
-              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-              marginBottom: "1rem",
-            }}
-          >
-            <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
-            <TextField
-              type="text"
-              value={query}
-              placeholder="חפש קורס לפי מילת מפתח..."
-              onChange={(e) => handleChange(e.target.value)}
-              variant="standard"
-              fullWidth
-              InputProps={{ disableUnderline: true }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearch();
-              }}
-            />
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
-            <Button
-              onClick={handleSearch}
-              variant="contained"
-              sx={{
-                backgroundColor: "#442063",
-                "&:hover": { backgroundColor: "#331a4a" },
-              }}
-            >
-              חיפוש
-            </Button>
-            <Button
-              onClick={handleReset}
-              variant="outlined"
-              sx={{
-                borderColor: "#442063",
-                color: "#442063",
-                "&:hover": {
-                  borderColor: "#331a4a",
-                  backgroundColor: "#f5f5f5",
-                },
-              }}
-            >
-              אפס
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {isMobile && (
-        <h3 style={{ marginBottom: "1rem", textAlign: "center" }}>סינון</h3>
-      )}
       {["נושא", "מרצה", "תאריך"].map((filterType, index) => (
         <Accordion
           key={index}
@@ -504,6 +444,61 @@ const CoursesPage = () => {
                 <CloseIcon />
               </IconButton>
               <div style={{ marginTop: "50px" }}>
+                {/* תיבת החיפוש במובייל - עכשיו כאן בראש Drawer */}
+                <div style={{ marginBottom: "2rem" }}>
+                  <h3 style={{ marginBottom: "1rem", textAlign: "center" }}>חיפוש</h3>
+                  <div
+                    style={{
+                      backgroundColor: "white",
+                      borderRadius: "10px",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: "0.5rem 1rem",
+                      boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <SearchIcon style={{ color: "#888", marginLeft: "0.5rem" }} />
+                    <TextField
+                      type="text"
+                      value={query}
+                      placeholder="חפש קורס לפי מילת מפתח..."
+                      onChange={(e) => handleChange(e.target.value)}
+                      variant="standard"
+                      fullWidth
+                      InputProps={{ disableUnderline: true }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleSearch();
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+                    <Button
+                      onClick={handleSearch}
+                      variant="contained"
+                      sx={{
+                        backgroundColor: "#442063",
+                        "&:hover": { backgroundColor: "#331a4a" },
+                      }}
+                    >
+                      חיפוש
+                    </Button>
+                    <Button
+                      onClick={handleReset}
+                      variant="outlined"
+                      sx={{
+                        borderColor: "#442063",
+                        color: "#442063",
+                        "&:hover": {
+                          borderColor: "#331a4a",
+                          backgroundColor: "#f5f5f5",
+                        },
+                      }}
+                    >
+                      אפס
+                    </Button>
+                  </div>
+                </div>
                 <FilterSection />
               </div>
             </Box>
