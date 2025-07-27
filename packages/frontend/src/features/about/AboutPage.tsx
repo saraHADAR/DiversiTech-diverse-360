@@ -285,6 +285,21 @@ const AboutPage: React.FC = () => {
           fontFamily: "'Heebo', sans-serif",
         }}
       >
+        {/* רקע נוסף עם תמונת הניווט */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "65px",
+            backgroundImage: "url('/images/nav.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            zIndex: 999,
+          }}
+        />
         <Stack
           className="about-page"
           sx={{
