@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
-import JobFilters from "./components/JobFilters";
+import SearchBar from "./components/SearchBar"; 
 import { Job } from "../../types/jobsTypes";
 import SavedJobsPage from "./components/addJobFicher/SavedJobsPage";
 import { Bookmark, Sparkles } from "lucide-react";
@@ -25,6 +25,10 @@ const JobPage: React.FC = () => {
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const location = useLocation();
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
+
   useEffect(() => {
     enterTimeRef.current = Date.now();
     return () => {
@@ -41,11 +45,21 @@ const JobPage: React.FC = () => {
 
   useEffect(() => {
     setFilteredJobs(allJobs);
+    setPage(1);
   }, [allJobs]);
+  
+  useEffect(() => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}, [page])
 
   const onSearchResults = useCallback((jobs: Job[]) => {
     setFilteredJobs(jobs);
+    setPage(1);
   }, []);
+
+  // Calculate paginated jobs
+  const paginatedJobs = filteredJobs.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  const hasNextPage = page * itemsPerPage < filteredJobs.length;
 
   return (
     <>
@@ -269,7 +283,6 @@ const JobPage: React.FC = () => {
       `}</style>
 
       <div className="jobpage-root">
-        {/* Header */}
         <div className="jobpage-header">
           <div className="jobpage-header-title-box">
             <h1 className="jobpage-title">לוח משרות לבוגרות DiversTech</h1>
@@ -295,7 +308,7 @@ const JobPage: React.FC = () => {
         {/* Main */}
         <div className="jobpage-main">
           <div className="jobpage-filters">
-            <JobFilters jobs={allJobs} onSearchResults={onSearchResults} />
+            <SearchBar onSearchResults={onSearchResults} />
           </div>
 
           <div className="jobpage-jobs-count-container">
@@ -307,7 +320,7 @@ const JobPage: React.FC = () => {
           </div>
 
           <div className="jobpage-jobs-grid">
-            {filteredJobs.map((job, index) => (
+            {paginatedJobs.map((job, index) => (
               <div
                 key={job.id}
                 className="jobpage-jobcard-wrapper"
@@ -316,6 +329,47 @@ const JobPage: React.FC = () => {
                 <JobCard job={job} />
               </div>
             ))}
+          </div>
+
+          {/* Pagination controls inline */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: 12,
+              margin: "1rem 0",
+              direction: "ltr",
+            }}
+          >
+            <button
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page === 1}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: page === 1 ? "#ccc" : "#442063",
+                color: "white",
+                border: "none",
+                borderRadius: 6,
+                cursor: page === 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              קודם
+            </button>
+            <span style={{ alignSelf: "center", fontWeight: "bold" }}>עמוד {page}</span>
+            <button
+              onClick={() => setPage((p) => (hasNextPage ? p + 1 : p))}
+              disabled={!hasNextPage}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: !hasNextPage ? "#ccc" : "#442063",
+                color: "white",
+                border: "none",
+                borderRadius: 6,
+                cursor: !hasNextPage ? "not-allowed" : "pointer",
+              }}
+            >
+              הבא
+            </button>
           </div>
 
           {filteredJobs.length === 0 && !isLoading && (
