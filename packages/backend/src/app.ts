@@ -18,7 +18,7 @@ import commentsRoute from './routes/CommentRout'
 import coverLetterRouter from './routes/coverLetterRoute';
 import linkPreviewRoutes from "./routes/linkPreviewRout";
 import analyticsRoute from './routes/ScreenTimeRoute';
-
+import ThreadMessagesRoutes from './routes/ThreadMessagesRoutes';
 const app: Express = express();
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
@@ -36,6 +36,7 @@ app.use("/jobs", jobRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/forums", forumRoute);
 app.use("/api/messages", forumMessageRouter);
+app.use('/api/thread-messages', ThreadMessagesRoutes);
 app.use("/api/users", userRouter);
 app.use("/api/info-carousel", informationCarouselRoute);
 app.use("/api/project-carousel", projectCarouselRoute);

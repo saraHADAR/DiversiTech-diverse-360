@@ -20,6 +20,7 @@ const apiSlice = createApi({
     "User",
     "AdminJob",
     "ForumMessage",
+    "ThreadMessages",
     "InfoCarousel",
     "ProjectCarousel",
     "LogoCarousel",
