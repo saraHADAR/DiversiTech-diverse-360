@@ -109,7 +109,6 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent }: Th
 
   const sendMessage = async () => {
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
-    debugger
     const formData = new FormData();
     formData.append("forumMessage_id", forumMessageId);
     formData.append("sender_id", user.id);
