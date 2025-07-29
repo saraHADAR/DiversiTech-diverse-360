@@ -37,7 +37,10 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+import JobDetailsPage from 'features/jobs/components/JobDetailsPage';
+import { ErrorModal } from 'rateLimiter/ErrorModal';
 import NotificationForm from 'features/notifications/components/NotificationForm';
+import { logAuthEvent } from 'features/auth/components/AuthEvent';
 
 function App() {
   const navigate = useNavigate();
@@ -135,6 +138,11 @@ function App() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:title" element={<VideoReveal />} />
           <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
+          <Route path="/jobs/:jobId" element={
+            <SavedJobsProvider userId={userId}>
+              <JobDetailsPage />
+            </SavedJobsProvider>
+          } />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/about" element={<AboutPage />} />
           {/* //added */}
@@ -171,6 +179,7 @@ function App() {
         </footer>
       )}
       <ToastContainer />
+      <ErrorModal />
     </>
 
   );
