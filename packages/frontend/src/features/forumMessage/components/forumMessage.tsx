@@ -129,15 +129,18 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
         }}
       >
         <div ref={cardRef} style={{ backgroundColor: over || showOptions ? "#d1d1d1" : "transparent", padding: "10px", borderRadius: "8px", textAlign: "center" }}>
-          <h2
-            style={{ margin: 0, cursor: "pointer" }}
+          <div
             onClick={option}
             onMouseEnter={() => setOver(true)}
             onMouseLeave={() => setOver(false)}
+            style={{ margin: 0, cursor: "pointer" }}
           >
-            {forum.title}▼
-            <p style={{ margin: 0, fontSize: "15px" }}>{forum.description}</p>
-          </h2>
+            <h2 style={{ margin: 0 }}>
+              {forum.title}▼
+            </h2>
+            <div style={{ fontSize: "15px" }}>{forum.description}</div>
+          </div>
+
 
           {showOptions && (
             <div
@@ -280,7 +283,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                       )}
                       {msg.ammuntOffThteadMessegase > 0 && (
                         <button
-                        onClick={() => openTread(msg)}
+                          onClick={() => openTread(msg)}
                           style={{
                             textAlign: "center",
                             marginTop: "8px",
@@ -292,13 +295,13 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                             fontSize: "0.9rem",
                             transition: "all 0.2s ease",
                           }}>
-                            ◞ {msg.ammuntOffThteadMessegase} תשובות
+                          ◞ {msg.ammuntOffThteadMessegase} תשובות
                         </button>)}
                       {previewUrl && <LinkPreview url={previewUrl} />}
                       {msg.file_url && msg.file_name && (
                         <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
                       )}
-                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1) &&(
+                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1) && (
                         <div
                           style={{
                             position: "absolute",
@@ -328,7 +331,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                           </div>
 
                         </div>)}
-                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase == 0  &&(
+                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase == 0 && (
                         <button
                           onClick={() => openTread(msg)}
                           style={{
