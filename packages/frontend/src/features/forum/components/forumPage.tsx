@@ -329,7 +329,6 @@ import ThreadMessages from "features/ThreadMessages/ThreadMessages";
 import { useParams } from "react-router-dom";//added
 import { useLazyGetAllForumsQuery } from "../fourmApi"; // path might vary
 
-
 interface CustomJwtPayload {
   role: string;
   userId: string;
