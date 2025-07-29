@@ -299,7 +299,7 @@ const JobPage: React.FC = () => {
       <div className="jobpage-root">
         <div className="jobpage-header">
           <div className="jobpage-header-title-box">
-            <h1 className="jobpage-title">לוח משרות לבוגרות DiversTech</h1>
+            <h1 className="jobpage-title">לוח משרות</h1>
             <p className="jobpage-subtitle">מצאי את המשרה הבאה שלך במקום אחד</p>
           </div>
 

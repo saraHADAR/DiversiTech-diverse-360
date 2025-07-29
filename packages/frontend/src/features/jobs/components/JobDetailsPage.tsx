@@ -73,6 +73,7 @@ const JobDetailsPage: React.FC = () => {
       await uploadResume(formData).unwrap();
       setUploadSuccess(true);
       console.log('קובץ קורות חיים הועלה בהצלחה');
+      alert('קובץ קורות חיים הועלה בהצלחה!'); // הודעה למשתמש
       
     } catch (err) {
       console.error(err);
@@ -291,30 +292,46 @@ const JobDetailsPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '15px', alignItems: 'center', marginTop: '15px' }}>
-            {/* כפתור הגשת קורות חיים - לחיצה עליו תפתח את מודאל ההתאמה */}
+
+{/* קובץ קורות חיים - בחירה והצגה */}
+          <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
+            <input 
+              type="file" 
+              accept=".pdf,.doc,.docx"
+              onChange={handleFileChange}
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+            />
             <button
-              onClick={() => setIsResumeMatchModalOpen(true)} // פותח את מודאל התאמת המשרות
+              onClick={() => fileInputRef.current?.click()}
               style={{
-                backgroundColor: projectPurple,
-                color: 'white',
-                border: 'none',
-                padding: '12px 25px',
+                backgroundColor: '#f1f5f9',
+                color: '#4b5563',
+                border: '1px solid #e5e7eb',
+                padding: '12px 20px',
                 borderRadius: '10px',
-                fontSize: '16px',
-                fontWeight: '600',
+                fontSize: '15px',
+                fontWeight: '500',
                 cursor: 'pointer',
-                display: 'flex',
+                transition: 'background-color 0.2s ease, transform 0.2s ease',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                transition: 'background-color 0.3s ease, transform 0.2s ease',
-                boxShadow: '0 4px 10px rgba(68,32,99,0.3)',
               }}
-              onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'}}
+              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
-              <Send size={20} />
-              הגשת קורות חיים
-            </button>
+בחר קובץ קו"ח            </button>
+            {selectedFile && (
+              <p style={{ marginTop: '0.5rem', color: '#333', fontSize: '0.9rem' }}>
+                קובץ נבחר: {selectedFile.name}
+              </p>
+            )}
+          </div>
+
+          <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
+    <Send size={20} />   שליחת קו"ח       
+</OutlinedPurpleButton>
 
             {/* כפתור לייק (שמור משרה) */}
             <button
@@ -359,43 +376,7 @@ const JobDetailsPage: React.FC = () => {
             כלי AI חכמים שיעזרו לכם לבדוק, לשפר ולהתכונן לתפקיד הבא שלכם.
           </p>
           
-          {/* קובץ קורות חיים - בחירה והצגה */}
-          <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
-            <input 
-              type="file" 
-              accept=".pdf,.doc,.docx"
-              onChange={handleFileChange}
-              ref={fileInputRef}
-              style={{ display: 'none' }}
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              style={{
-                backgroundColor: '#f1f5f9',
-                color: '#4b5563',
-                border: '1px solid #e5e7eb',
-                padding: '12px 20px',
-                borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease, transform 0.2s ease',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <UploadCloud size={18} color="#6b7280" />
-              בחר קובץ קורות חיים
-            </button>
-            {selectedFile && (
-              <p style={{ marginTop: '0.5rem', color: '#333', fontSize: '0.9rem' }}>
-                קובץ נבחר: {selectedFile.name}
-              </p>
-            )}
-          </div>
+          
 
           {/* כפתורי AI */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginTop: '10px' }}>
@@ -450,10 +431,6 @@ const JobDetailsPage: React.FC = () => {
               <Sparkles size={18} color="#6b7280" />
               {generateCoverLetterLoading ? 'כותב...' : 'כתיבת מכתב מקדים'}
             </button>
-
-            <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
-            העלאת קורות חיים✨
-          </OutlinedPurpleButton>
           </div>
           {error && (
             <p style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>{error}</p>
