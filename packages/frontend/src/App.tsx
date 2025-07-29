@@ -109,7 +109,7 @@ function App() {
             {user?.role === 'manager' && (
               <>
                 <span>   </span>  <span>    </span> 
-                <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
+                <Link to="/admin">ניהול</Link>
               </>
             )}
           </>
@@ -145,9 +145,6 @@ function App() {
           } />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/about" element={<AboutPage />} />
-          {/* //added */}
-          <Route path="/ForumPage/:forumTitle" element={<ForumPage />} />
-          {/* //added */}
           {/* <Route path="/profile" element={<ProfilePage />} /> */}
           {user?.role === "manager" && (
             <Route path="/admin" element={<AdminPage />}>

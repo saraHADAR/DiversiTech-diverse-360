@@ -29,9 +29,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   userAcademicCycleId,
   onClose,
 }) => {
-  //added
-  const navigate = useNavigate();
-  //added
   const [forums, setForums] = useState<Forum[]>([]);
   const [offset, setOffset] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -141,9 +138,6 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     return text.length > 20 ? text.slice(0, 16) + "..." : text;
   };
 
-  //added
-  //const navigate = useNavigate();
-  //added
   const handleForumClick = async (forum: Forum) => {
 
     setSelectedForumId(forum.id);
@@ -163,13 +157,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     } catch (e) {
       console.error("שגיאה בסימון כנצפה:", e);
     }
-    // onSelectForum(forum);  Took out
-    //added
-      const forumTitleEncoded = encodeURIComponent(forum.title);
-  navigate(`/ForumPage/${forumTitleEncoded}`);
-  //added
-};
- ;
+    onSelectForum(forum);
+  };
 
   const handleLoadMore = () => {
     const newOffset = offset + limit;
@@ -226,7 +215,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           }}
         >
           {enriched.map(({ forum, hasUnread }) => (
-            <div
+            <div key={forum.id}
               onClick={() => handleForumClick(forum)}
               onMouseEnter={() => setHoveredForumId(forum.id)}
               onMouseLeave={() => setHoveredForumId(null)}

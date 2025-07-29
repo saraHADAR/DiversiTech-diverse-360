@@ -27,6 +27,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
   }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
 
+
   const {
     data: threadMessages = [],
     isLoading,
