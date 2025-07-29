@@ -9,6 +9,8 @@ import { Edit, Trash2 } from "lucide-react";
 import{ useUpdateThreadMessageMutation,
   useDeleteThreadMessageMutation,} from "./ThreadMessagesApi";
 import { ThreadMessagesTypes } from "./ThreadMessagesTypes";
+import { useUpdateForumMessageMutation } from "features/forumMessage/forumMessageApi";
+
 interface MessageActionsProps {
   forumMessageId: string;
   ammuntOffThteadMessegase: number;
@@ -18,7 +20,7 @@ interface MessageActionsProps {
   isEditingOnly?: boolean;
   setAmmuontOffThteadMessegase :(ammunt:number) => void;
 }
-import { useUpdateForumMessageMutation } from "features/forumMessage/forumMessageApi";
+
 
 export default function ThreadMessagActions({
   forumMessageId,

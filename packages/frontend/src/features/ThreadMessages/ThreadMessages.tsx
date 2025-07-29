@@ -250,7 +250,6 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                         }}
 
 
-
                       >
                         <div dangerouslySetInnerHTML={{ __html: msg.content }} />
                         
@@ -283,7 +282,6 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           </div>
                         )}
                       </div>
-
 
                     </div>
 
