@@ -13,7 +13,7 @@ export const generateCoverLetterFromResume = async (
   const resumeText = await parseResumeText(buffer);
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4",
+    model: "gpt-3.5-turbo",
     messages: [
 
      
@@ -51,3 +51,26 @@ export const generateCoverLetterFromResume = async (
 
   return choice;
 };
+
+
+// import { OpenAI } from 'openai';
+// import { Job } from '../models/JobModel';
+// import { parseResumeText } from './pdfUtils';
+
+// const openai = new OpenAI({
+//   apiKey: process.env.OPENAI_KEY,
+// });
+
+// export const generateCoverLetterFromResume = async (
+//   buffer: Buffer,
+//   job: Job
+// ): Promise<string> => {
+//   const resumeText = await parseResumeText(buffer);
+
+// return `
+// בהתאם לדרישות המשרה ולניסיון המקצועי, המועמדת מביעה עניין רב בהצטרפות לחברה.
+// מגלה מחויבות ללמידה והתפתחות אישית, עם גישה מקצועית ואחריות גבוהה.
+// הכישורים שצוינו בקורות החיים תואמים את צורכי התפקיד.
+// מתרגשת מהאפשרות לתרום ולהשתלב בצוות העשייה.
+//   `.trim();
+// };

@@ -1,4 +1,5 @@
-import React, { useEffect, useState,useRef } from 'react';
+
+import React, { useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, Box, Typography, CardMedia
@@ -6,131 +7,75 @@ import {
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TipesItem } from '../../../../home/homeTypes';
-import {
-  tipesCarouselSchema,
-  TipesCarouselSchemaType
-} from '../../../../../schemas/tipesCarouselSchema';
+import { tipesCarouselSchema, TipesCarouselSchemaType } from '../../../../../schemas/tipesCarouselSchema';
 import {
   useCreateTipesCarouselMutation,
   useUpdateTipesCarouselMutation,
 } from '../../../../home/TipesCarouselApi';
-import { supabase } from '../../../../../config/supabaseConfig';
+import {supabase } from '../../../../../config/supabaseConfig';
 
-
-import ImageSourceDialog from '../ImageSourceDialog';
-import { useImagePicker } from '../useImagePicker';
-
-
+// ---------------------
+// Component Props
+// ---------------------
 type Props = {
   TipesItem?: TipesItem;
   onClose: () => void;
   onSuccess: () => void;
 };
 
-
 const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess }) => {
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [addTipes] = useCreateTipesCarouselMutation();
   const [updateTipes] = useUpdateTipesCarouselMutation();
-
-
-  const [imageDialogOpen, setImageDialogOpen] = useState(false);
-  const [supabaseDialogOpen, setSupabaseDialogOpen] = useState(false);
-  const [driveDialogOpen, setDriveDialogOpen] = useState(false);
-
-
-  const {
-    selectedFile,
-    fileInputRef,
-    handleFileChange,
-    pickFromComputer,
-    pickFromSupabase,
-    selectSupabaseImage,
-    supabaseImages,
-    loadingSupabaseImages,
-    pickFromDrive,
-    googleDriveImages,
-    selectDriveImage,
-    requestAccessToken,
-    accessToken
-  } = useImagePicker();
-
 
   const {
     register,
     handleSubmit,
     setValue,
-    reset,
     formState: { errors }
   } = useForm<TipesCarouselSchemaType>({
     resolver: zodResolver(tipesCarouselSchema),
     defaultValues: {
-      title: '',
-      description: '',
-      referenceLinkURL: '',
-      imageURL: undefined
+      title: TipesItem?.title || '',
+      description: TipesItem?.description || '',
+      referenceLinkURL: TipesItem?.referenceLinkURL || '',
+      imageURL: undefined,
     },
   });
 
+  const sanitizeFileName = (fileName: string): string => {
+  return fileName
+    .normalize('NFD')                      // מפרק תווים עם ניקוד
+    .replace(/[\u0300-\u036f]/g, '')      // מסיר ניקוד
+    .replace(/[^a-zA-Z0-9.-]/g, '_');    // מחליף תווים לא חוקיים ב־_
+};
 
-  useEffect(() => {
-    if (TipesItem) {
-      reset({
-        title: TipesItem.title,
-        description: TipesItem.description || '',
-        referenceLinkURL: TipesItem.referenceLinkURL || '',
-        imageURL: undefined
-      });
-    }
-  }, [TipesItem, reset]);
+const uploadImageToSupabase = async (file: File): Promise<string | null> => {
+  // משתמשים בשם נקי
+  const fileName = `${Date.now()}_${sanitizeFileName(file.name)}`;
 
+  const { data, error } = await supabase.storage
+    .from('images')
+    .upload(fileName, file);
+  if (error) {
+    console.error('שגיאה בהעלאת קובץ ל-Supabase:', error);
+    return null;
+  }
+  const { data: publicUrl } = supabase.storage
+    .from('images')
+    .getPublicUrl(fileName);
 
-
-  // סינכרון setValue עם selectedFile
-  useEffect(() => {
-    if (selectedFile) {
-      // setSelectedImageFile(selectedFile);
-      setValue('imageURL', selectedFile as any);
-    }
-  }, [selectedFile, setValue]);
-
-  // מניעת ריצה חוזרת של pickFromDrive עם useRef
-  const didLoadDriveRef = useRef(false);
-
-  useEffect(() => {
-    if (accessToken && !driveDialogOpen && !didLoadDriveRef.current) {
-      pickFromDrive();
-      setDriveDialogOpen(true);
-      didLoadDriveRef.current = true;
-    }
-  }, [accessToken, driveDialogOpen, pickFromDrive]);
-
-
-  const sanitizeFileName = (fileName: string): string =>
-    fileName.normalize('NFD').replace(/\u0300-\u036f/g, '').replace(/[^a-zA-Z0-9.-]/g, '_');
-
-
-  const uploadImageToSupabase = async (file: File): Promise<string | null> => {
-    const fileName = `${Date.now()}_${sanitizeFileName(file.name)}`;
-    const { error } = await supabase.storage.from('images').upload(fileName, file);
-    if (error) {
-      console.error('שגיאה בהעלאת קובץ ל-Supabase:', error);
-      return null;
-    }
-    const { data: publicUrl } = supabase.storage.from('images').getPublicUrl(fileName);
-    return publicUrl?.publicUrl || null;
-  };
-
+  return publicUrl?.publicUrl || null;
+};
 
   const onSubmit = async (data: TipesCarouselSchemaType) => {
     try {
       let imageURL = TipesItem?.imageURL || '';
-      if (selectedFile) {
-        const uploadedUrl = await uploadImageToSupabase(selectedFile);
+      if (selectedImageFile) {
+        const uploadedUrl = await uploadImageToSupabase(selectedImageFile);
         if (!uploadedUrl) throw new Error('העלאת התמונה נכשלה');
         imageURL = uploadedUrl;
       }
-
-
       const payload: TipesItem = {
         id: TipesItem?.id || '',
         title: data.title,
@@ -140,8 +85,6 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
         created_at: TipesItem?.created_at,
         updated_at: new Date().toISOString()
       };
-
-
       if (TipesItem) {
         await updateTipes(payload).unwrap();
       } else {
@@ -153,13 +96,6 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
       console.error(err);
     }
   };
-
-
-  const handleGoogleDriveClick = () => {
-    requestAccessToken();
-    setImageDialogOpen(false);
-  };
-
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
@@ -174,6 +110,7 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
             helperText={errors.title?.message}
             sx={{ mb: 2 }}
           />
+
           <TextField
             fullWidth
             label="תיאור"
@@ -184,6 +121,7 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
             rows={3}
             sx={{ mb: 2 }}
           />
+
           <TextField
             fullWidth
             label="קישור"
@@ -193,111 +131,29 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
             sx={{ mb: 2 }}
           />
 
-
           <Box sx={{ mb: 2 }}>
-            <Button onClick={() => setImageDialogOpen(true)}>בחר מקור תמונה</Button>
+            <Typography variant="body2">תמונה:</Typography>
             <input
               type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              style={{ display: 'none' }}
               accept="image/*"
-            />
-
-
-            <ImageSourceDialog
-              open={imageDialogOpen}
-              onClose={() => setImageDialogOpen(false)}
-              onPickFromComputer={() => {
-                pickFromComputer();
-                setImageDialogOpen(false);
-              }}
-              onPickFromDrive={handleGoogleDriveClick}
-              onPickFromSupabase={() => {
-                pickFromSupabase();
-                setImageDialogOpen(false);
-                setTimeout(() => setSupabaseDialogOpen(true), 30);
+              onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                setSelectedImageFile(file);
+                setValue('imageURL', file as any);
               }}
             />
 
-
-            <Dialog open={supabaseDialogOpen} onClose={() => setSupabaseDialogOpen(false)} fullWidth maxWidth="md">
-              <DialogTitle>בחר תמונה מתוך המאגר</DialogTitle>
-              <DialogContent>
-                {loadingSupabaseImages ? (
-                  <Typography>טוען תמונות...</Typography>
-                ) : (
-                  <Box display="grid" gridTemplateColumns="repeat(auto-fill, minmax(120px, 1fr))" gap={2} mt={2}>
-                    {supabaseImages.map((url) => (
-                      <img
-                        key={url}
-                        src={url}
-                        alt="supabase"
-                        style={{ width: '100%', cursor: 'pointer', borderRadius: 8 }}
-                        onClick={async () => {
-                          await selectSupabaseImage(url);
-                          setSupabaseDialogOpen(false);
-                        }}
-                      />
-                    ))}
-                  </Box>
-                )}
-              </DialogContent>
-            </Dialog>
-
-
-            <Dialog open={driveDialogOpen} onClose={() => setDriveDialogOpen(false)} fullWidth maxWidth="md">
-              <DialogTitle>בחר תמונה מ־Google Drive</DialogTitle>
-              <Box display="grid" gridTemplateColumns="repeat(auto-fill, minmax(120px, 1fr))" gap={2} mt={2}>
-                {googleDriveImages.map((file) => (
-                  file.thumbnailLink && (
-                    <Box
-                      key={file.id}
-                      onClick={async () => {
-                        await selectDriveImage(file.id, file.name);
-                        setDriveDialogOpen(false);
-                      }}
-                      sx={{
-                        cursor: 'pointer',
-                        borderRadius: 2,
-                        overflow: 'hidden',
-                        border: '1px solid #ccc',
-                        transition: 'transform 0.2s',
-                        '&:hover': {
-                          transform: 'scale(1.03)',
-                          boxShadow: 3,
-                        },
-                      }}
-                    >
-                      <img
-                        src={file.thumbnailLink}
-                        alt={file.name}
-                        style={{
-                          width: '100%',
-                          height: '100px',
-                          objectFit: 'cover',
-                          display: 'block'
-                        }}
-                      />
-                      <Typography variant="caption" sx={{ p: 1, textAlign: 'center', display: 'block' }}>
-                        {file.name}
-                      </Typography>
-                    </Box>
-                  )
-                ))}
-              </Box>
-            </Dialog>
-
-
-            {(selectedFile || TipesItem?.imageURL) && (
+            {(selectedImageFile || TipesItem?.imageURL) && (
               <Box sx={{ mt: 2 }}>
-                <Typography variant="body2">תמונה:</Typography>
+                <Typography variant="body2">
+                  {selectedImageFile ? 'תמונה שנבחרה:' : 'תמונה נוכחית:'}
+                </Typography>
                 <CardMedia
                   component="img"
                   height="200"
                   image={
-                    selectedFile
-                      ? URL.createObjectURL(selectedFile)
+                    selectedImageFile
+                      ? URL.createObjectURL(selectedImageFile)
                       : TipesItem?.imageURL || ''
                   }
                   alt={TipesItem?.title || 'תמונה'}
@@ -318,10 +174,4 @@ const EditTipesCarouselForm: React.FC<Props> = ({ TipesItem, onClose, onSuccess 
   );
 };
 
-
-export default EditTipesCarouselForm;
-
-
-
-
-
+export default EditTipesCarouselForm

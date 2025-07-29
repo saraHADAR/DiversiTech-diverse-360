@@ -6,9 +6,15 @@ import {
   useGenerateCoverLetterMutation,
   ResumeAnalysisResult, // ייבוא ה-interface המפורט
 } from '../resumeApi';
-
+import {User}from '../../users/usersTypes';
 import { useGetJobByIdQuery } from '../jobsApi';
 import CoverLetterModal from './CoverLetterModal';
+
+import { supabase } from '../../../config/supabaseConfig';
+
+
+
+
 import { Job } from '../../../types/jobsTypes'; // ייבוא Job interface
 import Card from '../../../globalComponents/ui/Card'; // ייבוא רכיב Card
 import OutlinedPurpleButton from '../../../globalComponents/ui/OutlinedPurpleButton'; // ייבוא כפתור מעוצב
@@ -36,8 +42,15 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
   const resultRef = useRef<HTMLDivElement>(null); // לגלגול אוטומטי
   const [generatingCoverLetter, setGeneratingCoverLetter] = useState(false);
   const [coverLetter, setCoverLetter] = useState<string | null>(null);
+
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userId, setUserId] = useState<string|null>(null);
+
   const [isCoverLetterModalOpen, setIsCoverLetterModalOpen] = useState(false); // שינוי שם למניעת בלבול
   const [matchedJobs, setMatchedJobs] = useState<Job[]>([]); 
+
+
 
   const [uploadResume] = useUploadResumeMutation();
   const [analyzeResume] = useAnalyzeResumeMutation();
@@ -62,6 +75,14 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
   const handleUploadClick = () => {
     fileInputRef.current?.click();
   };
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) setUserId(user.id);
+    };
+    fetchUser();
+  }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -175,7 +196,11 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
-      formData.append('job_id', currentJobId);
+
+      formData.append('job_id', id);
+      
+
+
 
       const res = await generateCoverLetter(formData).unwrap();
       setCoverLetter(res.content);
@@ -187,6 +212,7 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
 
     setGeneratingCoverLetter(false);
   };
+console.log({ isModalOpen, coverLetter });
 
   return (
     <div
@@ -362,10 +388,14 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
       {/* מודאל למכתב מקדים */}
       {isCoverLetterModalOpen && coverLetter && (
         <CoverLetterModal
+          
           content={coverLetter}
           onClose={() => setIsCoverLetterModalOpen(false)}
           onChange={(newContent) => setCoverLetter(newContent)}
-          jobTitle={job?.title || "מכתב מקדים"}
+          jobTitle={job?.title || 'מכתב מקדים'}
+          jobId={id}
+          userId={userId || ''}
+   
         />
       )}
     </div>

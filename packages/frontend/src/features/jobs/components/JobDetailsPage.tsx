@@ -543,6 +543,7 @@ const JobDetailsPage: React.FC = () => {
                 onClose={() => setIsCoverLetterModalOpen(false)}
                 onChange={(newContent) => setCoverLetterContent(newContent)}
                 jobTitle={job?.title || "מכתב מקדים"}
+                jobId= {job?.id || ""} // ID גנרי אם אין קשר למשרה
               />
             </div>
           </div>

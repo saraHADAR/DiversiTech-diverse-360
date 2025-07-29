@@ -10,7 +10,7 @@ export interface Job {
     workMode: string;
     skills_required?: string[]; // הפכנו לאופציונלי כי הוא ריק ב-DB
     experience_level?: 'Junior' | 'Mid-level' | 'Senior' | 'Any'; // הפכנו לאופציונלי כי הוא ריק ב-DB
-    link?: string; 
+    link?: string;
 }
 
 export interface JobCardProps {
@@ -19,9 +19,5 @@ export interface JobCardProps {
     onUploadCV: (job: Job, file: File) => void;
 }
 
-export interface CoverLetter {
-    title: string;
-    content: string;
-    jobId: string;
-    resumeFileName?: string;
-}
+
+
