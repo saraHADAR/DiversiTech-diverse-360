@@ -37,7 +37,10 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+import JobDetailsPage from 'features/jobs/components/JobDetailsPage';
+import { ErrorModal } from 'rateLimiter/ErrorModal';
 import NotificationForm from 'features/notifications/components/NotificationForm';
+import { logAuthEvent } from 'features/auth/components/AuthEvent';
 
 function App() {
   const navigate = useNavigate();
@@ -106,7 +109,7 @@ function App() {
             {user?.role === 'manager' && (
               <>
                 <span>   </span>  <span>    </span> 
-                <Link to="/admin" onClick={() => logFeatureClick({ userId, featureName: 'admin', screen: 'navbar' })}>ניהול</Link>
+                <Link to="/admin">ניהול</Link>
               </>
             )}
           </>
@@ -135,6 +138,11 @@ function App() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:title" element={<VideoReveal />} />
           <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
+          <Route path="/jobs/:jobId" element={
+            <SavedJobsProvider userId={userId}>
+              <JobDetailsPage />
+            </SavedJobsProvider>
+          } />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/about" element={<AboutPage />} />
           {/* <Route path="/profile" element={<ProfilePage />} /> */}
@@ -158,12 +166,17 @@ function App() {
       <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
       <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
       {/* פוטר מוצג רק אם לא בדף פורומים */}
-      {!(location.pathname === '/ForumPage' || location.pathname.startsWith('/forums')) && (
-        <footer>
+{!(
+  location.pathname === '/ForumPage' ||
+  location.pathname.startsWith('/ForumPage/') ||
+  location.pathname.startsWith('/forums')
+) && (
+          <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
       )}
       <ToastContainer />
+      <ErrorModal />
     </>
 
   );

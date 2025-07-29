@@ -17,7 +17,4 @@ router.post('/upload', upload.single('file'), handleFileUpload);
 router.delete('/:path', handleFileDelete);
 router.get('/:path', handleFileDownload);
 
-// יצירת מכתב מקדים
-
-
 export default router;
