@@ -215,7 +215,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
           }}
         >
           {enriched.map(({ forum, hasUnread }) => (
-            <div
+            <div key={forum.id}
               onClick={() => handleForumClick(forum)}
               onMouseEnter={() => setHoveredForumId(forum.id)}
               onMouseLeave={() => setHoveredForumId(null)}
