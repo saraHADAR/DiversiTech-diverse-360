@@ -44,10 +44,16 @@ const JobPage: React.FC = () => {
     };
   }, [location.pathname, userId, addAnalytics]);
 
-  useEffect(() => {
+ useEffect(() => {
+  const sameLength = filteredJobs.length === allJobs.length;
+  const sameContent = filteredJobs.every((job, i) => job.id === allJobs[i]?.id);
+
+  if (!sameLength || !sameContent) {
     setFilteredJobs(allJobs);
     setPage(1);
-  }, [allJobs]);
+  }
+}, [allJobs]);
+
  
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
