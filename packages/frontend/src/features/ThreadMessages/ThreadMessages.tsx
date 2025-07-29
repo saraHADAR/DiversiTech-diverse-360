@@ -6,6 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
 import { useGetAllThreadMessagesByForumMessageIdQuery } from "./ThreadMessagesApi";
 import ThreadMessageInput from "./ThreadMessagesInput";
+import LinkPreview from "../forumMessage/components/LinkPreview";
 
 interface ThreadMessagesProps {
   forumMessage: {
@@ -21,6 +22,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
+
   useEffect(() => {
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
   }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
@@ -242,6 +244,17 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                         }}
                         dangerouslySetInnerHTML={{ __html: msg.content }}
                       />
+                      {(() => {
+                        const urlMatch = msg.content.match(/https?:\/\/[^\s<]+/);
+                        if (urlMatch) {
+                          return (
+                            <div style={{ marginTop: "0.5rem", maxWidth: "350px" }}>
+                              <LinkPreview url={urlMatch[0]} />
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </div>
                 </div>
