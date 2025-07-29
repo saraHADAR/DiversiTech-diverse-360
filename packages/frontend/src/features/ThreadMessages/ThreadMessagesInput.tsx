@@ -1,4 +1,3 @@
-// ThreadMessageInput.tsx
 import { useState, useRef, useEffect } from "react";
 import { Send, Mic, Upload, Smile, Underline, Video } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -8,6 +7,15 @@ import EmojiPicker from "emoji-picker-react";
 import FilePreview from "../forumMessage/components/FilePreview";
 import { useAddThreadMessageMutation } from "features/ThreadMessages/ThreadMessagesApi";
 import { useUpdateForumMessageMutation } from "features/forumMessage/forumMessageApi";
+import LinkPreview from "../forumMessage/components/LinkPreview";
+
+export function linkifyHtml(text: string): string {
+  const urlRegex = /(\bhttps?:\/\/[^\s<]+)/g;
+  return text.replace(urlRegex, (url) => {
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" 
+    style="color:blue;text-decoration:underline;">${url}</a>`;
+  });
+}
 
 interface ThreadMessageInputProps {
   forumMessageId: string;
@@ -16,7 +24,7 @@ interface ThreadMessageInputProps {
   setAmmuontOffThteadMessegase: (ammunt: number) => void;
 }
 
-export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammuntOffThteadMessegase ,setAmmuontOffThteadMessegase}: ThreadMessageInputProps) {
+export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammuntOffThteadMessegase, setAmmuontOffThteadMessegase }: ThreadMessageInputProps) {
   const [messageHtml, setMessageHtml] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
@@ -110,23 +118,24 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammu
     }
   };
   useEffect(() => {
-  setAmmuntOffThteadMessegase2(ammuntOffThteadMessegase);
-}, [forumMessageId, ammuntOffThteadMessegase]);
+    setAmmuntOffThteadMessegase2(ammuntOffThteadMessegase);
+  }, [forumMessageId, ammuntOffThteadMessegase]);
 
   const handleUpdate = async () => {
-  const updatedAmmunt = ammuntOffThteadMessegase2 + 1;
-  setAmmuntOffThteadMessegase2(updatedAmmunt);
-  await updateForumMessage({ id: forumMessageId, ammuntOffThteadMessegase: updatedAmmunt });
-  setAmmuontOffThteadMessegase(updatedAmmunt);
-  console.log("עדכון מספר ההודעות המשורשרות בוצע בהצלחה",updatedAmmunt);
-};
+    const updatedAmmunt = ammuntOffThteadMessegase2 + 1;
+    setAmmuntOffThteadMessegase2(updatedAmmunt);
+    await updateForumMessage({ id: forumMessageId, ammuntOffThteadMessegase: updatedAmmunt });
+    setAmmuontOffThteadMessegase(updatedAmmunt);
+    console.log("עדכון מספר ההודעות המשוררות בוצע בהצלחה", updatedAmmunt);
+  };
 
   const sendMessage = async () => {
+    const htmlWithLinks = linkifyHtml(messageHtml);
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
     const formData = new FormData();
     formData.append("forumMessage_id", forumMessageId);
     formData.append("sender_id", user.id);
-    formData.append("content", messageHtml || "");
+    formData.append("content", htmlWithLinks || "");
     if (selectedFile) {
       formData.append("file", selectedFile);
     }
@@ -139,7 +148,7 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammu
         console.log(pair[0] + ": " + pair[1]);
       }
       await addThreadMessage(formData).unwrap();
-      console.log("הודעה משורשרת נשלחה בהצלחה");
+      console.log("הודעה משוררת נשלחה בהצלחה");
       handleUpdate();
       setMessageHtml("");
       contentRef.current!.innerHTML = "";
@@ -147,7 +156,7 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammu
       setFilePreview(null);
       onMessageSent?.();
     } catch (err) {
-      console.error("שגיאה בשליחת תגובה משורשרת:", err);
+      console.error("שגיאה בשליחת תגובה משוררת:", err);
       alert(JSON.stringify(err));
     }
   };
@@ -171,8 +180,15 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammu
     }
   };
 
-  const openGoogleMeet = () => {
-    window.open("https://meet.google.com/new", "_blank");
+  const openGoogleMeet = async () => {
+    const url = `https://meet.google.com/new`;
+
+    if (contentRef.current) {
+      contentRef.current.focus();
+      contentRef.current.innerHTML += url + "<br/>";
+      setMessageHtml(contentRef.current.innerHTML);
+      await sendMessage(); 
+    }
   };
 
   return (
@@ -209,7 +225,7 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammu
           <div style={{ display: "flex", alignItems: "flex-end", padding: "0.5rem 1rem", gap: "0.75rem" }}>
             <Mic size={18} />
             <Upload size={18} onClick={() => fileInputRef.current?.click()} style={{ cursor: "pointer" }} />
-            <Video size={18} onClick={openGoogleMeet} style={{ cursor: "pointer" }} />
+            <Video size={18} style={{ cursor: "pointer" }} onClick={openGoogleMeet} />
             <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: "none" }} />
             <span
               ref={emojiButtonRef}
