@@ -6,6 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
 import { useGetAllThreadMessagesByForumMessageIdQuery } from "./ThreadMessagesApi";
 import ThreadMessageInput from "./ThreadMessagesInput";
+import ThreadMessagActions from "./ThreadMessagActions";
 import LinkPreview from "../forumMessage/components/LinkPreview";
 
 interface ThreadMessagesProps {
@@ -21,12 +22,13 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   const { data: users = [] } = useGetAllUsersQuery();
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
 
   useEffect(() => {
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
   }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
-
 
   const {
     data: threadMessages = [],
@@ -116,6 +118,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
       >
         {/* הודעה מקורית */}
         <div
+
           style={{
             backgroundColor: "#ffffffff",
             padding: "1rem",
@@ -228,6 +231,8 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                       )}
 
                       <div
+                        onMouseEnter={() => setHoveredMessageId(msg.id)}
+                        onMouseLeave={() => setHoveredMessageId(null)}
                         style={{
                           backgroundColor: isOwnMessage ? "#e0f7fa" : "#ffffff",
                           color: "#000",
@@ -241,21 +246,47 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           fontSize: "1rem",
                           textAlign: "right",
                           direction: "rtl",
+                          position: "relative",
                         }}
-                        dangerouslySetInnerHTML={{ __html: msg.content }}
-                      />
-                      {(() => {
-                        const urlMatch = msg.content.match(/https?:\/\/[^\s<]+/);
-                        if (urlMatch) {
-                          return (
-                            <div style={{ marginTop: "0.5rem", maxWidth: "350px" }}>
-                              <LinkPreview url={urlMatch[0]} />
+
+
+
+                      >
+                        <div dangerouslySetInnerHTML={{ __html: msg.content }} />
+                        
+                          {isOwnMessage && hoveredMessageId === msg.id && editingMessageId !== msg.id && (
+                            <div
+                              style={{
+                                position: "absolute",
+                                top: "-20px",
+                                left: "80%",
+                                transform: "translateX(-50%)",
+                                width: "80px",
+                                backgroundColor: "white",
+                                boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                                borderRadius: "8px",
+                                padding: "0.3rem 0.6rem",
+                                display: "flex",
+                                justifyContent: "center",
+                                gap: "0.5rem",
+                                zIndex: 10,
+
+                              }}
+                            >
+                              <ThreadMessagActions forumMessageId={forumMessage.id} ammuntOffThteadMessegase={ammuntOffThteadMessegase2} message={msg} onUpdateDone={refetch} setEditing={() => setEditingMessageId(msg.id)} setAmmuontOffThteadMessegase={(ammunt) => {setAmmuntOffThteadMessegase2(ammunt);}} />
                             </div>
-                          );
-                        }
-                        return null;
-                      })()}
+                          )}
+                        
+                        {isOwnMessage && editingMessageId === msg.id && (
+                          <div style={{ marginTop: "0.5rem" }}>
+                            <ThreadMessagActions forumMessageId={forumMessage.id} ammuntOffThteadMessegase={ammuntOffThteadMessegase2} message={msg} onUpdateDone={() => { refetch(); setEditingMessageId(null); }} isEditingOnly setAmmuontOffThteadMessegase={(ammunt) => {setAmmuntOffThteadMessegase2(ammunt); }}/>
+                          </div>
+                        )}
+                      </div>
+
+
                     </div>
+
                   </div>
                 </div>
               );
@@ -270,7 +301,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
           handleDraftChange(forumMessage.id, "");
           refetch();
         }}
-        ammuntOffThteadMessegase={forumMessage.ammuntOffThteadMessegase}
+        ammuntOffThteadMessegase={ammuntOffThteadMessegase2}
         setAmmuontOffThteadMessegase={(ammunt) => {
           setAmmuntOffThteadMessegase2(ammunt);
         }}

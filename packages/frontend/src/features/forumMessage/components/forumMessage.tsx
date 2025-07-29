@@ -343,7 +343,9 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                       {msg.file_url && msg.file_name && (
                         <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
                       )}
-                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1) && (
+
+                      {!isOwnMessage && hoveredMessageId === msg.id && (msg.ammuntOffThteadMessegase > 0 ||!(index === arr.length - 1)) &&(
+
                         <div
                           style={{
                             position: "absolute",
