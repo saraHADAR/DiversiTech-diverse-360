@@ -188,6 +188,26 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
             const previewUrl = urlMatch?.[0];
 
             return (
+              <>
+            {msg.is_deleted ? (
+  <div
+    key={msg.id}
+    style={{
+      fontStyle: "italic",
+      color: "#888",
+      backgroundColor: "#eeededff",
+      borderRadius: "16px",
+      padding: "0.75rem 1rem",
+      fontSize: "0.95rem",
+      direction: "rtl",
+      maxWidth: "60%",
+      margin: "8px 36px 8px auto", // זה מצמיד לימין
+      textAlign: "right"
+    }}
+  >
+    ההודעה נמחקה על ידי המשתמש
+  </div>
+) : (
               <div
                 key={msg.id}
                 style={{
@@ -230,7 +250,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                   )}
 
                   <div style={{ display: "flex", flexDirection: "column", alignItems: isOwnMessage ? "flex-end" : "flex-start" }}>
-                    {!groupWithPrevious && (
+                    {!groupWithPrevious ? (
                       <div
                         style={{
                           fontSize: "0.75rem",
@@ -247,8 +267,29 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                             addSuffix: true,
                             locale: he,
                           })}
+                          {msg.is_Edited ? " • נערכה" : ""}
                         </span>
                       </div>
+                    ):(
+                      <div
+    style={{
+      fontSize: "0.75rem",
+      color: "#666",
+      marginBottom: "0.2rem",
+      display: "flex",
+      justifyContent: "flex-start",
+      gap: "5px",
+    }}
+  >
+    {msg.is_Edited && (
+      <span>
+        {formatDistanceToNow(new Date(msg.sent_at), {
+          addSuffix: true,
+          locale: he,
+        })} • נערכה
+      </span>
+    )}
+  </div>
                     )}
 
                     <div
@@ -259,6 +300,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                         width: "100%",
                       }}
                     >
+                      
                       {msg.content?.trim().replace(/<[^>]*>/g, "").length > 0 && (
                         <div
                           style={{
@@ -398,6 +440,10 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                   </div>
                 </div>
               </div>
+)}
+
+            </>
+
             );
           })}
 

@@ -2,6 +2,7 @@
 import { supabase } from '../config/supabaseConfig';
 import { ForumMessage } from '../models/ForumMessage';
 import { uploadFileToBucket } from './uploadService';
+import { deleteFileFromBucket } from './uploadService';
 
 export class ForumMessageService {
 
@@ -44,13 +45,27 @@ export class ForumMessageService {
   }
 
   //Deletes a forum message by its ID.
-  async deleteForumMessage(id: string): Promise<void> {
-    const { error } = await supabase
-      .from(this.tableName)
-      .delete()
-      .eq("id", id);
-    if (error) throw error;
-  }
+async deleteForumMessage(id: string): Promise<void> {
+const message = await this.getForumMessagesById(id);
+const fullUrl = message?.file_url;
+if (fullUrl?.includes("forum-message-audio")) {
+  const filePath = fullUrl?.split('/forum-message-audio/')[1]; 
+if (filePath) {
+  await deleteFileFromBucket('forum-message-audio', filePath);
+}
+}
+else{
+const filePath = fullUrl?.split('/forum-uploads/')[1]; 
+if (filePath) {
+  await deleteFileFromBucket('forum-uploads', filePath);
+}
+}
+  const { error } = await supabase
+    .from(this.tableName)
+    .update({ is_deleted: true })
+    .eq("id", id);
+  if (error) throw error;
+}
 
   // Retrieves all forum messages by forum ID.
   async getAllForumMessagesByForumId(forumId: string): Promise<ForumMessage[] | null> {
@@ -74,21 +89,20 @@ export class ForumMessageService {
   }
 
   // Updates a forum message by its ID.
-  async updateForumMessage(id: string, updates: Partial<ForumMessage>): Promise<ForumMessage> {
-    const { data, error } = await supabase
-      .from(this.tableName)
-      .update(updates)
-      .eq("id", id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
+async updateForumMessage(id: string, updates: Partial<ForumMessage>): Promise<ForumMessage> {
+  // הוסף את השדה is_edited עם הערך true
+  const updatedData = { ...updates, is_Edited: true };
 
-  async uploadAudioToSupabase(buffer: Buffer, originalName: string): Promise<string> {
+  const { data, error } = await supabase
+    .from(this.tableName)
+    .update(updatedData)
+    .eq("id", id)
+    .select()
+    .single();
 
-    return await uploadFileToBucket('forum-message-audio', buffer, originalName);
-  }
+  if (error) throw error;
+  return data;
+}
 }
 
 export const forumMessageService = new ForumMessageService();
