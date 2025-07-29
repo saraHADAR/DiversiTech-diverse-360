@@ -7,6 +7,7 @@ import he from "date-fns/locale/he";
 import { useGetAllThreadMessagesByForumMessageIdQuery } from "./ThreadMessagesApi";
 import ThreadMessageInput from "./ThreadMessagesInput";
 import ThreadMessagActions from "./ThreadMessagActions";
+import LinkPreview from "../forumMessage/components/LinkPreview";
 
 interface ThreadMessagesProps {
   forumMessage: {
@@ -24,6 +25,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   const [hoveredMessageId, setHoveredMessageId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
+
   useEffect(() => {
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
   }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
@@ -62,7 +64,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   if (error) return <p>שגיאה בטעינת הודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+  <div style={{ display: "flex", flexDirection: "column", height: "92vh", width: "100%" }}>
 
       <div
         style={{
@@ -142,7 +144,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
             fontSize: "0.9rem",
             transition: "all 0.2s ease",
           }}
-        >____________________________ {ammuntOffThteadMessegase2}  תשובות ____________________________</div>
+        >_______________ {ammuntOffThteadMessegase2}  תשובות   _______________</div>
 
         {/* תגובות */}
         {threadMessages.length === 0 ? (
@@ -191,7 +193,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           width: "36px",
                           height: "36px",
                           borderRadius: "50%",
-                          backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                          backgroundColor: !groupWithPrevious ? "#442063" : "transparent",
                           color: "#fff",
                           display: "flex",
                           alignItems: "center",
@@ -248,6 +250,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                         }}
 
 
+
                       >
                         <div dangerouslySetInnerHTML={{ __html: msg.content }} />
                         
@@ -280,6 +283,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           </div>
                         )}
                       </div>
+
 
                     </div>
 

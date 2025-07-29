@@ -1,72 +1,101 @@
 import React from "react";
+import CloseIcon from "@mui/icons-material/Close";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import GTranslateIcon from "@mui/icons-material/GTranslate";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
-
-import { printCoverLetter } from "../../../utils/printCoverLetter";
-
-
 interface CoverLetterModalProps {
   content: string;
   onClose: () => void;
   onChange: (newContent: string) => void;
   jobTitle: string;
 }
-
 const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
   content,
   onClose,
   onChange,
   jobTitle,
 }) => {
+  const handleCopy = () => {
+    navigator.clipboard.writeText(content);
+  };
   return (
     <div
       style={{
         position: "fixed",
-        top: "0",
-        right: "0",
-        bottom: "0",
-        left: "0",
-        backgroundColor: "rgba(0,0,0,0.4)",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        backgroundColor: "rgba(0, 0, 0, 0.4)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        zIndex: 999,
+        zIndex: 1000,
       }}
     >
       <div
         style={{
           backgroundColor: "white",
-          padding: "2rem",
           borderRadius: "12px",
-          width: "80%",
-          maxHeight: "80%",
+          width: "90%",
+          maxWidth: "800px",
+          maxHeight: "90vh",
           overflowY: "auto",
+          padding: "2rem",
+          position: "relative",
           direction: "rtl",
+          fontFamily: "Heebo, sans-serif",
         }}
       >
-        <h2 style={{ marginBottom: "1rem" }}>טיוטת מכתב מקדים</h2>
-        <textarea
-          value={content}
-          onChange={(e) => onChange(e.target.value)}
+        {/* כפתור סגירה */}
+        <button
+          onClick={onClose}
           style={{
-            width: "100%",
-            height: "200px",
-            padding: "1rem",
-            direction: "rtl",
-            fontSize: "16px",
-            lineHeight: "1.6",
-            marginBottom: "1rem",
+            position: "absolute",
+            top: "1rem",
+            left: "1rem",
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
           }}
-        />
-        <div style={{ display: "flex", gap: "1rem" }}>
-        <PrimaryButton onClick={() => printCoverLetter(content, jobTitle)}>
-  הדפס / תצוגה
-</PrimaryButton>
-
-          <PrimaryButton onClick={onClose}>סגור</PrimaryButton>
+          aria-label="סגור"
+        >
+          <CloseIcon style={{ color: "#000", fontSize: 28 }} />
+        </button>
+        {/* כותרת */}
+        <h2 style={{ textAlign: "center", marginBottom: "1rem", fontSize: "1.5rem", color: "#442063" }}>
+          הצעה למכתב מקדים
+        </h2>
+        {/* טקסט המכתב */}
+        <div
+          style={{
+            backgroundColor: "#F6F6F6",
+            borderRadius: "8px",
+            padding: "1rem",
+            whiteSpace: "pre-wrap",
+            textAlign: "right",
+            lineHeight: 1.6,
+            marginBottom: "1.5rem",
+          }}
+        >
+          {content}
+        </div>
+        {/* שורת כפתורים תחתונה - תרגום, העתקה */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "1rem",
+          }}
+        >
+          <PrimaryButton onClick={handleCopy}>
+            <ContentCopyIcon style={{ marginLeft: "0.5rem" }} />
+            העתקה
+          </PrimaryButton>
         </div>
       </div>
     </div>
   );
 };
-
 export default CoverLetterModal;

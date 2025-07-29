@@ -59,7 +59,6 @@ const [go3,setGo3]=useState(false)
 
     },
     closeButton: {
-
       marginTop: "1rem",
       background: "#442063",
       color: "#fff",

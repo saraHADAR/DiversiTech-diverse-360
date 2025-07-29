@@ -8,5 +8,7 @@ export interface ForumMessage {
   file_url: string | null;
   file_name?: string | null;
   ammuntOffThteadMessegase: number;
+   is_deleted: boolean;
+  is_Edited?: boolean;
 }
 
