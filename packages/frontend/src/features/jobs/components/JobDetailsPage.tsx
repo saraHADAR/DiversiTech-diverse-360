@@ -215,13 +215,29 @@ const JobDetailsPage: React.FC = () => {
   };
 
   return (
-    <div style={{
+    
+    <div
+     style={{
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
       fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
       direction: 'rtl',
       padding: '20px 0',
-    }}>
+    }}
+    >
+
+<div
+        style={{
+          backgroundImage: 'url("/images/home.png")',
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          marginTop: "-80px",
+          height: "200px",
+        }}
+      >
+  
+      </div>
+
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '60px' }}>
         {/* כפתור חזרה למשרות */}
         <button
