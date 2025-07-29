@@ -15,6 +15,9 @@ import { jwtDecode } from "jwt-decode";
 import { useAddScreenAnalyticsMutation } from "../../admin/analyticsApi";
 import { ForumMessage } from "features/forumMessage/forumMessageTypes";
 import ThreadMessages from "features/ThreadMessages/ThreadMessages";
+import { useParams } from "react-router-dom";//added
+import { useLazyGetAllForumsQuery } from "../fourmApi"; // path might vary
+
 
 interface CustomJwtPayload {
   role: string;
@@ -22,6 +25,9 @@ interface CustomJwtPayload {
 }
 
 export default function ForumPage() {
+ 
+  const { forumTitle } = useParams(); // get the title from the URL added
+const [getForums, { data: forumsData }] = useLazyGetAllForumsQuery();//added
   const [selectedForum, setSelectedForum] = useState<Forum | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [markViewed] = useMarkForumViewedMutation();
@@ -48,6 +54,20 @@ const [selectedForumMessage, setSelectedForumMessage] = useState<ForumMessage | 
     decodedUserId ?? "",
     { skip: !decodedUserId }
   );
+
+  //added
+  useEffect(() => {
+  if (forumTitle) {
+    getForums({
+      limit: 1000, // you can customize this
+      offset: 0,
+      userId: decodedUserId ?? "",
+      userRole: userRole ?? "",
+    });
+  }
+}, [forumTitle, decodedUserId, userRole, getForums]);
+
+//added
 
   useEffect(() => {
     enterTimeRef.current = Date.now();
@@ -96,6 +116,19 @@ const [selectedForumMessage, setSelectedForumMessage] = useState<ForumMessage | 
 const hendelcloseTreadMassage = async () => {
     setSelectedForumMessage(null);
   }
+
+  //added
+  useEffect(() => {
+  if (forumsData?.data && forumTitle) {
+    const match = forumsData.data.find(
+      (f) => f.title === decodeURIComponent(forumTitle)
+    );
+    if (match) {
+      setSelectedForum(match);
+    }
+  }
+}, [forumsData, forumTitle]);
+//added
 
   return (
     <div

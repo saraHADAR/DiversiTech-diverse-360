@@ -29,6 +29,9 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   userAcademicCycleId,
    onClose,
 }) => {
+  //added
+  const navigate = useNavigate();
+  //added
   const [forums, setForums] = useState<Forum[]>([]);
   const [offset, setOffset] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -135,6 +138,9 @@ useEffect(() => {
     return text.length > 20 ? text.slice(0, 16) + "..." : text;
   };
 
+  //added
+  //const navigate = useNavigate();
+  //added
   const handleForumClick = async (forum: Forum) => {
     onClose();
     if (!userId) return;
@@ -151,8 +157,13 @@ useEffect(() => {
     } catch (e) {
       console.error("שגיאה בסימון כנצפה:", e);
     }
-    onSelectForum(forum);
-  };
+    // onSelectForum(forum);  Took out
+    //added
+      const forumTitleEncoded = encodeURIComponent(forum.title);
+  navigate(`/ForumPage/${forumTitleEncoded}`);
+  //added
+};
+ ;
 
   const handleLoadMore = () => {
     const newOffset = offset + limit;
