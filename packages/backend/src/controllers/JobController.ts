@@ -152,6 +152,37 @@ export class JobController {
     }
   }
 
+  async getFilterJobs(req: Request, res: Response): Promise<void> {
+    try {
+      const { search, field, jobType, location, dateFrom } = req.query
+
+      const jobs: Job[] = await jobService.getFilteredJobs({
+        search: search as string,
+        field: field as string,
+        jobType: jobType as string,
+        location: location as string,
+        dateFrom: dateFrom as string,
+      })
+
+      res.status(200).json(jobs)
+    } catch (error: any) {
+      console.error("Error filtering jobs:", error)
+      res.status(500).json({ error: error.message || "Internal server error" })
+    }
+  }
+  async getJobsWithPagination(req: Request, res: Response): Promise<void> {
+    try {
+      const page = Number(req.query.page) || 0
+      const jobs: Job[] = await jobService.getJobsWithPagination(page)
+      res.status(200).json(jobs)
+    } catch (err: any) {
+      console.error('Error fetching jobs with pagination:', err)
+      res.status(500).json({ error: err.message || 'Internal server error' })
+    }
+  }
+
+
+
   // שליפת מועמדים מתאימים למשרה
   async getMatchingCandidates(req: Request, res: Response): Promise<void> {
     const jobId = req.params.id;
@@ -201,4 +232,5 @@ export class JobController {
   
     res.json(matches);
   }
-  }
+}
+

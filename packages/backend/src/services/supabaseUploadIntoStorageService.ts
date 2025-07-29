@@ -31,13 +31,10 @@ export const uploadFile = async (
       contentType,
       upsert: true,
     });
-
   if (error) {
     console.error("❌ Error uploading to Supabase Storage:", error);
     throw new Error(`Upload error: ${error.message}`);
   }
-
-  console.log("✅ File uploaded to Supabase Storage:", data);
   return data;
 };
 

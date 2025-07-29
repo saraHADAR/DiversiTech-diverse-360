@@ -26,7 +26,7 @@ const Demo: React.FC = () => {
     formData.append('file', renamedFile);
 
     try {
-      const response = await fetch('http://localhost:3000/files', {
+      const response = await fetch(`${process.env.REACT_APP_API_BASE}/files`, {
         method: 'POST',
         body: formData,
       });
@@ -50,9 +50,10 @@ const Demo: React.FC = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/files/${deletePath}`, {
+      const response = await fetch(`${process.env.REACT_APP_API_BASE}/files/${deletePath}`, {
         method: 'DELETE',
       });
+
 
       const result = await response.json();
 
@@ -72,10 +73,11 @@ const Demo: React.FC = () => {
       return;
     }
 
-    try {
-      const response = await fetch(`http://localhost:3000/files/${downloadPath}`, {
-        method: 'GET',
-      });
+   try {
+  const response = await fetch(`${process.env.REACT_APP_API_BASE}/files/${downloadPath}`, {
+    method: 'GET',
+  });
+
 
       if (!response.ok) {
         setMessage('Download failed.');

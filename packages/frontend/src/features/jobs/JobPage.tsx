@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useGetAllJobsQuery } from "./jobsApi";
 import JobCard from "./components/JobCards/JobCard";
-import JobFilters from "./components/JobFilters";
+import SearchBar from "./components/SearchBar";
 import { Job } from "../../types/jobsTypes";
 import SavedJobsPage from "./components/addJobFicher/SavedJobsPage";
 import { Bookmark, Sparkles } from "lucide-react";
@@ -11,7 +11,7 @@ import SuggestedJobsList from "./components/suggestedJobsList";
 import { useAddScreenAnalyticsMutation } from "../admin/analyticsApi";
 import { useSelector } from "react-redux";
 import { RootState } from "../../app/store";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom'; // <--- ייבא את useNavigate כאן!
 
 const JobPage: React.FC = () => {
   const [addAnalytics] = useAddScreenAnalyticsMutation();
@@ -24,6 +24,11 @@ const JobPage: React.FC = () => {
   const { savedJobs } = useSavedJobs();
   const userId = useSelector((state: RootState) => state.auth.user?.id);
   const location = useLocation();
+  const navigate = useNavigate(); // <--- אתחל את useNavigate כאן!
+
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     enterTimeRef.current = Date.now();
@@ -41,11 +46,34 @@ const JobPage: React.FC = () => {
 
   useEffect(() => {
     setFilteredJobs(allJobs);
+    setPage(1);
   }, [allJobs]);
+ 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page])
 
   const onSearchResults = useCallback((jobs: Job[]) => {
     setFilteredJobs(jobs);
+    setPage(1);
   }, []);
+
+  // ** מטפל חדש עבור onDetailsClick של JobCard **
+  const handleJobCardDetailsClick = useCallback((job: Job) => {
+    navigate(`/jobs/${job.id}`); // מנווט לדף JobDetailsPage עם ה-ID הספציפי של המשרה
+  }, [navigate]);
+
+  // עבור onUploadCV, תצטרך להגדיר פונקציה שתטפל בהעלאת קבצים
+  // ואולי לשלב אותה עם ה-API של קורות החיים שלך. לעת עתה, אפשר לשמור אותה פשוטה.
+  const handleJobCardUploadCV = useCallback((job: Job, file: File) => {
+    console.log(`Uploading CV for job ${job.title} with file: ${file.name}`);
+    // כאן תוכל להוסיף לוגיקה להעלאת הקובץ לשרת
+    // לדוגמה, באמצעות useUploadResumeMutation אם זה רלוונטי
+  }, []);
+
+  // Calculate paginated jobs
+  const paginatedJobs = filteredJobs.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  const hasNextPage = page * itemsPerPage < filteredJobs.length;
 
   return (
     <>
@@ -269,10 +297,9 @@ const JobPage: React.FC = () => {
       `}</style>
 
       <div className="jobpage-root">
-        {/* Header */}
         <div className="jobpage-header">
           <div className="jobpage-header-title-box">
-            <h1 className="jobpage-title">לוח משרות לבוגרות DiversTech</h1>
+            <h1 className="jobpage-title">לוח משרות</h1>
             <p className="jobpage-subtitle">מצאי את המשרה הבאה שלך במקום אחד</p>
           </div>
 
@@ -295,7 +322,7 @@ const JobPage: React.FC = () => {
         {/* Main */}
         <div className="jobpage-main">
           <div className="jobpage-filters">
-            <JobFilters jobs={allJobs} onSearchResults={onSearchResults} />
+            <SearchBar onSearchResults={onSearchResults} />
           </div>
 
           <div className="jobpage-jobs-count-container">
@@ -307,15 +334,60 @@ const JobPage: React.FC = () => {
           </div>
 
           <div className="jobpage-jobs-grid">
-            {filteredJobs.map((job, index) => (
+            {paginatedJobs.map((job, index) => (
               <div
                 key={job.id}
                 className="jobpage-jobcard-wrapper"
                 style={{ animationDelay: `${Math.min(index * 0.1, 1)}s` }}
               >
-                <JobCard job={job} />
+                <JobCard
+                  job={job}
+                  onDetailsClick={handleJobCardDetailsClick} // <--- העבר את הפונקציה החדשה כאן!
+                  onUploadCV={handleJobCardUploadCV}       // <--- העבר את הפונקציה החדשה כאן!
+                />
               </div>
             ))}
+          </div>
+
+          {/* Pagination controls inline */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: 12,
+              margin: "1rem 0",
+              direction: "ltr",
+            }}
+          >
+            <button
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page === 1}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: page === 1 ? "#ccc" : "#442063",
+                color: "white",
+                border: "none",
+                borderRadius: 6,
+                cursor: page === 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              קודם
+            </button>
+            <span style={{ alignSelf: "center", fontWeight: "bold" }}>עמוד {page}</span>
+            <button
+              onClick={() => setPage((p) => (hasNextPage ? p + 1 : p))}
+              disabled={!hasNextPage}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: !hasNextPage ? "#ccc" : "#442063",
+                color: "white",
+                border: "none",
+                borderRadius: 6,
+                cursor: !hasNextPage ? "not-allowed" : "pointer",
+              }}
+            >
+              הבא
+            </button>
           </div>
 
           {filteredJobs.length === 0 && !isLoading && (

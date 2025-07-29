@@ -8,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import '../../App.css';
 
 const ProfileMenu: React.FC = () => {
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
@@ -56,7 +57,7 @@ console.log('user:', user);
         {isLoggedIn && user?.firstName ? (
   <Avatar className="profile-avatar">{user.firstName}</Avatar>
 ) : (
-  <AccountCircleIcon fontSize="large" />
+  <AccountCircleIcon fontSize="medium" />
 )}
 
       </IconButton>

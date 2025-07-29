@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Tooltip as MUITooltip } from '@mui/material';
 import {
   BarChart,
   Bar,
@@ -15,6 +16,7 @@ import {
   useGetGroupedScreenAnalyticsQuery,
   useGetScreenAnalyticsByUserQuery,
 } from "../analyticsApi";
+import { useGetAllUsersQuery } from "features/users/usersApi"; 
 import {
   Box,
   Typography,
@@ -32,8 +34,6 @@ import {
   DialogActions,
   IconButton,
 } from "@mui/material";
-import { useSelector } from "react-redux";
-import type { RootState } from "../../../app/store";
 import {
   Assessment,
   PieChart as PieChartIcon,
@@ -48,7 +48,7 @@ const SCREEN_NAMES: Record<string, string> = {
   HomePage: "מסך הבית",
   AdminPage: "מסך ניהול",
   CoursesPage: "עמוד קורסים",
-  ProjectsPage: "עמוד פרויקטים",
+  JobPage: "עמוד פרויקטים",
   Dashboard: "דשבורד",
 };
 
@@ -88,21 +88,18 @@ const renderCustomizedLabel = (props: any) => {
     midAngle,
     outerRadius,
     percent,
-    index,
     name,
     fill,
   } = props;
 
-  const distanceFromChart = 50;
   const sin = Math.sin(-RADIAN * midAngle);
   const cos = Math.cos(-RADIAN * midAngle);
-
   const sx = cx + (outerRadius + 5) * cos;
   const sy = cy + (outerRadius + 5) * sin;
-  const mx = cx + (outerRadius + distanceFromChart - 10) * cos;
-  const my = cy + (outerRadius + distanceFromChart - 10) * sin;
-  const ex = cx + (outerRadius + distanceFromChart) * cos;
-  const ey = cy + (outerRadius + distanceFromChart) * sin;
+  const mx = cx + (outerRadius + 40) * cos;
+  const my = cy + (outerRadius + 40) * sin;
+  const ex = cx + (outerRadius + 50) * cos;
+  const ey = cy + (outerRadius + 50) * sin;
 
   const textAnchor = cos >= 0 ? "start" : "end";
   const labelName = SCREEN_NAMES[name] || name;
@@ -140,7 +137,6 @@ const renderCustomizedLabel = (props: any) => {
   );
 };
 
-
 const CompactAnalyticsPopup: React.FC<CompactAnalyticsPopupProps> = ({ open, onClose }) => {
   const [view, setView] = useState<"bar" | "pie" | "user">("bar");
 
@@ -149,26 +145,37 @@ const CompactAnalyticsPopup: React.FC<CompactAnalyticsPopupProps> = ({ open, onC
   const { data: userData, isLoading: loadingUsers, isError: errorUsers } =
     useGetScreenAnalyticsByUserQuery(undefined, { skip: view !== "user" });
 
-  const authUser = useSelector((state: RootState) => state.auth.user);
+  const { data: users = [] } = useGetAllUsersQuery(); // ✅ שליפת כל המשתמשים
+
+  // ✅ מחזיר שם מלא לפי userId
+  const getUserName = (id: string): string => {
+    const user = users.find((u) => u.id === id);
+    return user ? `${user.firstName} ${user.lastName}` : "";
+  };
 
   const isLoading = loadingScreens || (view === "user" && loadingUsers);
   const isError = errorScreens || (view === "user" && errorUsers);
 
   const screenChartData: ChartItem[] = screenData
     ? Object.entries(screenData).map(([path, duration], index) => ({
-        name: SCREEN_NAMES[path] || path,
-        duration,
-        color: COLORS[index % COLORS.length],
-      }))
+      name: SCREEN_NAMES[path] || path,
+      duration,
+      color: COLORS[index % COLORS.length],
+    }))
     : [];
 
-  const userChartData: ChartItem[] = userData
-    ? Object.entries(userData).map(([userId, duration], index) => ({
-        name: authUser?.firstName || `משתמש ${authUser?.firstName}...`,
+const userChartData: ChartItem[] = userData
+  ? Object.entries(userData)
+      .filter(([userId]) => {
+        const user = users.find((u) => u.id === userId);
+        return user && user.role !== "manager"; 
+      })
+      .map(([userId, duration], index) => ({
+        name: getUserName(userId),
         duration,
         color: COLORS[index % COLORS.length],
       }))
-    : [];
+  : [];
 
   const currentChartData: ChartItem[] = view === "user" ? userChartData : screenChartData;
   const totalDuration = currentChartData.reduce((sum, item) => sum + item.duration, 0);
@@ -215,7 +222,6 @@ const CompactAnalyticsPopup: React.FC<CompactAnalyticsPopupProps> = ({ open, onC
       </DialogTitle>
 
       <DialogContent>
-        {/* KPI Cards */}
         <Box display="flex" gap={2} mb={3} flexWrap="wrap">
           <Card elevation={0} sx={{ flex: 1, minWidth: 120, bgcolor: '#f0f9ff', border: '1px solid #e0f2fe' }}>
             <CardContent sx={{ p: 2 }}>
@@ -242,7 +248,6 @@ const CompactAnalyticsPopup: React.FC<CompactAnalyticsPopupProps> = ({ open, onC
           </Card>
         </Box>
 
-        {/* View Buttons */}
         <Box mb={3}>
           <ButtonGroup variant="outlined" size="small" fullWidth>
             <Button startIcon={<BarChartIcon />} onClick={() => setView("bar")} variant={view === "bar" ? "contained" : "outlined"}>עמודות</Button>
@@ -258,7 +263,41 @@ const CompactAnalyticsPopup: React.FC<CompactAnalyticsPopupProps> = ({ open, onC
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={currentChartData} margin={{ top: 20, right: 10, left: 10, bottom: 40 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 12 }} height={40} interval={0} />
+                  <XAxis
+                    dataKey="name"
+                    height={100}  
+                    interval={0}
+                    tick={({ x, y, payload }) => {
+                      const maxChars = 12;
+                      const truncate = (str: string, n: number) =>
+                        str.length > n ? str.slice(0, n - 1) + "…" : str;
+
+                      const displayName = truncate(payload.value, maxChars);
+
+                      return (
+                        <g transform={`translate(${x},${y + 50})`}>  {/* הזזה חזקה למטה */}
+                          <MUITooltip title={payload.value} arrow placement="top">
+                            <text
+                              x={0}
+                              y={0}
+                              dy={0}
+                              textAnchor="end"
+                              fill="#334155"
+                              fontSize={13}
+                              fontWeight={500}
+                              fontFamily="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
+                              style={{ cursor: "default", userSelect: "none" }}
+                              transform="rotate(-45)"
+                            >
+                              {displayName}
+                            </text>
+                          </MUITooltip>
+                        </g>
+                      );
+                    }}
+                  />
+
+
                   <YAxis tickFormatter={(v) => `${Math.floor(v / 1000)}s`} tick={{ fill: '#64748b', fontSize: 10 }} />
                   <Tooltip
                     formatter={(value: number) => [formatDuration(value), 'זמן שהייה']}
