@@ -328,7 +328,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                           </div>
 
                         </div>)}
-                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase == 0  &&(
+                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase === 0  &&(
                         <button
                           onClick={() => openTread(msg)}
                           style={{
