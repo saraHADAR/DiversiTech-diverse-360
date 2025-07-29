@@ -54,7 +54,7 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
               {currentItem.title}
             </Typography>
 
-           <Typography variant="body2" color="text.secondary" sx={styles.description} component="div">
+           <Typography variant="body2" color="text.secondary" sx={styles.description}>
             {currentItem.description}
           </Typography>
 
