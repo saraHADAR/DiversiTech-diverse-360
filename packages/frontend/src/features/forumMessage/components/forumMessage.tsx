@@ -117,16 +117,16 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
       <div
-        style={{
-          padding: "1rem",
-          height: "100px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexDirection: "column",
-          borderBottom: "1px solid #cccccc",
-          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-        }}
+        // style={{
+        //   padding: "1rem",
+        //   height: "100px",
+        //   display: "flex",
+        //   alignItems: "center",
+        //   justifyContent: "center",
+        //   flexDirection: "column",
+        //   borderBottom: "1px solid #cccccc",
+        //   boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+        // }}
       >
         <div ref={cardRef} style={{ backgroundColor: over || showOptions ? "#d1d1d1" : "transparent", padding: "10px", borderRadius: "8px", textAlign: "center" }}>
           <h2
@@ -234,7 +234,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                         width: "36px",
                         height: "36px",
                         borderRadius: "50%",
-                        backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                        backgroundColor: !groupWithPrevious ? "#442063" : "transparent",
                         color: "#fff",
                         display: "flex",
                         alignItems: "center",
@@ -370,7 +370,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                           </div>
 
                         </div>)}
-                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase == 0  &&(
+                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase === 0  &&(
                         <button
                           onClick={() => openTread(msg)}
                           style={{
@@ -379,18 +379,18 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                             backgroundColor: "transparent",
                             // border: "1px solid #007bff",
                             borderRadius: "15px",
-                            color: "#007bff",
+                            color: "#bdaacf",
                             cursor: "pointer",
                             fontSize: "0.9rem",
                             transition: "all 0.2s ease",
                           }}
                           onMouseOver={(e) => {
-                            e.currentTarget.style.backgroundColor = "#007bff";
+                            e.currentTarget.style.backgroundColor = "#bdaacf";
                             e.currentTarget.style.color = "white";
                           }}
                           onMouseOut={(e) => {
                             e.currentTarget.style.backgroundColor = "transparent";
-                            e.currentTarget.style.color = "#007bff";
+                            e.currentTarget.style.color = "#bdaacf";
                           }}
                         >
                           ◞שליחת תשובה

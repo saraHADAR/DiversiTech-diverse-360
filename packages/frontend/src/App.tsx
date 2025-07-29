@@ -137,6 +137,9 @@ function App() {
           <Route path="/jobs" element={<SavedJobsProvider userId={userId}> <JobPage /> </SavedJobsProvider>} />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/about" element={<AboutPage />} />
+          {/* //added */}
+          <Route path="/ForumPage/:forumTitle" element={<ForumPage />} />
+          {/* //added */}
           {/* <Route path="/profile" element={<ProfilePage />} /> */}
           {user?.role === "manager" && (
             <Route path="/admin" element={<AdminPage />}>

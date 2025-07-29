@@ -6,6 +6,7 @@ import { formatDistanceToNow } from "date-fns";
 import he from "date-fns/locale/he";
 import { useGetAllThreadMessagesByForumMessageIdQuery } from "./ThreadMessagesApi";
 import ThreadMessageInput from "./ThreadMessagesInput";
+import LinkPreview from "../forumMessage/components/LinkPreview";
 
 interface ThreadMessagesProps {
   forumMessage: {
@@ -21,9 +22,10 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
+
   useEffect(() => {
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
-  }, [forumMessage.id]);
+  }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
 
   const {
     data: threadMessages = [],
@@ -59,7 +61,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   if (error) return <p>שגיאה בטעינת הודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+  <div style={{ display: "flex", flexDirection: "column", height: "92vh", width: "100%" }}>
 
       <div
         style={{
@@ -138,7 +140,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
             fontSize: "0.9rem",
             transition: "all 0.2s ease",
           }}
-        >____________________________ {ammuntOffThteadMessegase2}  תשובות ____________________________</div>
+        >_______________ {ammuntOffThteadMessegase2}  תשובות   _______________</div>
 
         {/* תגובות */}
         {threadMessages.length === 0 ? (
@@ -187,7 +189,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           width: "36px",
                           height: "36px",
                           borderRadius: "50%",
-                          backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                          backgroundColor: !groupWithPrevious ? "#442063" : "transparent",
                           color: "#fff",
                           display: "flex",
                           alignItems: "center",
@@ -241,6 +243,17 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                         }}
                         dangerouslySetInnerHTML={{ __html: msg.content }}
                       />
+                      {(() => {
+                        const urlMatch = msg.content.match(/https?:\/\/[^\s<]+/);
+                        if (urlMatch) {
+                          return (
+                            <div style={{ marginTop: "0.5rem", maxWidth: "350px" }}>
+                              <LinkPreview url={urlMatch[0]} />
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </div>
                 </div>
