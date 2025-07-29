@@ -31,7 +31,7 @@ const JobDetailsPage: React.FC = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [generateCoverLetterLoading, setGenerateCoverLetterLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<ResumeAnalysisResult | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [coverLetterContent, setCoverLetterContent] = useState<string | null>(null);
 
   // מצבי פתיחת מודאלים
@@ -496,7 +496,7 @@ const JobDetailsPage: React.FC = () => {
               <AnalysisModal
                 isOpen={isAnalysisModalOpen}
                 onClose={() => setIsAnalysisModalOpen(false)}
-                content={JSON.stringify(analysisResult, null, 2)}
+                content={analysisResult}
               />
             </div>
           </div>

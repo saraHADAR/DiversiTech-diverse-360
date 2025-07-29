@@ -2,16 +2,21 @@ import React from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
+import { ResumeAnalysisResult } from "../resumeApi";
+
 type AnalysisModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  content: string;
+  content: string; 
 };
+
 export default function AnalysisModal({ isOpen, onClose, content }: AnalysisModalProps) {
   if (!isOpen) return null;
+
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
   };
+
   return (
     <div
       style={{
@@ -56,14 +61,16 @@ export default function AnalysisModal({ isOpen, onClose, content }: AnalysisModa
         >
           <CloseIcon style={{ color: "#000", fontSize: 28 }} />
         </button>
+
         {/* כותרת */}
         <h2 style={{ textAlign: "center", marginBottom: "1rem", fontSize: "1.5rem", color: "#442063" }}>
           תוצאות ניתוח קורות החיים
         </h2>
+
         {/* תוכן ניתוח */}
         <div
           style={{
-            backgroundColor: "#F6F6F6",
+            backgroundColor: "#f6f6f6",
             borderRadius: "8px",
             padding: "1rem",
             whiteSpace: "pre-wrap",
@@ -76,6 +83,7 @@ export default function AnalysisModal({ isOpen, onClose, content }: AnalysisModa
         >
           {content}
         </div>
+
         {/* כפתור העתקה */}
         <div >
           <PrimaryButton onClick={handleCopy}>
