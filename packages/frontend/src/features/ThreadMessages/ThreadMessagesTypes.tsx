@@ -1,5 +1,5 @@
 export interface ThreadMessagesTypes {
-  id?: string;
+  id: string;
   forumMessage_id: string;
   sender_id: string;
   content: string;
