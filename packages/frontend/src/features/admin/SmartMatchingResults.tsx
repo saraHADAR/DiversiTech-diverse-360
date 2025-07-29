@@ -140,13 +140,13 @@ const SmartMatchingResults: React.FC<Props> = ({ jobId, onClose }) => {
                         disabled={downloadingId === match.id}
                         variant="text"
                         sx={{
-                          color: "primary.main",
+                          color: "#5E00B8",
                           textTransform: "none",
                           textDecoration: "underline",
                           fontWeight: 500,
                           fontSize: "0.95rem",
                           "&:hover": {
-                            backgroundColor: "transparent", // מונע שינוי צבע רקע בהובר
+                            backgroundColor: "transparent", 
                           },
                         }}
                         startIcon={
