@@ -1,16 +1,15 @@
 
 import React, { useState } from 'react';
-import { IconButton, Tooltip, Chip } from '@mui/material';
+import { IconButton, Tooltip, Chip, Dialog, DialogContent } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-
 import { useGetJobsQuery } from './adminJobsApi';
 import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
 import Card from '../../../globalComponents/ui/Card';
 import DeleteJobDialog from './DeleteJobDialog';
-import ViewApplicantsModal from './ViewApplicantsModal'; // ודאי ייבוא נכון
+import ViewApplicantsModal from './ViewApplicantsModal';
 import SmartMatchingResults from '../SmartMatchingResults';
 
 const JobsAdminCards: React.FC = () => {
@@ -27,7 +26,7 @@ const JobsAdminCards: React.FC = () => {
   const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [jobIdToDelete, setJobIdToDelete] = useState<string | null>(null);
-  const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null); // ✅ הוספה
+  const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null);
 
   const handleOpenDeleteDialog = (jobId: string) => {
     setJobIdToDelete(jobId);
@@ -39,12 +38,10 @@ const JobsAdminCards: React.FC = () => {
     setDeleteDialogOpen(false);
   };
 
-  // שלי - סטייטים לפתיחת המודל
   const [isViewApplicantsModalOpen, setIsViewApplicantsModalOpen] = useState(false);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [selectedJobTitle, setSelectedJobTitle] = useState('');
 
-  // שלי - הפונקציה handleOpenViewApplicantsModal
   const handleOpenViewApplicantsModal = (jobId: string, jobTitle: string) => {
     setSelectedJobId(jobId);
     setSelectedJobTitle(jobTitle);
@@ -56,7 +53,6 @@ const JobsAdminCards: React.FC = () => {
     setSelectedJobId(null);
     setSelectedJobTitle('');
   };
-  // סוף שלי
 
   if (isLoading) return <p>טוען משרות...</p>;
   if (error) return <p>שגיאה בטעינת המשרות</p>;
@@ -220,15 +216,25 @@ const JobsAdminCards: React.FC = () => {
         />
       )}
 
-      {/* תוצאות התאמה חכמה */}
+      {/* תוצאות התאמה חכמה - דיאלוג מעוצב */}
       {selectedJobForMatch && (
-        <SmartMatchingResults
-          jobId={selectedJobForMatch.id}
+        <Dialog
+          open={Boolean(selectedJobForMatch)}
           onClose={() => setSelectedJobForMatch(null)}
-        />
+          maxWidth="md"
+          fullWidth
+          PaperProps={{ style: { borderRadius: 12, padding: 16 } }}
+        >
+          <DialogContent style={{ padding: 0 }}>
+            <SmartMatchingResults
+              jobId={selectedJobForMatch.id}
+              onClose={() => setSelectedJobForMatch(null)}
+            />
+          </DialogContent>
+        </Dialog>
       )}
+
     </>
   );
 };
-
 export default JobsAdminCards;
