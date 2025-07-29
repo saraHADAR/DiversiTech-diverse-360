@@ -3,8 +3,8 @@ import { SignUpFormValues, User, LogInValues } from './authTypes';
 
 export const authApi = createApi({
   reducerPath: "authApi",
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: "http://localhost:3001/api",
+  baseQuery: fetchBaseQuery({
+    baseUrl: `${process.env.REACT_APP_API_BASE}/api`,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as any).auth.token;
       if (token) {

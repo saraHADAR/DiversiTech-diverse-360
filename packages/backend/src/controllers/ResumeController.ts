@@ -27,14 +27,11 @@ export const handleFileDownload = async (req: Request, res: Response) => {
   try {
     const filePath = decodeURIComponent(req.params.path);
     const response = await handleDownload(filePath);
-
     if (!response) {
       return res.status(404).json({ success: false, message: 'הקובץ לא נמצא' });
     }
-
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-
     res.setHeader('Content-Type', 'application/pdf'); // ייתכן שנצטרך לזהות סוג קובץ דינמית
     res.setHeader('Content-Disposition', `attachment; filename="${filePath.split('/').pop()}"`);
     res.send(buffer);
@@ -54,3 +51,4 @@ export const getResumesForJob = async (req: Request, res: Response): Promise<voi
     res.status(500).json({ success: false, message: err.message || 'Internal server error' });
   }
 };
+

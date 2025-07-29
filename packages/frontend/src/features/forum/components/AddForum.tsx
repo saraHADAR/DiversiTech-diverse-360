@@ -16,6 +16,7 @@ const token = localStorage.getItem("token");
 // סכימה
 const forumSchema = z.object({
   title: z.string().min(1, "יש להזין שם פורום"),
+    icon: z.string().optional(), 
   description: z.string().optional(),
   isPublic: z.boolean(),
   allowedUserIds: z.array(z.string()),
@@ -78,40 +79,85 @@ useEffect(() => {
       accessType: "public",
     },
   });
+  const title = methods.watch("title");
+
+  useEffect(() => {
+    if (title && !emoji) {
+      const firstChar = title.trim().charAt(0).toUpperCase();
+      methods.setValue("icon", firstChar);
+    }
+  }, [title, emoji,methods]);
 
   const { handleSubmit, reset } = methods;
 
-  const onSubmit = async (data: ForumFormValues) => {
-    window.dispatchEvent(new Event("forumCreated"));
-    if(userId===undefined)
-      console.log("userId not found")
-else{
-   const newForum: Forum = {
-      id: "",
-      title: data.title,
-      description: data.description ?? "",
-      created_by_user_id: userId!,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      last_message_time: new Date().toISOString(),
-      Forum_Permissions: {
-        isPublic: data.isPublic,
-        allowedUserIds: data.allowedUserIds,
-        academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
-      },
-      // last_message_time: new Date().toISOString(),
-    };
+//   const onSubmit = async (data: ForumFormValues) => {
+//     window.dispatchEvent(new Event("forumCreated"));
+//     if(userId===undefined)
+//       console.log("userId not found")
+// else{
+//    const newForum: Forum = {
+//       id: "",
+//       title: data.title,
+//       description: data.description ?? "",
+//       created_by_user_id: userId!,
+//       created_at: new Date().toISOString(),
+//       updated_at: new Date().toISOString(),
+//       last_message_time: new Date().toISOString(),
+//       Forum_Permissions: {
+//         isPublic: data.isPublic,
+//         allowedUserIds: data.allowedUserIds,
+//         academicCycleId: data.accessType === "academicCycle" ? "משתמש_נוכחי_מחזור" : "",
+//       },
+//       // last_message_time: new Date().toISOString(),
+//     };
 
-    try {
-      await createForum(newForum).unwrap();
-      reset();
-    toast.success("פורום נוצר בהצלחה!");
+//     try {
+//       await createForum(newForum).unwrap();
+//       reset();
+//     toast.success("פורום נוצר בהצלחה!");
       
-    } catch (e) {
-      console.error(e);
-     toast.error("שגיאה ביצירת הפורום");
-    }
-  }};
+//     } catch (e) {
+//       console.error(e);
+//      toast.error("שגיאה ביצירת הפורום");
+//     }
+//   }};
+
+const onSubmit = async (data: ForumFormValues) => {
+  window.dispatchEvent(new Event("forumCreated"));
+  
+  if (!userId) {
+    console.log("userId not found");
+    return;
+  }
+
+  const isPublic = data.accessType === "public";
+
+  const newForum: Forum = {
+    id: "",
+    title: data.title,
+    icon: data.icon ?? title.trim().charAt(0).toUpperCase(),
+    description: data.description ?? "",
+    created_by_user_id: userId,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    last_message_time: new Date().toISOString(),
+    Forum_Permissions: {
+      isPublic,
+      allowedUserIds: data.accessType === "specificUsers" ? data.allowedUserIds : [],
+      academicCycleId: data.accessType === "academicCycle" ? data.academicCycleId ?? "" : "",
+    },
+  };
+
+  try {
+    await createForum(newForum).unwrap();
+    reset();
+    toast.success("פורום נוצר בהצלחה!");
+  } catch (e) {
+    console.error(e);
+    toast.error("שגיאה ביצירת הפורום");
+  }
+};
+
 
   return (
   <FormProvider {...methods}>
@@ -159,24 +205,28 @@ else{
                   />
                 </div>
       
-                {showEmojiPicker && (
-                  <div
-                   ref={emojiPickerRef} 
-                  style={{
-                    position: "absolute",
-                    top: "calc(100% + 10px)",
-                    zIndex: 999,
-                    direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
-                  }}>
-                    <EmojiPicker
-                      onEmojiClick={(emojiData) => {
-                        setEmoji(emojiData.emoji);
-                        setShowEmojiPicker(false);
-                      }}
-                    />
-      
-                  </div>
-                )}
+              {showEmojiPicker && (
+            <div
+              ref={emojiPickerRef}
+              style={{
+                position: "absolute",
+                top: "calc(100% + 10px)",
+                zIndex: 999,
+                direction: "ltr" // כדי שהאימוג'ים יסתדרו נכון
+              }}>
+
+              <EmojiPicker
+                onEmojiClick={(emojiData) => {
+                  const selectedEmoji = emojiData.emoji;
+                  setEmoji(selectedEmoji);
+                  methods.setValue("icon", selectedEmoji);
+                  setShowEmojiPicker(false);
+                }}
+              />
+
+            </div>
+          )}
+
               </label>
 
       <label style={{ fontWeight: "600", fontSize: "1.1rem" }}>

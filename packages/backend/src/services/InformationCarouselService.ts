@@ -9,8 +9,6 @@ export class InformationCarouselService {
     const { data, error } = await supabase
       .from(this.tableName)
       .select('*')
-    console.log(data);
-    console.log(error)
     if (error) throw error;
     return data || [];
 

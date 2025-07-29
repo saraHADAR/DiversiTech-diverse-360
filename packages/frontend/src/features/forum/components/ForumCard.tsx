@@ -1,105 +1,41 @@
 import React, { useState } from "react";
-import { Forum, ForumView } from "../forumTypes";
-import '../style.css';
-import { alignItems, color, display, flexDirection, justifyContent, textAlign } from "@mui/system";
+import { useNavigate } from "react-router-dom";
+import { useGetAllUsersQuery } from "features/users/usersApi";
+import EditForum from "./EditForum";
+import DeleteForm from "./deleteForm";
+import Modal from "./Modal";
+import { Forum } from "../forumTypes";
+import {User} from "../../users/usersTypes"
 
-interface ForumCardProps {
+interface ForumOptionsProps {
   forum: Forum;
-  forumView?: ForumView;
-  hasUnread: boolean;
-  onEditClick: () => void;
-  onViewDetails: (id: string) => void;
-  onClick?: () => void;
-  onDeleteClick: () => void;
-  isDropdownOpen: boolean;
-  onDropdownToggle: () => void;
-  getCreatererName: (id: string) => string;
+  user: User
 }
 
-
-const shortenText = (text: string) => {
-  return text.length > 16 ? text.slice(0, 16) + "..." : text;
-};
-
-const ForumCard: React.FC<ForumCardProps> = ({
+const ForumOptions: React.FC<ForumOptionsProps> = ({
   forum,
-  // forumView,
-  hasUnread,
-  onEditClick,
-  onClick,
-  onDeleteClick,
-  // onViewDetails,
-  isDropdownOpen,
-  onDropdownToggle,
-  getCreatererName,
-
+  user
 }) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isHovered1, setIsHovered1] = useState(false);
-  const [isHovered2, setIsHovered2] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
+  const [showPopup, setShowPopup]=useState(false)
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+const [go1,setGo1]=useState(false)
+const [go2,setGo2]=useState(false)
+const [go3,setGo3]=useState(false)
+  const { data: users = [] } = useGetAllUsersQuery();
+  
 
-  const styles = {
-    card: {
+  const creator = users.find((u) => u.id === forum.created_by_user_id);
+  const creatorName = creator
+    ? `${creator.firstName} ${creator.lastName}`
+    : "משתמש לא ידוע";
 
-      width: "100%",
-      borderRadius: "12px",
-      padding: "16px",
-      margin: "12px 0",
-      backgroundColor: "#f9f9f9",
-      direction: "rtl" as const,
-      fontFamily: "sans-serif",
-      position: "relative" as const,
-      cursor: "pointer",
-      boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
+      const getSenderName = (id: string): string => {
+    const user = users.find((u) => u.id === id);
+    return user ? `${user.firstName} ${user.lastName}` : "משתמש לא ידוע";
+  };
 
-    },
-    header: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    title: {
-
-      margin: 0,
-      fontSize: "20px",
-      color: hasUnread ? "#000" : "#333",
-      fontWeight: hasUnread ? "bold" : "normal",
-    },
-    description: {
-      margin: "4px 0",
-      fontStyle: "italic",
-    },
-    menuWrapper: {
-      position: "relative" as const,
-    },
-    menuButton: {
-      background: "none",
-      border: "none",
-      fontSize: "20px",
-      cursor: "pointer",
-    },
-    dropdown: {
-      position: "absolute" as const,
-      top: "100%",
-      left: 0,
-      backgroundColor: "#fff",
-      border: "1px solid #ccc",
-      borderRadius: "4px",
-      boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-      zIndex: 10,
-    },
-    dropdownItemBase: {
-
-      display: "block",
-      width: "65%",
-      background: "none",
-      border: "none",
-      textAlign: "right" as const,
-      cursor: "pointer",
-      whiteSpace: "nowrap" as const,
-      transition: "background-color 0.2s ease",
-    },
+ const styles = {
     popupOverlay: {
       position: "fixed" as const,
       top: 0,
@@ -123,7 +59,6 @@ const ForumCard: React.FC<ForumCardProps> = ({
 
     },
     closeButton: {
-
       marginTop: "1rem",
       background: "#442063",
       color: "#fff",
@@ -134,97 +69,65 @@ const ForumCard: React.FC<ForumCardProps> = ({
     },
   };
 
+
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-      {/* <div
-        className={`forum-card${hasUnread ? " unread" : ""}`}
-        onClick={onClick}
-      > */}
-      <div style={styles.card} onClick={onClick}>
+    <div style={{boxShadow:" 0 4px 10px rgba(0, 0, 0, 0.3)",padding: 0 }}>
+      <div style={{ display: "flex", gap: 0 , flexDirection: "column"}}>
+        <button style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go1?"#d8cee5":"white"}} 
+        onClick={() =>{ setEditing(true)}}
+        onMouseEnter={() => setGo1(true)}
+        onMouseLeave={() => setGo1(false)}
+        >עריכה</button>
+        <button  style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go2?"#d8cee5":"white"}} 
+         onClick={() => setDeleting(true)}
+        onMouseEnter={() => setGo2(true)}
+        onMouseLeave={() => setGo2(false)}
+         >מחיקה</button>
+        <button  style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go3?"#d8cee5":"white"}} 
+        onClick={() => setShowPopup(true)}
+        onMouseEnter={() => setGo3(true)}
+        onMouseLeave={() => setGo3(false)}
+        >פרטים</button>
+      </div>
 
-        <div style={styles.header}>
-          <h3 style={styles.title}>{shortenText(forum.title)}</h3>
-          <div style={styles.menuWrapper}>
-            <button
-              style={styles.menuButton}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDropdownToggle();
-              }}
-            >
-              ⋮
-            </button>
-            {isDropdownOpen && (
-              <div style={styles.dropdown}>
-                <button
-                  style={{
-                    ...styles.dropdownItemBase,
-                    backgroundColor: isHovered1 ? "#f0f0f0" : "#ffffff",
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDropdownToggle();
-                    onEditClick();
-                  }}
-                  onMouseEnter={() => setIsHovered1(true)}
-                  onMouseLeave={() => setIsHovered1(false)}
-                >
-                  עדכן
-                </button>
-
-                <button
-                  style={{
-                    ...styles.dropdownItemBase,
-                    backgroundColor: isHovered2 ? "#f0f0f0" : "#ffffff",
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDropdownToggle();
-                    setShowPopup(true);
-                  }}
-                  onMouseEnter={() => setIsHovered2(true)}
-                  onMouseLeave={() => setIsHovered2(false)}
-                >
-                  פרטי הפורום
-                </button>
-
-                <button
-                  style={{
-                    ...styles.dropdownItemBase,
-                    backgroundColor: isHovered ? "#f0f0f0" : "#ffffff",
-                  }}
-                  onClick={(e) => {
-                    debugger
-                    e.stopPropagation();
-                    onDropdownToggle();
-                    onDeleteClick();
-                  }}
-                  onMouseEnter={() => setIsHovered(true)}
-                  onMouseLeave={() => setIsHovered(false)}
-                >
-                  מחק
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {showPopup && (
+              {showPopup && (
           <div style={styles.popupOverlay} onClick={() => setShowPopup(false)}>
             <div style={styles.popupContent} onClick={(e) => e.stopPropagation()}>
               <h2 style={{ textAlign: "center" }}>{forum.title}</h2>
               <p><strong>תיאור:</strong> {forum.description}</p>
-              <p><strong>נוצר ע״י:</strong> {getCreatererName(forum.created_by_user_id)}</p>
+              <p><strong>נוצר ע״י:</strong> {getSenderName(forum.created_by_user_id)}</p>
               <p><strong>נוצר בתאריך:</strong> {new Date(forum.created_at).toLocaleString()}</p>
               <p><strong>עודכן לאחרונה:</strong> {new Date(forum.updated_at).toLocaleString()}</p>
               <button style={styles.closeButton} onClick={() => setShowPopup(false)}>סגור</button>
             </div>
           </div>
         )}
-      </div>
+
+      {editing && (
+        <Modal isOpen onClose={() => setEditing(false)}>
+          <EditForum
+            forum={forum}
+            onCancel={() => setEditing(false)}
+            onSave={() => setEditing(false)}
+            userAcademicCycleId={user.email}
+            currentUserId={user.id}
+            isAdmin={forum.created_by_user_id===user.id? true:false}
+          />
+        </Modal>
+      )}
+
+{deleting && (
+  <div onClick={(e) => e.stopPropagation()}>
+    <DeleteForm
+      forum={forum}
+      currentUserId={user.id}
+      isAdmin={forum.created_by_user_id === user.id}
+      onsave={() => setDeleting(false)}
+    />
+    </div>
+)}
     </div>
   );
 };
 
-export default ForumCard;
-
+export default ForumOptions;

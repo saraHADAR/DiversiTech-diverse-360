@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAppDispatch } from "../../app/hooks";
 import socket from "../../app/socket";
-import  forumApi  from "../forum/fourmApi"; // תיקון שם הקובץ וייבוא בשם
+import  forumApi  from "../forum/fourmApi";  
 import {Forum} from "../forum/forumTypes";
 const ForumSocket = () => {
   const dispatch = useAppDispatch();
@@ -15,11 +15,11 @@ const ForumSocket = () => {
       dispatch(forumApi.util.invalidateTags(["Forum"]));
     };
 
-    const handleForumDeleted = ({ id }: { id: string }) => {
+    const handleForumDeleted = ({ id,userId,userRole }: { id: string , userId:string, userRole:string}) => {
       dispatch(
         forumApi.util.updateQueryData(
           "getAllForums",
-          { limit: 99999, offset: 0 }, // ← שימי פה את הערכים המתאימים
+          { limit: 99999, offset: 0 , userId: userId,userRole: userRole},
           (draft) => {
             draft.data = draft.data.filter((forum: Forum) => forum.id !== id);
           }

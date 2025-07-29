@@ -13,10 +13,10 @@ export async function uploadFileToBucket(
   fileBuffer: Buffer,
   filePath: string
 ): Promise<string> {
-  // בהנחה ש-filePath כולל שם+תאריך + סיומת
-  const ext = filePath.split('.').pop();
-  const contentType = CONTENT_TYPES[ext?.toLowerCase() || ''] || 'application/octet-stream';
 
+  const ext = filePath.split('.').pop();
+  const contentType = CONTENT_TYPES[ext?.toLowerCase()
+    || ''] || 'application/octet-stream';
   const { error } = await supabase.storage
     .from(bucket)
     .upload(filePath, fileBuffer, {
@@ -27,3 +27,12 @@ export async function uploadFileToBucket(
   if (error) throw error;
   return filePath;
 }
+
+export async function deleteFileFromBucket(bucket: string, filePath: string): Promise<void> {
+  const { error } = await supabase.storage
+    .from(bucket)
+    .remove([filePath]);  // remove מקבל מערך של נתיבים
+
+  if (error) throw error;
+}
+

@@ -2,7 +2,13 @@ import { Request, Response } from "express";
 import { userService } from "../services/UserService";
 import bcrypt from "bcryptjs";
 import jwt from 'jsonwebtoken';
+import fs from 'fs';
+import csvParser from 'csv-parser';
+import { supabase } from '../config/supabaseConfig';
 
+interface MulterRequest extends Request {
+  file: Express.Multer.File;
+}
 
 export class UserController {
   async login(req: Request, res: Response) {
@@ -39,8 +45,8 @@ export class UserController {
         data: {
           // id: user.id,
           email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
+          firstName: user.firstName,
+          lastName: user.lastName,
           role: user.role,
         }
       });
@@ -85,7 +91,7 @@ export class UserController {
     }
   }
 
-  async createUser(req: Request, res: Response) {
+async createUser(req: Request, res: Response) {
   console.log("📥 Received POST request:", req.body);
   try {
     const {
@@ -94,8 +100,9 @@ export class UserController {
       email,
       password,
       phone,
-      createdAt= new Date().toISOString(),
+      createdAt = new Date().toISOString(),
     } = req.body;
+
     const existingUser = await userService.getUserByEmail(email);
     if (existingUser) {
       return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
@@ -137,7 +144,117 @@ export class UserController {
       res.status(500).json({ success: false, message: error instanceof Error ? error.message : "Unknown error" });
     }
   }
+  async getAllEmails(req: Request, res: Response) {
+  try {
+    const { data, error } = await supabase.from("users").select("email");
+    if (error) throw error;
+    const emails = data?.map(user => user.email) || [];
+    res.json({ success: true, emails });
+  } catch (error: unknown) {
+    console.log("שגיאת קונטרולר:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : "Unknown error" 
+    });
+  }
+}
+async importUsers(req: MulterRequest, res: Response) {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: "לא הועלה קובץ" });
+      }
 
+      const users: any[] = [];
+
+      // קריאת הקובץ וניתוח תוכנו
+      fs.createReadStream(req.file.path)
+        .pipe(csvParser())
+        .on('data', (row) => {
+          users.push(row);
+        })
+        .on('end', async () => {
+          let successCount = 0;
+          let failureCount = 0;
+          const errors = [];
+
+          for (const user of users) {
+            const { firstName, lastName, email, phone, password, role } = user;
+
+            // בדיקות שדות חובה
+            if (!email || !password || !firstName || !lastName) {
+              failureCount++;
+              errors.push(`שגיאה ב-${email || "קובץ חסר אימייל"}: שדות חובה חסרים`);
+              continue;
+            }
+
+            // בדיקת תקינות אימייל
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+              failureCount++;
+              errors.push(`שגיאה ב-${email}: פורמט אימייל לא תקין`);
+              continue;
+            }
+
+            // בדיקת תקינות סיסמה
+            if (password.length < 8) {
+              failureCount++;
+              errors.push(`שגיאה ב-${email}: סיסמה קצרה מדי`);
+              continue;
+            }
+
+            // בדיקת משתמש קיים
+            const { data: existingUser } = await supabase
+              .from('users')
+              .select('email')
+              .eq('email', email)
+              .maybeSingle();
+
+            if (existingUser) {
+              failureCount++;
+              errors.push(`שגיאה ב-${email}: משתמש כבר קיים`);
+              continue;
+            }
+
+            // הצפנת סיסמה
+            const hashedPassword = await bcrypt.hash(password, 12);
+
+            // הוספת משתמש חדש
+            const { error: insertError } = await supabase
+              .from('users')
+              .insert([{
+                firstName,
+                lastName,
+                email,
+                phone: phone || null,
+                role: role || 'student',
+                password: hashedPassword,
+                createdAt: new Date()
+              }]);
+
+            if (insertError) {
+              failureCount++;
+              errors.push(`שגיאה ב-${email}: ${insertError.message}`);
+              continue;
+            }
+
+            successCount++;
+          }
+
+          // מחיקת הקובץ לאחר סיום העיבוד
+          fs.unlinkSync(req.file.path);
+
+          res.json({
+            success: true,
+            message: `ייבוא הושלם: הצלחות: ${successCount}, כישלונות: ${failureCount}`,
+            errors,
+          });
+        });
+
+    } catch (error) {
+      console.error("Import users error:", error);
+      res.status(500).json({ success: false, message: "שגיאה בייבוא המשתמשים" });
+    }
+  }
   async deleteUser(req: Request, res: Response) {
     try {
       const id: string = req.params.id;
