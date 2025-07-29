@@ -23,6 +23,8 @@ describe('CoverLetterModal', () => {
         onClose={mockOnClose}
         onChange={mockOnChange}
         jobTitle={mockJobTitle}
+        jobId="123"
+        userId="456"
       />
     );
 
@@ -40,6 +42,8 @@ describe('CoverLetterModal', () => {
         onClose={mockOnClose}
         onChange={mockOnChange}
         jobTitle={mockJobTitle}
+        jobId="123"
+        userId="456"
       />
     );
 
@@ -58,6 +62,8 @@ describe('CoverLetterModal', () => {
         onClose={mockOnClose}
         onChange={mockOnChange}
         jobTitle={mockJobTitle}
+        jobId="123"
+        userId="456"
       />
     );
 
@@ -73,6 +79,8 @@ describe('CoverLetterModal', () => {
         onClose={mockOnClose}
         onChange={mockOnChange}
         jobTitle={mockJobTitle}
+        jobId="123"
+        userId="456"
       />
     );
 

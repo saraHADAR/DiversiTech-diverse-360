@@ -49,7 +49,6 @@ app.use('/api/comments',commentsRoute)
 app.use('/api/coverLetter', coverLetterRouter);
 app.use('/api/analytics', analyticsRoute);
 app.use('/api', savedJobsRoutes);
-
 app.use('/api/tipes-carousel', TipesCarouselRoute);
 
 export default app;

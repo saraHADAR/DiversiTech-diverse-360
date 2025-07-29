@@ -54,6 +54,25 @@ const HomeCarousel: React.FC<HomeCarouselProps> = ({
               {currentItem.title}
             </Typography>
 
+
+            {currentItem.description && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  fontFamily: "var(--font-family)",
+                  fontSize: "0.9rem",
+                  mt: 0.5,
+                  lineHeight: 1.3,
+                  maxHeight: 48,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {currentItem.description}
+              </Typography>
+            )}
+
            <Typography variant="body2" color="text.secondary" sx={styles.description}>
             {currentItem.description}
           </Typography>

@@ -37,10 +37,14 @@ import Avatar from '@mui/material/Avatar';
 import UsersList from 'features/users/components/UsersList';
 import ForumMessageSocket from 'features/forumMessage/forumMessageSocket';
 import { logFeatureClick } from 'features/admin/components/logFeatureClick';
+
+
+
 import JobDetailsPage from 'features/jobs/components/JobDetailsPage';
 import { ErrorModal } from 'rateLimiter/ErrorModal';
 import NotificationForm from 'features/notifications/components/NotificationForm';
 import { logAuthEvent } from 'features/auth/components/AuthEvent';
+
 
 function App() {
   const navigate = useNavigate();
@@ -76,12 +80,12 @@ function App() {
         location.pathname === '/about'
           ? 'main-nav about-nav'
           : location.pathname.startsWith('/admin')
-          ? 'main-nav admin-nav'
-          : location.pathname.startsWith('/courses')
-          ? 'main-nav white-nav'
-          : ['/jobs', '/ForumPage', '/'].includes(location.pathname)
-          ? `main-nav transparent${isScrolled ? ' scrolled' : ''}`
-          : `main-nav${isScrolled ? ' scrolled' : ''}`
+            ? 'main-nav admin-nav'
+            : location.pathname.startsWith('/courses')
+              ? 'main-nav white-nav'
+              : ['/jobs', '/ForumPage', '/'].includes(location.pathname)
+                ? `main-nav transparent${isScrolled ? ' scrolled' : ''}`
+                : `main-nav${isScrolled ? ' scrolled' : ''}`
       }>
         <div className="nav-top-row">
           <Link to="/" style={{ position: 'absolute', right: 40, top: 3, zIndex: 1000 }}>
@@ -91,40 +95,40 @@ function App() {
             <ProfileMenu />
           )}
           {isLoggedIn && (
-            <button onClick={handleLogout} style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000 ,color: "white" }}>התנתק</button>
+            <button onClick={handleLogout} style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000, color: "white" }}>התנתק</button>
           )}
         </div>
         <div className="nav-bottom-row">
-        {isLoggedIn ? (
-          <>
-            <Link to="/" onClick={() => logFeatureClick({ userId, featureName: 'home', screen: 'navbar' })}>דף הבית</Link>
-            <span>    </span>  <span>    </span> 
-            <Link to="/about" onClick={() => logFeatureClick({ userId, featureName: 'about', screen: 'navbar' })}>אודות</Link>
-            <span>    </span>  <span>    </span> 
-            <Link to="/ForumPage" onClick={() => logFeatureClick({ userId, featureName: 'forums', screen: 'navbar' })}>פורומים</Link>
-            <span>    </span>  <span>    </span> 
-            <Link to="/courses" onClick={() => logFeatureClick({ userId, featureName: 'courses', screen: 'navbar' })}>קורסים</Link>
-            <span>    </span>  <span>    </span> 
-            <Link to="/jobs" onClick={() => logFeatureClick({ userId, featureName: 'jobs', screen: 'navbar' })}>משרות</Link>
-            {user?.role === 'manager' && (
-              <>
-                <span>   </span>  <span>    </span> 
-                <Link to="/admin">ניהול</Link>
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            <Link to="/login">התחברות</Link>
-            <span>    </span> 
-            <Link to="/">דף הבית</Link>
-            <span>    </span>
-            <Link to="/about">אודות</Link>
-          </>
-        )}
+          {isLoggedIn ? (
+            <>
+              <Link to="/" onClick={() => logFeatureClick({ userId, featureName: 'home', screen: 'navbar' })}>דף הבית</Link>
+              <span>    </span>  <span>    </span>
+              <Link to="/about" onClick={() => logFeatureClick({ userId, featureName: 'about', screen: 'navbar' })}>אודות</Link>
+              <span>    </span>  <span>    </span>
+              <Link to="/ForumPage" onClick={() => logFeatureClick({ userId, featureName: 'forums', screen: 'navbar' })}>פורומים</Link>
+              <span>    </span>  <span>    </span>
+              <Link to="/courses" onClick={() => logFeatureClick({ userId, featureName: 'courses', screen: 'navbar' })}>קורסים</Link>
+              <span>    </span>  <span>    </span>
+              <Link to="/jobs" onClick={() => logFeatureClick({ userId, featureName: 'jobs', screen: 'navbar' })}>משרות</Link>
+              {user?.role === 'manager' && (
+                <>
+                  <span>   </span>  <span>    </span>
+                  <Link to="/admin">ניהול</Link>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Link to="/login">התחברות</Link>
+              <span>    </span>
+              <Link to="/">דף הבית</Link>
+              <span>    </span>
+              <Link to="/about">אודות</Link>
+            </>
+          )}
         </div>
         <span>    </span>
-       
+
       </nav>
       <main style={{ width: '100vw', minHeight: '80vh', padding: 0, margin: 0 }}>
         <ForumSocket />
@@ -155,26 +159,26 @@ function App() {
               <Route path="carousels" element={<CarouselAdmin />} />
               <Route path="projectsAdmin" element={<ProjectsAdmin />} />
               <Route path="users" element={<UsersList />} />
-               <Route path="notifications" element={<NotificationForm onSubmit={(data) => {
-  console.log('Data submitted:', data);
-}} />
-} />
-                </Route>
+              <Route path="notifications" element={<NotificationForm onSubmit={(data) => {
+                console.log('Data submitted:', data);
+              }} />
+              } />
+            </Route>
           )}
         </Routes>
       </main>
       <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
       <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
       {/* פוטר מוצג רק אם לא בדף פורומים */}
-{!(
-  location.pathname === '/ForumPage' ||
-  location.pathname.startsWith('/ForumPage/') ||
-  location.pathname.startsWith('/forums')
-) && (
+      {!(
+        location.pathname === '/ForumPage' ||
+        location.pathname.startsWith('/ForumPage/') ||
+        location.pathname.startsWith('/forums')
+      ) && (
           <footer>
-          <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-        </footer>
-      )}
+            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+          </footer>
+        )}
       <ToastContainer />
       <ErrorModal />
     </>
