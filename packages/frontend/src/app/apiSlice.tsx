@@ -30,8 +30,15 @@ const apiSlice = createApi({
     "ScreenTime",
     "TipesCarousel",
   ],
-  endpoints: (builder) => ({}),
+  refetchOnReconnect: true,
+  refetchOnMountOrArgChange: true,
+  keepUnusedDataFor: 30,
+  endpoints: (builder) => ({
+    getExample: builder.query<{ data: string }, void>({
+      query: () => "/example",
+    }),
+  }),
 });
 
-
+export const { useGetExampleQuery } = apiSlice;
 export default apiSlice;

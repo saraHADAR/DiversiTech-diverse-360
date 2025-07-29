@@ -9,7 +9,7 @@ import projectsSlice from "../features/admin/ProjectsAdmin/projectsSlice";
 import errorModalReducer from '../rateLimiter/errorModalSlice';
 import { adminJobsApi } from '../features/admin/jobsAdmin/adminJobsApi';
 import { errorMiddleware } from '../rateLimiter/errorMiddleware';
-import { api } from "rateLimiter/api";
+// import { api } from "rateLimiter/api";
 
 const store = configureStore({
     reducer: {
@@ -27,7 +27,7 @@ const store = configureStore({
         return getDefaultMiddleware().concat(apiSlice.middleware)
             .concat(authApi.middleware)
             .concat(adminJobsApi.middleware)
-            .concat(api.middleware, errorMiddleware)
+            // .concat(api.middleware, errorMiddleware)
     },
 });
 

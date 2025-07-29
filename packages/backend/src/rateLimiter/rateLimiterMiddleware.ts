@@ -9,7 +9,7 @@ export const rateLimiter = async (req: Request, res: Response, next: NextFunctio
   const cleanIp = ip.replace(/[^a-zA-Z0-9:.]/g, '_');
   const key = `rate-limit:${cleanIp}`;
   const ttlSeconds = 60;
-  const limit = 70;
+  const limit = 60;
   try {
     const count = (await redisClient.incr(key)) as number;
     const ttl = await redisClient.ttl(key);

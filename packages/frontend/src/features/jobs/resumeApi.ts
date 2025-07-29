@@ -43,8 +43,6 @@ export interface ResumeAnalysisResult {
 
 const resumeApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    // uploadResume: נשאר כפי שהיה בקובץ של חברת הצוות (void)
-    // אם את מצפה ל-success: boolean; file_path: string, תוכלי לשנות את ה-void
     uploadResume: builder.mutation<{ success?: boolean; file_path: string }, FormData>({
       query: (formData) => ({
         url: "/api/resumes/upload",

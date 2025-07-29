@@ -272,9 +272,8 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
           <OutlinedPurpleButton onClick={handleAnalyzeAndMatch} disabled={analyzing || uploading || !selectedFile}>
             הכנה לראיון עבודה ✨
           </OutlinedPurpleButton>
-          {/* כפתור "כמה אני שווה?" דורש לוגיקה נפרדת בבקאנד ובפרונטאנד */}
-          <OutlinedPurpleButton onClick={() => setError('פונקציונליות זו עדיין בפיתוח.')}>
-            כמה אני שווה? ✨
+          <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
+            העלאת קורות חיים✨
           </OutlinedPurpleButton>
         </div>
 

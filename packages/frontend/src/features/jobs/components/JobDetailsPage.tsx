@@ -15,12 +15,15 @@ import {
 import ResumeMatchModal from './ResumeMatchModal'; // המודאל לניתוח והתאמת משרות
 import CoverLetterModal from '../components/CoverLetterModal'; // המודאל למכתב מקדים
 import AnalysisModal from '../components/AnalysisModal'; // המודאל לפידבק ה-AI המפורט
+import OutlinedPurpleButton from 'globalComponents/ui/OutlinedPurpleButton';
 
 const JobDetailsPage: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>();
   const navigate = useNavigate();
   const { data: job, isLoading, isError } = useGetJobByIdQuery(jobId || '');
   const { saveJob, unsaveJob, isJobSaved } = useSavedJobs();
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  
 
   // ** מצבים חדשים עבור פונקציונליות AI **
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -50,6 +53,35 @@ const JobDetailsPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0); // גלילה לראש הדף בטעינת הרכיב
   }, []);
+
+  // פונקציה להעלאה בלבד (אם עדיין נחוץ ככפתור נפרד)
+  const handleUploadOnly = async () => { 
+    if (!selectedFile || !jobId) {
+      setError('יש לבחור קובץ וקיים מזהה משרה');
+      return;
+    }
+
+    setUploading(true);
+    setError(null);
+    setUploadSuccess(false);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('job_id', jobId); // העלאה למשרה ספציפית
+
+      await uploadResume(formData).unwrap();
+      setUploadSuccess(true);
+      console.log('קובץ קורות חיים הועלה בהצלחה');
+      
+    } catch (err) {
+      console.error(err);
+      setError('שגיאה בהעלאת הקובץ');
+    }
+
+    setUploading(false);
+  };
+
 
   const handleClickSaveJob = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -419,30 +451,9 @@ const JobDetailsPage: React.FC = () => {
               {generateCoverLetterLoading ? 'כותב...' : 'כתיבת מכתב מקדים'}
             </button>
 
-            {/* כפתור "כמה אני שווה?" - כרגע רק הודעה */}
-            <button
-              onClick={() => setError('פונקציונליות זו עדיין בפיתוח.')}
-              style={{
-                backgroundColor: '#f1f5f9',
-                color: '#4b5563',
-                border: '1px solid #e5e7eb',
-                padding: '12px 15px',
-                borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease, transform 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <Sparkles size={18} color="#6b7280" />
-              כמה אני שווה?
-            </button>
+            <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
+            העלאת קורות חיים✨
+          </OutlinedPurpleButton>
           </div>
           {error && (
             <p style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>{error}</p>
