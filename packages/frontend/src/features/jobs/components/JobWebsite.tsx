@@ -38,7 +38,7 @@ const JobWebsite = ({ id }: JobWebsiteProps) => { // id מגיע כ-prop מ-JobA
   const [analyzeSuccess, setAnalyzeSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // analysisResult יהיה מטיפוס ResumeAnalysisResult המפורט
-  const [analysisResult, setAnalysisResult] = useState<ResumeAnalysisResult | null>(null); 
+  const [analysisResult, setAnalysisResult] = useState<string | null>(null); 
   const resultRef = useRef<HTMLDivElement>(null); // לגלגול אוטומטי
   const [generatingCoverLetter, setGeneratingCoverLetter] = useState(false);
   const [coverLetter, setCoverLetter] = useState<string | null>(null);

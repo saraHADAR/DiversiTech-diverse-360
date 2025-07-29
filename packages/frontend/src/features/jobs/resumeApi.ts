@@ -112,7 +112,7 @@ const resumeApi = apiSlice.injectEndpoints({
     }),
     
     // analyzeResume: נשתמש בגרסה המפורטת יותר שלך
-    analyzeResume: builder.mutation<{ analysis: ResumeAnalysisResult, matchedJobs: Job[] }, FormData>({
+    analyzeResume: builder.mutation<{ analysis: string, matchedJobs: Job[] }, FormData>({
       query: (formData) => ({
         url: "/api/analyze-resume",
         method: "POST",

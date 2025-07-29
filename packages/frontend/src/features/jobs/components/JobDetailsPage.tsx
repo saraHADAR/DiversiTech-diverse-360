@@ -31,7 +31,7 @@ const JobDetailsPage: React.FC = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [generateCoverLetterLoading, setGenerateCoverLetterLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<ResumeAnalysisResult | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [coverLetterContent, setCoverLetterContent] = useState<string | null>(null);
 
   // מצבי פתיחת מודאלים
@@ -72,9 +72,7 @@ const JobDetailsPage: React.FC = () => {
 
       await uploadResume(formData).unwrap();
       setUploadSuccess(true);
-      console.log('קובץ קורות חיים הועלה בהצלחה');
-      alert('קובץ קורות חיים הועלה בהצלחה!'); // הודעה למשתמש
-      
+      console.log('קובץ קורות חיים הועלה בהצלחה');      
     } catch (err) {
       console.error(err);
       setError('שגיאה בהעלאת הקובץ');
@@ -217,13 +215,29 @@ const JobDetailsPage: React.FC = () => {
   };
 
   return (
-    <div style={{
+    
+    <div
+     style={{
       minHeight: '100vh',
       background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
       fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
       direction: 'rtl',
       padding: '20px 0',
-    }}>
+    }}
+    >
+
+<div
+        style={{
+          backgroundImage: 'url("/images/home.png")',
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          marginTop: "-80px",
+          height: "200px",
+        }}
+      >
+  
+      </div>
+
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '60px' }}>
         {/* כפתור חזרה למשרות */}
         <button
@@ -295,45 +309,29 @@ const JobDetailsPage: React.FC = () => {
 
 {/* קובץ קורות חיים - בחירה והצגה */}
           <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
-            <input 
-              type="file" 
-              accept=".pdf,.doc,.docx"
-              onChange={handleFileChange}
-              ref={fileInputRef}
-              style={{ display: 'none' }}
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              style={{
-                backgroundColor: '#f1f5f9',
-                color: '#4b5563',
-                border: '1px solid #e5e7eb',
-                padding: '12px 20px',
-                borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease, transform 0.2s ease',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-בחר קובץ קו"ח            </button>
-            {selectedFile && (
-              <p style={{ marginTop: '0.5rem', color: '#333', fontSize: '0.9rem' }}>
-                קובץ נבחר: {selectedFile.name}
-              </p>
-            )}
-          </div>
-
-          <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
-    <Send size={20} />   שליחת קו"ח       
-</OutlinedPurpleButton>
-
-            {/* כפתור לייק (שמור משרה) */}
+  <input
+    type="file"
+    accept=".pdf,.doc,.docx"
+    onChange={handleFileChange}
+    ref={fileInputRef}
+    style={{ display: 'none' }}
+  />
+  {/* עטיפה חדשה לכפתורים כדי ליישר אותם */}
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}>
+    <OutlinedPurpleButton
+      onClick={() => fileInputRef.current?.click()}
+      // הסגנונות onMouseOver/Out יכולים לעבור ל-OutlinedPurpleButton עצמו אם הוא רכיב מותאם אישית
+      // או להישאר כאן אם זהו כפתור HTML רגיל
+      onMouseOver={e => { e.currentTarget.style.backgroundColor = '#E2E8F0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+      onMouseOut={e => { e.currentTarget.style.backgroundColor = '#F1F5F9'; e.currentTarget.style.transform = 'translateY(0)'; }}
+    >
+      בחר קובץ קו"ח
+    </OutlinedPurpleButton>
+    <OutlinedPurpleButton onClick={() => handleUploadOnly()} disabled={uploading || !selectedFile}>
+      <Send size={15} />
+       {uploading ? 'שולח...' : 'שליחת קו"ח'} {/* שינוי כאן: טקסט דינמי לפי מצב ה-uploading */}
+    </OutlinedPurpleButton>
+    {/* כפתור לייק (שמור משרה) */}
             <button
               onClick={handleClickSaveJob}
               style={{
@@ -356,86 +354,24 @@ const JobDetailsPage: React.FC = () => {
                 strokeWidth={1.5}
               />
             </button>
+  </div>
+  {selectedFile && (
+    <p style={{ marginTop: '0.5rem', color: '#333', fontSize: '0.9rem' }}>
+      קובץ נבחר: {selectedFile.name}
+    </p>
+  )}
+   {/* הודעת הצלחה להעלאת קורות חיים */}
+  {uploadSuccess && (
+    <p style={{ color: '#442063', marginTop: '0.5rem', fontSize: '0.9rem', fontWeight: 'bold' }}>
+      קו"ח נשלחו בהצלחה!
+    </p>
+  )}
+</div>
+
+            
           </div>
         </div>
-        {/* כרטיס AI */}
-        <div style={{
-          backgroundColor: '#fff',
-          borderRadius: '16px',
-          boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-          padding: '30px',
-          marginBottom: '30px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '20px',
-        }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 'bold', color: '#1f2937', marginBottom: '5px' }}>
-            Diverse-360 - בינה מלאכותית לעזרתך
-          </h2>
-          <p style={{ fontSize: '15px', color: '#6b7280', margin: '0' }}>
-            כלי AI חכמים שיעזרו לכם לבדוק, לשפר ולהתכונן לתפקיד הבא שלכם.
-          </p>
-          
-          
-
-          {/* כפתורי AI */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginTop: '10px' }}>
-            {/* כפתור "שיפור קובץ קורות חיים" - יפתח את מודאל הניתוח */}
-            <button
-              onClick={handleAnalyzeResumeForImprovement}
-              disabled={!selectedFile || analyzing}
-              style={{
-                backgroundColor: '#f1f5f9',
-                color: '#4b5563',
-                border: '1px solid #e5e7eb',
-                padding: '12px 15px',
-                borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease, transform 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <Sparkles size={18} color="#6b7280" />
-              {analyzing ? 'מנתח...' : 'שיפור קובץ קורות חיים'}
-            </button>
-
-            {/* כפתור "כתיבת מכתב מקדים" */}
-            <button
-              onClick={handleGenerateCoverLetter}
-              disabled={!selectedFile || !jobId || generateCoverLetterLoading}
-              style={{
-                backgroundColor: '#f1f5f9',
-                color: '#4b5563',
-                border: '1px solid #e5e7eb',
-                padding: '12px 15px',
-                borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: '500',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s ease, transform 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <Sparkles size={18} color="#6b7280" />
-              {generateCoverLetterLoading ? 'כותב...' : 'כתיבת מכתב מקדים'}
-            </button>
-          </div>
-          {error && (
-            <p style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>{error}</p>
-          )}
-        </div>
+        
 
 
         {/* פרטי המשרה המלאים */}
@@ -467,6 +403,50 @@ const JobDetailsPage: React.FC = () => {
             </h2>
             {renderRequirements(job.requirements)}
           </div>
+        </div>
+
+        {/* כרטיס AI */}
+        <div style={{
+          backgroundColor: '#fff',
+          borderRadius: '16px',
+          boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+          padding: '30px',
+          marginBottom: '30px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+        }}>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', color: '#1f2937', marginBottom: '5px' }}>
+            Diverse-360 - בינה מלאכותית לעזרתך
+          </h2>
+          <p style={{ fontSize: '15px', color: '#6b7280', margin: '0' }}>
+            כלי AI חכמים שיעזרו לכם לבדוק, לשפר ולהתכונן לתפקיד הבא שלכם.
+          </p>
+          
+          
+
+          {/* כפתורי AI */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginTop: '10px' }}>
+            {/* כפתור "שיפור קובץ קורות חיים" - יפתח את מודאל הניתוח */}
+            
+
+            <OutlinedPurpleButton 
+                        onClick={handleAnalyzeResumeForImprovement}
+                        disabled={!selectedFile || analyzing}
+                      >
+                        {(analyzing || uploading) ? 'מנתח...' : 'נתח קו"ח לשיפור'}✨
+                      </OutlinedPurpleButton>
+            
+                      <OutlinedPurpleButton 
+                        onClick={handleGenerateCoverLetter}
+              disabled={!selectedFile || !jobId || generateCoverLetterLoading}
+                      >
+                        {generateCoverLetterLoading ? 'כותב מכתב עבורך...' : 'כתוב לי מכתב מקדים'}✨
+                      </OutlinedPurpleButton>
+          </div>
+          {error && (
+            <p style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>{error}</p>
+          )}
         </div>
 
         
@@ -532,7 +512,7 @@ const JobDetailsPage: React.FC = () => {
               <AnalysisModal
                 isOpen={isAnalysisModalOpen}
                 onClose={() => setIsAnalysisModalOpen(false)}
-                content={JSON.stringify(analysisResult, null, 2)}
+                content={analysisResult}
               />
             </div>
           </div>

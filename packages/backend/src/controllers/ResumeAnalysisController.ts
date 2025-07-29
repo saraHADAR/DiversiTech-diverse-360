@@ -5,58 +5,80 @@ import { jobService } from '../services/JobService';
 import { supabase } from '../config/supabaseConfig';
 import { Job } from '../models/JobModel'; // נדרש לטיפוס Job
 
+// export const handleResumeAnalysis = async (req: Request, res: Response) => {
+//   if (!req.file) return res.status(400).json({ message: "חסר קובץ" });
+
+//   try {
+//     console.log('----------- Starting resume analysis and job matching -----------');
+    
+//     const text = await parseResumeText(req.file.buffer, req.file.mimetype);
+//     console.log('Parsed resume text (first 200 chars):', text.slice(0, 200));
+
+//     const jsonStringFromAI = await analyzeResume(text); 
+//     if (!jsonStringFromAI) {
+//         throw new Error("ניתוח קורות חיים לא הצליח להחזיר נתונים מה-AI.");
+//     }
+//     const analysisResult = JSON.parse(jsonStringFromAI);
+
+//     const allJobs = await jobService.getAllJobs();
+//     console.log(`Fetched ${allJobs.length} available jobs.`);
+
+//     const matchedJobs = performJobMatching(analysisResult, allJobs);
+//     console.log(`Found ${matchedJobs.length} matching jobs.`);
+
+//     const resumeId = req.body.resumeId;
+//     const userId = req.body.userId; 
+
+//     if (resumeId) {
+//         const { data, error } = await supabase
+//             .from('resumes')
+//             .update({
+//                 skills: analysisResult.skills?.technical || [], 
+//                 experience_years: getExperienceYearsFromAnalysis(analysisResult), 
+//                 suggested_jobs: matchedJobs 
+//             })
+//             .eq('id', resumeId);
+
+//         if (error) {
+//             console.error("שגיאה בעדכון Supabase:", error);
+//             throw new Error(`שגיאה בעדכון מסד הנתונים: ${error.message}`);
+//         }
+//         console.log("✅ Resume record updated in Supabase.");
+//     } else {
+//         console.warn("No resumeId provided in request body. Skipping Supabase update for skills, experience, and suggested_jobs.");
+//     }
+
+//     res.json({ 
+//         success: true, 
+//         analysis: analysisResult, 
+//         matchedJobs: matchedJobs 
+//     });
+
+//   } catch (err: any) {
+//     console.error("שגיאה בניתוח קורות חיים או התאמת משרות:", err);
+//     res.status(500).json({ success: false, message: err.message || 'שגיאת שרת פנימית בניתוח קורות חיים' });
+//   }
+// };
+
+
 export const handleResumeAnalysis = async (req: Request, res: Response) => {
   if (!req.file) return res.status(400).json({ message: "חסר קובץ" });
 
   try {
-    console.log('----------- Starting resume analysis and job matching -----------');
-    
+    console.log('file:', req.file);
+    console.log('body:', req.body);
+    console.log('----------- Starting resume analysis -----------');
+
     const text = await parseResumeText(req.file.buffer, req.file.mimetype);
-    console.log('Parsed resume text (first 200 chars):', text.slice(0, 200));
+    console.log('Parsed resume text:', text);
 
-    const jsonStringFromAI = await analyzeResume(text); 
-    if (!jsonStringFromAI) {
-        throw new Error("ניתוח קורות חיים לא הצליח להחזיר נתונים מה-AI.");
-    }
-    const analysisResult = JSON.parse(jsonStringFromAI);
-
-    const allJobs = await jobService.getAllJobs();
-    console.log(`Fetched ${allJobs.length} available jobs.`);
-
-    const matchedJobs = performJobMatching(analysisResult, allJobs);
-    console.log(`Found ${matchedJobs.length} matching jobs.`);
-
-    const resumeId = req.body.resumeId;
-    const userId = req.body.userId; 
-
-    if (resumeId) {
-        const { data, error } = await supabase
-            .from('resumes')
-            .update({
-                skills: analysisResult.skills?.technical || [], 
-                experience_years: getExperienceYearsFromAnalysis(analysisResult), 
-                suggested_jobs: matchedJobs 
-            })
-            .eq('id', resumeId);
-
-        if (error) {
-            console.error("שגיאה בעדכון Supabase:", error);
-            throw new Error(`שגיאה בעדכון מסד הנתונים: ${error.message}`);
-        }
-        console.log("✅ Resume record updated in Supabase.");
-    } else {
-        console.warn("No resumeId provided in request body. Skipping Supabase update for skills, experience, and suggested_jobs.");
-    }
-
-    res.json({ 
-        success: true, 
-        analysis: analysisResult, 
-        matchedJobs: matchedJobs 
-    });
+    const feedback = await analyzeResume(text);
+    console.log('AI feedback:', feedback);
+    
+    res.json({ success: true, analysis: feedback });
 
   } catch (err: any) {
-    console.error("שגיאה בניתוח קורות חיים או התאמת משרות:", err);
-    res.status(500).json({ success: false, message: err.message || 'שגיאת שרת פנימית בניתוח קורות חיים' });
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
