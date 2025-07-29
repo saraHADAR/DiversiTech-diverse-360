@@ -15,6 +15,7 @@ import { backdropClasses } from "@mui/material";
 import LinkPreview from "./LinkPreview";
 import { ForumMessage } from "../forumMessageTypes";
 import { MessageSquareMore } from "lucide-react";
+import { ms } from "date-fns/locale";
 
 
 
@@ -276,13 +277,28 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                           }}
                           dangerouslySetInnerHTML={{ __html: msg.content }}
                         />
-
                       )}
+                      {msg.ammuntOffThteadMessegase > 0 && (
+                        <button
+                        onClick={() => openTread(msg)}
+                          style={{
+                            textAlign: "center",
+                            marginTop: "8px",
+                            padding: "6px 12px",
+                            backgroundColor: "transparent",
+                            borderRadius: "15px",
+                            color: "#8a8a8aff",
+                            cursor: "pointer",
+                            fontSize: "0.9rem",
+                            transition: "all 0.2s ease",
+                          }}>
+                            ◞ {msg.ammuntOffThteadMessegase} תשובות
+                        </button>)}
                       {previewUrl && <LinkPreview url={previewUrl} />}
                       {msg.file_url && msg.file_name && (
                         <FilePreviewMessage fileUrl={msg.file_url} fileName={msg.file_name} />
                       )}
-                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1)&&(
+                      {!isOwnMessage && hoveredMessageId === msg.id && !(index === arr.length - 1) &&(
                         <div
                           style={{
                             position: "absolute",
@@ -312,7 +328,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
                           </div>
 
                         </div>)}
-                      {!isOwnMessage && index === arr.length - 1 && (
+                      {!isOwnMessage && index === arr.length - 1 && msg.ammuntOffThteadMessegase === 0  &&(
                         <button
                           onClick={() => openTread(msg)}
                           style={{

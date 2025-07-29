@@ -11,21 +11,26 @@ interface ThreadMessagesProps {
   forumMessage: {
     id: string;
     content: string;
+    ammuntOffThteadMessegase: number;
   };
-   onClose: () => void;
+  onClose: () => void;
 }
 
 export default function ThreadMessages({ forumMessage, onClose }: ThreadMessagesProps) {
   const { data: users = [] } = useGetAllUsersQuery();
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
+  useEffect(() => {
+    setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
+  }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
 
   const {
     data: threadMessages = [],
     isLoading,
     error,
     refetch,
-  } = useGetAllThreadMessagesByForumMessageIdQuery(forumMessage.id?? "");
+  } = useGetAllThreadMessagesByForumMessageIdQuery(forumMessage.id ?? "");
 
   const getSenderName = (id: string) => {
     const user = users.find((u) => u.id === id);
@@ -34,13 +39,13 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
 
   const [now, setNow] = useState(Date.now());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  
-    const handleDraftChange = (forumId: string, newContent: string) => {
-      setDrafts((prev) => ({
-        ...prev,
-        [forumId]: newContent,
-      }));
-    };
+
+  const handleDraftChange = (forumId: string, newContent: string) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [forumId]: newContent,
+    }));
+  };
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(interval);
@@ -51,11 +56,11 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   }, [threadMessages]);
 
   if (isLoading) return <p>טוען הודעות משורשרות...</p>;
-   if (error) return <p>שגיאה בטעינת הודעות</p>;
+  if (error) return <p>שגיאה בטעינת הודעות</p>;
 
   return (
-    <div   style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
-        
+    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+
       <div
         style={{
           padding: "1rem",
@@ -68,7 +73,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
           boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
         }}
       >
-         <button
+        <button
           onClick={onClose}
           style={{
             position: "absolute",
@@ -121,12 +126,25 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
           }}
           dangerouslySetInnerHTML={{ __html: forumMessage?.content }}
         />
+        <div
+          style={{
+            textAlign: "center",
+            marginTop: "8px",
+            padding: "6px 12px",
+            backgroundColor: "transparent",
+            borderRadius: "15px",
+            color: "#8a8a8aff",
+            cursor: "pointer",
+            fontSize: "0.9rem",
+            transition: "all 0.2s ease",
+          }}
+        >____________________________ {ammuntOffThteadMessegase2}  תשובות ____________________________</div>
 
         {/* תגובות */}
         {threadMessages.length === 0 ? (
           <p style={{ textAlign: "center", color: "#777" }}>אין תגובות עדיין</p>
         ) : (
-         [...threadMessages]
+          [...threadMessages]
             .sort((a, b) => new Date(a.send_at).getTime() - new Date(b.send_at).getTime())
             .map((msg, index, arr) => {
               const isOwnMessage = msg.sender_id === currentUser?.id;
@@ -232,13 +250,17 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
 
         <div ref={messagesEndRef} />
       </div>
-       <ThreadMessageInput
-       forumMessageId={forumMessage.id}
-          onMessageSent={() => {
-            handleDraftChange(forumMessage.id, "");
-            refetch();
-          }}
-      /> 
+      <ThreadMessageInput
+        forumMessageId={forumMessage.id}
+        onMessageSent={() => {
+          handleDraftChange(forumMessage.id, "");
+          refetch();
+        }}
+        ammuntOffThteadMessegase={forumMessage.ammuntOffThteadMessegase}
+        setAmmuontOffThteadMessegase={(ammunt) => {
+          setAmmuntOffThteadMessegase2(ammunt);
+        }}
+      />
     </div>
   );
 }

@@ -7,13 +7,16 @@ import TextFormatting from "../forumMessage/components/TextFormatting";
 import EmojiPicker from "emoji-picker-react";
 import FilePreview from "../forumMessage/components/FilePreview";
 import { useAddThreadMessageMutation } from "features/ThreadMessages/ThreadMessagesApi";
+import { useUpdateForumMessageMutation } from "features/forumMessage/forumMessageApi";
 
 interface ThreadMessageInputProps {
   forumMessageId: string;
   onMessageSent?: () => void;
+  ammuntOffThteadMessegase: number;
+  setAmmuontOffThteadMessegase: (ammunt: number) => void;
 }
 
-export default function ThreadMessageInput({ forumMessageId, onMessageSent }: ThreadMessageInputProps) {
+export default function ThreadMessageInput({ forumMessageId, onMessageSent, ammuntOffThteadMessegase ,setAmmuontOffThteadMessegase}: ThreadMessageInputProps) {
   const [messageHtml, setMessageHtml] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
@@ -23,10 +26,10 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent }: Th
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
-
+  const [updateForumMessage] = useUpdateForumMessageMutation()
   const [addThreadMessage] = useAddThreadMessageMutation();
   const user = useSelector((state: RootState) => state.auth.user);
-
+  const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(ammuntOffThteadMessegase);
   const contentRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -106,6 +109,17 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent }: Th
       setMessageHtml(newHtml);
     }
   };
+  useEffect(() => {
+  setAmmuntOffThteadMessegase2(ammuntOffThteadMessegase);
+}, [forumMessageId, ammuntOffThteadMessegase]);
+
+  const handleUpdate = async () => {
+  const updatedAmmunt = ammuntOffThteadMessegase2 + 1;
+  setAmmuntOffThteadMessegase2(updatedAmmunt);
+  await updateForumMessage({ id: forumMessageId, ammuntOffThteadMessegase: updatedAmmunt });
+  setAmmuontOffThteadMessegase(updatedAmmunt);
+  console.log("עדכון מספר ההודעות המשורשרות בוצע בהצלחה",updatedAmmunt);
+};
 
   const sendMessage = async () => {
     if ((!messageHtml.trim() && !selectedFile) || !user?.id) return;
@@ -117,15 +131,16 @@ export default function ThreadMessageInput({ forumMessageId, onMessageSent }: Th
       formData.append("file", selectedFile);
     }
     for (const [key, val] of formData.entries()) {
-  console.log(`${key}:`, val, "→ typeof:", typeof val);
-}
+      console.log(`${key}:`, val, "→ typeof:", typeof val);
+    }
 
     try {
-     for (const pair of formData.entries()) {
-  console.log(pair[0] + ": " + pair[1]);
-}
+      for (const pair of formData.entries()) {
+        console.log(pair[0] + ": " + pair[1]);
+      }
       await addThreadMessage(formData).unwrap();
-console.log("הודעה משורשרת נשלחה בהצלחה");
+      console.log("הודעה משורשרת נשלחה בהצלחה");
+      handleUpdate();
       setMessageHtml("");
       contentRef.current!.innerHTML = "";
       setSelectedFile(null);

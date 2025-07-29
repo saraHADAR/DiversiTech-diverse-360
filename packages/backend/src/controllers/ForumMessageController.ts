@@ -47,6 +47,7 @@ export const addForumMessage = async (req: Request, res: Response) => {
       file_name,
       file_type,
       sent_at: new Date().toISOString(),
+      ammuntOffThteadMessegase: 0, // Assuming this is initialized to 0
     });
     io.emit("newMessage", newMessage);
 
@@ -148,6 +149,7 @@ export const uploadAudio = async (req: Request, res: Response) => {
       file_name,
       file_type,
       sent_at: new Date().toISOString(),
+      ammuntOffThteadMessegase: 0, // Assuming this is initialized to 0
     });
     io.emit("newMessage", newMessage)
     res.status(201).json(newMessage);

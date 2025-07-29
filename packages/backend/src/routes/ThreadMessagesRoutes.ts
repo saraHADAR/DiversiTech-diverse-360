@@ -19,4 +19,4 @@ router.get('/forumMessage/:forumMessageId', getAllThreadMessagesByForumMessageId
 router.get('/:id', getThreadMessageById);
 router.put('/:id', updateThreadMessage);
 
-export default router
+export default router;

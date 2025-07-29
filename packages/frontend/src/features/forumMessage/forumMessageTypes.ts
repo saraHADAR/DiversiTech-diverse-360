@@ -7,5 +7,6 @@ export interface ForumMessage {
   updated_at: string | null;
   file_url: string | null;
   file_name?: string | null;
+  ammuntOffThteadMessegase: number;
 }
 
