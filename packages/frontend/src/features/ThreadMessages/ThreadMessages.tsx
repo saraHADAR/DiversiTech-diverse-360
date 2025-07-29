@@ -62,7 +62,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   if (error) return <p>שגיאה בטעינת הודעות</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "92vh" }}>
+  <div style={{ display: "flex", flexDirection: "column", height: "92vh", width: "100%" }}>
 
       <div
         style={{
@@ -141,7 +141,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
             fontSize: "0.9rem",
             transition: "all 0.2s ease",
           }}
-        >____________________________ {ammuntOffThteadMessegase2}  תשובות ____________________________</div>
+        >_______________ {ammuntOffThteadMessegase2}  תשובות   _______________</div>
 
         {/* תגובות */}
         {threadMessages.length === 0 ? (
@@ -190,7 +190,7 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
                           width: "36px",
                           height: "36px",
                           borderRadius: "50%",
-                          backgroundColor: !groupWithPrevious ? "#007bff" : "transparent",
+                          backgroundColor: !groupWithPrevious ? "#442063" : "transparent",
                           color: "#fff",
                           display: "flex",
                           alignItems: "center",

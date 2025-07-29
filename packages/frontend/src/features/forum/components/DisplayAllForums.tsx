@@ -17,7 +17,7 @@ import { log } from "node:console";
 interface DisplayAllForumsProps {
   onSelectForum: (forum: Forum) => void;
   userAcademicCycleId: string;
-   onClose: () => void;
+  onClose: () => void;
 }
 interface CustomJwtPayload {
   role: string;
@@ -27,7 +27,7 @@ interface CustomJwtPayload {
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   onSelectForum,
   userAcademicCycleId,
-   onClose,
+  onClose,
 }) => {
   const [forums, setForums] = useState<Forum[]>([]);
   const [offset, setOffset] = useState(0);
@@ -35,6 +35,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const { data: users = [] } = useGetAllUsersQuery();
+  const [selectedForumId, setSelectedForumId] = useState<string | null>(null);
+  const [hoveredForumId, setHoveredForumId] = useState<string | null>(null);
 
   const [limit, setLimit] = useState(() => {
     const saved = localStorage.getItem("forumLimit");
@@ -61,7 +63,7 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     setOffset(0);
     if (!userId || !userRole) return;
     trigger({ limit: limit, offset: 0, userId: userId, userRole: userRole });
-  }, [trigger, userId, userRole,limit]);
+  }, [trigger, userId, userRole, limit]);
 
   // useEffect(() => {
   //   if (pageData?.data) {
@@ -74,34 +76,35 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
   //     setTotalCount(pageData.total);
   //   }
   // }, [pageData]);
-useEffect(() => {
-  if (pageData?.data) {
-    setForums((prev) => {
-      const updated = pageData.data.map((incomingForum) => {
-        const existing = prev.find((f) => f.id === incomingForum.id);
-        return existing ? { ...existing, ...incomingForum } : incomingForum;
+  useEffect(() => {
+    if (pageData?.data) {
+      setForums((prev) => {
+        const updated = pageData.data.map((incomingForum) => {
+          const existing = prev.find((f) => f.id === incomingForum.id);
+          return existing ? { ...existing, ...incomingForum } : incomingForum;
+        });
+        setTotalCount(pageData.total);
+
+        const merged = [
+          ...updated,
+          ...prev.filter((f) => !updated.some((u) => u.id === f.id)),
+        ];
+
+        return merged;
       });
-
-      const merged = [
-        ...updated,
-        ...prev.filter((f) => !updated.some((u) => u.id === f.id)),
-      ];
-
-      return merged;
-    });
-  }
-}, [pageData]);
+    }
+  }, [pageData]);
 
   useEffect(() => {
     if (userRole === "manager") setIsAdmin(true);
   }, [userRole]);
-useEffect(() => {
-  localStorage.setItem("forumLimit", limit.toString());
-}, [limit]);
+  useEffect(() => {
+    localStorage.setItem("forumLimit", limit.toString());
+  }, [limit]);
 
-useEffect(() => {
-  localStorage.setItem("forumOffset", offset.toString());
-}, [offset]);
+  useEffect(() => {
+    localStorage.setItem("forumOffset", offset.toString());
+  }, [offset]);
 
 
   const enriched = useMemo(() => {
@@ -136,7 +139,10 @@ useEffect(() => {
   };
 
   const handleForumClick = async (forum: Forum) => {
+
+    setSelectedForumId(forum.id);
     onClose();
+
     if (!userId) return;
     const now = new Date().toISOString();
     try {
@@ -164,67 +170,91 @@ useEffect(() => {
 
 
   return (
-    <div>
-      <TextField
-        variant="outlined"
-        placeholder="חפש פורום..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        fullWidth
-        sx={{
-          "& .MuiOutlinedInput-root": {
-            borderRadius: "30px",
+    <>
+
+      <div>
+        <TextField
+          variant="outlined"
+          placeholder="חפש פורום..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          fullWidth
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              borderRadius: "30px",
+              backgroundColor: "#f0f0f0",
+              paddingRight: "10px",
+              paddingLeft: "10px",
+              "& fieldset": {
+                borderColor: "#442063",
+              },
+              "&:hover fieldset": {
+                borderColor: "#6c3483",
+              },
+              "&.Mui-focused fieldset": {
+                borderColor: "#442063",
+                borderWidth: "2px",
+              },
+            },
+            input: {
+              textAlign: "right",
+              fontFamily: "Arial",
+            },
+            mb: 2,
+          }}
+        />
+        <div
+          style={{
+            maxHeight: "500px",
+            overflowY: "auto",
+            border: "1px solid #ccc",
+            padding: "10px",
+            borderRadius: "8px",
             backgroundColor: "#f0f0f0",
-            paddingRight: "10px",
-            paddingLeft: "10px",
-            "& fieldset": {
-              borderColor: "#442063",
-            },
-            "&:hover fieldset": {
-              borderColor: "#6c3483",
-            },
-            "&.Mui-focused fieldset": {
-              borderColor: "#442063",
-              borderWidth: "2px",
-            },
-          },
-          input: {
-            textAlign: "right",
-            fontFamily: "Arial",
-          },
-          mb: 2,
-        }}
-      />
-      <div
-        style={{
-          maxHeight: "500px",
-          overflowY: "auto",
-          border: "1px solid #ccc",
-          padding: "10px",
-          borderRadius: "8px",
-          backgroundColor: "#f0f0f0",
-        }}
-      >
-        {enriched.map(({ forum, hasUnread }) => (
-          <div
-            key={forum.id}
-            onClick={() => handleForumClick(forum)}
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flexDirection: "column",
-              cursor: "pointer",
-              padding: "12px",
-              marginBottom: "10px",
-              backgroundColor: "#ffffff",
-              border: "1px solid #ccc",
-              borderRadius: "8px",
-              transition: "background-color 0.3s",
-              minHeight: "100px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            direction: "ltr",
+          }}
+        >
+          {enriched.map(({ forum, hasUnread }) => (
+            <div
+              onClick={() => handleForumClick(forum)}
+              onMouseEnter={() => setHoveredForumId(forum.id)}
+              onMouseLeave={() => setHoveredForumId(null)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                cursor: "pointer",
+                padding: "12px",
+                marginBottom: "10px",
+                backgroundColor:
+                  selectedForumId === forum.id
+                    ? "#bdaacf"
+                    : hoveredForumId === forum.id
+                      ? "#d8cee5"
+                      : "transparent",
+                border: "none",
+                borderRadius: "8px",
+                transition: "background-color 0.3s",
+                minHeight: "60px",
+                justifyContent: "flex-end",
+                gap: "12px",
+              }}
+            >
+
+              <div>
+                <h3
+                  style={{
+                    fontWeight: hasUnread ? "bold" : "normal",
+                    margin: "0 0 5px",
+                    fontSize: "18px",
+                  }}
+                >
+                  {shortenText(forum.title)}
+                </h3>
+                <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
+                  {forum.description}
+                </p>
+              </div>
+              {/* האייקון משמאל */}
               <div
                 style={{
                   width: "32px",
@@ -243,32 +273,32 @@ useEffect(() => {
                 {forum.icon}
               </div>
 
-              <div>
-                <h3
-                  style={{
-                    fontWeight: hasUnread ? "bold" : "normal",
-                    margin: "0 0 5px",
-                    fontSize: "18px",
-                  }}
-                >
-                  {shortenText(forum.title)}
-                </h3>
-                <p style={{ margin: 0, fontSize: "14px", color: "#555" }}>
-                  {forum.description}
-                </p>
-              </div>
             </div>
-          </div>
-        ))}
 
-        {forums.length < totalCount && (
-          <button onClick={handleLoadMore} style={{ marginTop: 10 }}>
-            טען עוד
-          </button>
-        )}
-      </div>
-    </div>
+          ))}
 
+          {
+            forums.length < totalCount && (
+              <button onClick={handleLoadMore} style={{
+                marginTop: 10,
+                padding: "0.75rem 1.25rem",
+                borderRadius: "30px",
+                fontSize: "1rem",
+                color: "#fff",
+                backgroundColor: "#442063",
+                textAlign: "right",
+                fontFamily: "Arial",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+                width: "90%",
+                cursor: "pointer"
+              }}>
+                טען עוד
+              </button>
+            )
+          }
+        </div >
+      </div >
+    </>
   )
 
 }
