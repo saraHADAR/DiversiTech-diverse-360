@@ -161,8 +161,12 @@ function App() {
       <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
       <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
       {/* פוטר מוצג רק אם לא בדף פורומים */}
-      {!(location.pathname === '/ForumPage' || location.pathname.startsWith('/forums')) && (
-        <footer>
+{!(
+  location.pathname === '/ForumPage' ||
+  location.pathname.startsWith('/ForumPage/') ||
+  location.pathname.startsWith('/forums')
+) && (
+          <footer>
           <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
         </footer>
       )}
