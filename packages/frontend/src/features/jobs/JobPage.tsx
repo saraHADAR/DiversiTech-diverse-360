@@ -52,7 +52,7 @@ const JobPage: React.FC = () => {
     setFilteredJobs(allJobs);
     setPage(1);
   }
-}, [allJobs]);
+}, [allJobs, filteredJobs]);
 
  
   useEffect(() => {
