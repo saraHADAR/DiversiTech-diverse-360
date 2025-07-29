@@ -8,5 +8,6 @@ export interface ForumMessage {
   file_url: string | null;
   file_name: string | null;
   file_type:string | null;
+  ammuntOffThteadMessegase: number;
 }
 
