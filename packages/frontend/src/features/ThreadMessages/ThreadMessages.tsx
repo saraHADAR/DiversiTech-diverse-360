@@ -23,7 +23,8 @@ export default function ThreadMessages({ forumMessage, onClose }: ThreadMessages
   const [ammuntOffThteadMessegase2, setAmmuntOffThteadMessegase2] = useState(forumMessage.ammuntOffThteadMessegase);
   useEffect(() => {
     setAmmuntOffThteadMessegase2(forumMessage.ammuntOffThteadMessegase);
-  }, [forumMessage.id]);
+  }, [forumMessage.id, forumMessage.ammuntOffThteadMessegase]);
+
 
   const {
     data: threadMessages = [],
