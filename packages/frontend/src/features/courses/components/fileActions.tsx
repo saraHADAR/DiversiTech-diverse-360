@@ -315,8 +315,31 @@ const VideoReveal = () => {
         )}
 
         {/* Main content */}
-        <div style={{ flex: 1, padding: isSmallMobile ? "0.5rem" : mobile ? "1rem" : "2rem", width: "100%", marginTop: mobile ? 32 : 0, background: mobile ? "transparent" : undefined, paddingBottom: 0 }}>
-          <h2 style={{ fontSize: isSmallMobile ? "1.3rem" : "2rem", marginBottom: isSmallMobile ? "0.5rem" : "1rem", color: "#333" }}>
+        <div style={{ flex: 1, padding: isSmallMobile ? "0.5rem" : mobile ? "1rem" : "2rem", width: "100%", marginTop: mobile ? (isSmallMobile ? 100 : 120) : 0, background: mobile ? "transparent" : undefined, paddingBottom: 0 }}>
+          {/* כפתור חזור לקורסים במובייל */}
+          {mobile && (
+            <button
+              onClick={() => navigate(-1)}
+              style={{
+                color: "white",
+                border: "none",
+                padding: isSmallMobile ? "6px 12px" : "8px 14px",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontSize: isSmallMobile ? "0.85rem" : "0.9rem",
+                backgroundColor: "#6d3c98",
+                marginBottom: "0.5rem",
+                marginTop: "0.3rem",
+                width: "auto",
+                maxWidth: isSmallMobile ? "140px" : "160px",
+                alignSelf: "flex-start",
+              }}
+            >
+              ← חזור לקורסים
+            </button>
+          )}
+          
+          <h2 style={{ fontSize: isSmallMobile ? "1.3rem" : "2rem", marginBottom: isSmallMobile ? "0.3rem" : "0.5rem", color: "#333" }}>
             {course.title}
           </h2>
 
@@ -324,7 +347,7 @@ const VideoReveal = () => {
             fontSize: isSmallMobile ? "0.95rem" : "1.1rem",
             color: "#444",
             lineHeight: "1.5",
-            marginBottom: isSmallMobile ? "0.7rem" : "1.5rem",
+            marginBottom: isSmallMobile ? "0.3rem" : "0.5rem",
             width: "90%",
           }}>
             {course.description}
@@ -336,7 +359,7 @@ const VideoReveal = () => {
             margin: mobile ? (isSmallMobile ? "8px auto 0 auto" : "auto") : 0,
             marginLeft: mobile ? 0 : "24px",
             marginRight: 0,
-            marginTop: mobile ? (isSmallMobile ? "8px" : "32px") : 0,
+            marginTop: mobile ? (isSmallMobile ? "16px" : "24px") : 0,
             overflow: isSmallMobile ? "visible" : "hidden",
             borderRadius: "12px",
             position: "relative",
@@ -433,7 +456,7 @@ const VideoReveal = () => {
 
           {/* כפתור תגובות יוצג תמיד, עם עיצוב אחיד */}
           {mobile ? (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 32 }}>
               <button
                 onClick={toggleDrawer(true)}
                 aria-label="תגובות"
