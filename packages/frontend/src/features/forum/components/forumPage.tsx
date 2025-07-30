@@ -460,7 +460,8 @@ export default function ForumPage() {
             boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
           }}
         >
-          <div style={{ marginBottom: "1rem" }}>
+          {userRole== "manager" && (
+        <div style={{ marginBottom: "1rem" }}>
             <Button
               onClick={() => setShowForm(true)}
               fullWidth
@@ -479,6 +480,9 @@ export default function ForumPage() {
               צור פורום חדש
             </Button>
           </div>
+
+          )}
+  
 
           <DisplayAllForums
             onSelectForum={handleSelectForum}
