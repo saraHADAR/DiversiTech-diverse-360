@@ -52,6 +52,8 @@ function App() {
   const { isLoggedIn, user } = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch();
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const [isNavHidden, setIsNavHidden] = React.useState(false);
+  const lastScrollTop = React.useRef(0);
 
   const isLoginModal = location.pathname === '/login';
   const isSignupModal = location.pathname === '/signup';
@@ -61,6 +63,17 @@ function App() {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       setIsScrolled(scrollTop > 65); // 65px הוא גובה הניווט
+      
+      // הסתרת/הצגת הנאב לפי כיוון הגלילה
+      if (scrollTop > lastScrollTop.current && scrollTop > 100) {
+        // גלילה למטה - הסתר את הנאב
+        setIsNavHidden(true);
+      } else if (scrollTop < lastScrollTop.current) {
+        // גלילה למעלה - הצג את הנאב
+        setIsNavHidden(false);
+      }
+      
+      lastScrollTop.current = scrollTop;
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -77,25 +90,27 @@ function App() {
   return (
     <>
       <nav className={
-        location.pathname === '/about'
+        (location.pathname === '/about'
           ? 'main-nav about-nav'
           : location.pathname.startsWith('/admin')
             ? 'main-nav admin-nav'
-            : location.pathname.startsWith('/courses')
+            : location.pathname.startsWith('/courses/') && location.pathname !== '/courses'
               ? 'main-nav white-nav'
               : ['/jobs', '/ForumPage', '/'].includes(location.pathname)
                 ? `main-nav transparent${isScrolled ? ' scrolled' : ''}`
-                : `main-nav${isScrolled ? ' scrolled' : ''}`
+                : `main-nav${isScrolled ? ' scrolled' : ''}`) + (isNavHidden ? ' hidden' : '')
       }>
         <div className="nav-top-row">
           <Link to="/" style={{ position: 'absolute', right: 40, top: 3, zIndex: 1000 }}>
             <img src="/logo.png" alt="Logo" style={{ height: 60 }} />
           </Link>
           {isLoggedIn && (
-            <ProfileMenu />
+            <button onClick={handleLogout} style={{ position: 'absolute', left: 20, top: 12, zIndex: 1000, color: "white", fontSize: "0.9rem" }}>התנתק</button>
           )}
           {isLoggedIn && (
-            <button onClick={handleLogout} style={{ position: 'absolute', left: 20, top: 3, zIndex: 1000, color: "white" }}>התנתק</button>
+            <div style={{ position: 'absolute', left: 85, top: 3, zIndex: 1000 }}>
+              <ProfileMenu />
+            </div>
           )}
         </div>
         <div className="nav-bottom-row">
@@ -169,16 +184,17 @@ function App() {
       </main>
       <Modal title="" isOpen={isLoginModal} onClose={() => navigate('/')}> <LogInPage /> </Modal>
       <Modal title="" isOpen={isSignupModal} onClose={() => navigate('/')}> <SignUpPage /> </Modal>
-      {/* פוטר מוצג רק אם לא בדף פורומים */}
-      {!(
+      {/* פוטר מוצג רק אם לא בדף פורומים ולא בדף קורס בודד */}
+      {!((
         location.pathname === '/ForumPage' ||
         location.pathname.startsWith('/ForumPage/') ||
-        location.pathname.startsWith('/forums')
-      ) && (
-          <footer>
-            <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
-          </footer>
-        )}
+        location.pathname.startsWith('/forums') ||
+        (location.pathname.startsWith('/courses/') && location.pathname !== '/courses')
+      )) && (
+        <footer>
+          <EmailIcon style={{ verticalAlign: 'middle' }} /> avigail@diversitech.org.il | DiversiTech אביגיל מיכלסון - מנכ"לית
+        </footer>
+      )}
       <ToastContainer />
       <ErrorModal />
     </>
