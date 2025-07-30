@@ -322,6 +322,7 @@ const AboutPage: React.FC = () => {
               borderRadius: 2,
               textAlign: "right",
               width: "100%",
+              top: "20px"
             }}
           >
             <Stack spacing={4}>
