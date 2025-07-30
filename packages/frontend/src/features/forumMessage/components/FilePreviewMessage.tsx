@@ -151,7 +151,9 @@ const FilePreviewMessage = ({ fileUrl, fileName }: FilePreviewMessageProps) => {
             padding: 0,
           }}
         >
-          {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+          {isPlaying ? <Pause size={22} style={{ color: "black" }}
+ /> : <Play size={22} style={{ color: "black" }}
+/>}
         </button>
 
         <div

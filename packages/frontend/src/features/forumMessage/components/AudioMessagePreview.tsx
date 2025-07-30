@@ -131,6 +131,7 @@ export default function AudioMessagePreview({
         type="button"
         onClick={togglePlay}
         style={{
+          
           background: "none",
           border: "none",
           cursor: "pointer",
@@ -140,7 +141,9 @@ export default function AudioMessagePreview({
           padding: 0,
         }}
       >
-        {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+        {isPlaying ? <Pause size={22} style={{ color: "black" }}
+ /> : <Play size={22} style={{ color: "black" }}
+/>}
       </button>
 
       <div
