@@ -48,6 +48,9 @@ const HostagesTickerEmbed: React.FC = () => {
         textAlign: "center",
         mt: 2,
         mb: 2,
+        display: {
+      xs: "none", 
+      sm: "block"}
       }}
     />
   );

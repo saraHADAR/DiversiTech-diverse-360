@@ -19,7 +19,7 @@ const ResumeMatchModal: React.FC<ResumeMatchModalProps> = ({ onClose, onJobsSugg
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [analyzeSuccess, setAnalyzeSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<ResumeAnalysisResult | null>(null); 
+  const [analysisResult, setAnalysisResult] = useState<string | null>(null); 
   const resultRef = useRef<HTMLDivElement>(null);
   const [matchedJobs, setMatchedJobs] = useState<Job[]>([]); 
 
@@ -302,11 +302,11 @@ const ResumeMatchModal: React.FC<ResumeMatchModalProps> = ({ onClose, onJobsSugg
           </pre>
           
           <h5 style={{ marginTop: '1.5rem', color: '#5b2d7a', fontSize: '1.1rem', fontWeight: 'bold' }}>כישורים טכניים שזוהו:</h5>
-          <p style={{ fontSize: '1rem', color: '#666' }}>{analysisResult.skills?.technical?.join(', ') || 'לא זוהו'}</p>
+          {/* <p style={{ fontSize: '1rem', color: '#666' }}>{analysisResult.skills?.technical?.join(', ') || 'לא זוהו'}</p>
           
           <h5 style={{ marginTop: '1rem', color: '#5b2d7a', fontSize: '1.1rem', fontWeight: 'bold' }}>פידבק כללי:</h5>
           <p style={{ fontSize: '1rem', color: '#666' }}>{analysisResult.overall_feedback?.structure_clarity || 'אין פידבק מבנה'}</p>
-          <p style={{ fontSize: '1rem', color: '#666' }}><strong>התאמה לפיתוח תוכנה:</strong> {analysisResult.overall_feedback?.suitability_for_software_dev || 'לא צוין'}</p>
+          <p style={{ fontSize: '1rem', color: '#666' }}><strong>התאמה לפיתוח תוכנה:</strong> {analysisResult.overall_feedback?.suitability_for_software_dev || 'לא צוין'}</p> */}
         </div>
       )}
 

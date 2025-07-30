@@ -217,6 +217,11 @@ export class JobController {
           ? JSON.parse(r.embedding)
           : r.embedding;
   
+        if (!Array.isArray(jobEmbedding) || !Array.isArray(resumeEmbedding)) {
+          console.warn("❗Embedding לא תקין", { jobEmbedding, resumeEmbedding, resumeId: r.id });
+          return null;
+        }
+  
         const score = cosineSimilarity(jobEmbedding, resumeEmbedding);
   
         return {
@@ -226,11 +231,11 @@ export class JobController {
           score
         };
       })
-      .filter(match => match.score > 0)
+      .filter((match): match is NonNullable<typeof match> => match !== null && match.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 10);
   
     res.json(matches);
   }
-}
+  }
 

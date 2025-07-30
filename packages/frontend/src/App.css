@@ -64,7 +64,7 @@ main {
   transition: font-size 0.3s ease;
 }
 
-/* ניווט סטיקי שקוף */
+/* ניווט סטיקי קבוע */
 .main-nav {
   position: fixed;
   top: 0;
@@ -83,6 +83,12 @@ main {
   direction: rtl;
   box-sizing: border-box;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease;
+}
+
+/* הסתרת הנאב בזמן גלילה */
+.main-nav.hidden {
+  transform: translateY(-100%);
 }
 
 /* ניווט עם תמונת רקע לניהול ואודות */
@@ -95,23 +101,6 @@ main {
   background-position: center !important;
   opacity: 1 !important;
   visibility: visible !important;
-}
-
-/* הגדרות ספציפיות לכל דף */
-.main-nav.about-nav {
-  background: linear-gradient(135deg, #361950 0%, #3c155c 60%, #291238 100%) !important;
-  /* background-image: url('/images/nav.png') !important; */
-  background-repeat: no-repeat !important;
-  background-size: cover !important;
-  background-position: center !important;
-}
-
-.main-nav.admin-nav {
-  background: linear-gradient(135deg, #361950 0%, #3c155c 60%, #291238 100%) !important;
-  /* background-image: url('/images/nav.png') !important; */
-  background-repeat: no-repeat !important;
-  background-size: cover !important;
-  background-position: center !important;
 }
 
 @media (max-width: 600px) {
@@ -386,5 +375,5 @@ code {
 .main-nav.white-nav a,
 .main-nav.white-nav button,
 .main-nav.white-nav span {
-  color: #fff !important;
+  color: #442063 !important;
 }

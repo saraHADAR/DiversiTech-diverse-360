@@ -26,7 +26,7 @@ const AdminPage = () => {
   };
 
   return (
-    <div style={{ marginTop: "50px" }}>
+    <div style={{ marginTop: "80px" }}>
       {/* רקע עם תמונת הניווט */}
       <div
         style={{
@@ -42,6 +42,7 @@ const AdminPage = () => {
           zIndex: 999,
         }}
       />
+
       <nav style={navStyle}>
         <NavLink
           to="jobs"

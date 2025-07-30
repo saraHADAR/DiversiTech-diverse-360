@@ -12,7 +12,9 @@ export const adminJobsApi = createApi({
     }),
 
     getMatchingCandidates: builder.query<
-      { id: string; name?: string; resumeUrl: string; score: number }[],
+      {
+        fullName: string; id: string; name?: string; resumeUrl: string; score: number 
+}[],
       string
     >({
       query: (jobId) => `/jobs/${jobId}/matching-candidates`,

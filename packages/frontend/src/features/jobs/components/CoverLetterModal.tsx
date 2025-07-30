@@ -1,101 +1,280 @@
-import React from "react";
-import CloseIcon from "@mui/icons-material/Close";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import GTranslateIcon from "@mui/icons-material/GTranslate";
+
+// import React, { useEffect, useState } from "react";
+// import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
+// import { printCoverLetter } from "../../../utils/printCoverLetter";
+// import { useUploadCoverLetterMutation } from "../resumeApi";
+// import { supabase } from "../../../config/supabaseConfig";
+// import { useSelector } from "react-redux";
+// import type { RootState } from "../../../app/store";
+
+
+
+// import CloseIcon from "@mui/icons-material/Close";
+// import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+// import GTranslateIcon from "@mui/icons-material/GTranslate";
+
+
+// interface CoverLetterModalProps {
+//   content: string;
+//   onClose: () => void;
+//   onChange: (newContent: string) => void;
+//   jobTitle: string;
+//   jobId: string;
+//   userId?: string;
+// }
+// const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
+//   content,
+//   onClose,
+//   onChange,
+//   jobTitle,
+//   jobId,
+//   userId,
+
+// }) => {
+//   const [uploadCoverLetter] = useUploadCoverLetterMutation();
+//   const currentUser = useSelector((state: RootState) => state.auth.user);
+//   const [internalUserId, setInternalUserId] = useState(userId || currentUser?.id || "");
+
+//   useEffect(() => {
+//     const fetchUser = async () => {
+//       if (!internalUserId) {
+//         try {
+//           const { data, error } = await supabase.auth.getSession();
+//           console.log("📦 Session info:", data?.session);
+
+//           if (data?.session?.user?.id) {
+//             setInternalUserId(data.session.user.id);
+//           } else {
+//             console.warn("⚠️ לא נמצא משתמש מחובר או סשן חסר:", error);
+//           }
+//         } catch (err) {
+//           console.error("❌ שגיאה בבדיקת הסשן:", err);
+//         }
+//       }
+//     };
+
+//     fetchUser();
+//   }, [internalUserId]);
+
+//   const sendCoverLetter = async () => {
+//     const uid = internalUserId.trim();
+//     console.log("🔍 מזהה משתמש פנימי:", uid);
+
+//     if (!jobId || !uid) {
+//       alert("⚠️ חסר מזהה משתמש או מזהה משרה – לא ניתן לשלוח מכתב.");
+//       return;
+//     }
+
+//     try {
+//       const blob = new Blob([`${content}`], { type: "application/pdf" });
+//       const file = new File([blob], "cover_letter.pdf", {
+//         type: "application/pdf",
+//       });
+
+//       const formData = new FormData();
+//       formData.append("file", file);
+//       formData.append("job_id", jobId);
+//       formData.append("user_id", uid);
+//       formData.append("summary_text", content.slice(0, 20));
+//       formData.append("cover_letter_url", content); // טקסט המכתב בשלמותו
+
+//       await uploadCoverLetter(formData).unwrap();
+//       alert("✅ המכתב נשלח בהצלחה!");
+//     } catch (error: any) {
+//       console.error("❌ שגיאה בשליחה:", error);
+//       alert("שגיאה בשליחת המכתב: " + error.message);
+//     }
+//   };
+
+//   return (
+//     <div
+//       style={{
+//         position: "fixed",
+//         top: 0,
+//         right: 0,
+//         bottom: 0,
+//         left: 0,
+//         backgroundColor: "rgba(0, 0, 0, 0.4)",
+//         display: "flex",
+//         justifyContent: "center",
+//         alignItems: "center",
+//         zIndex: 1000,
+//       }}
+//     >
+//       <div
+//         style={{
+//           backgroundColor: "white",
+//           borderRadius: "12px",
+//           width: "90%",
+//           maxWidth: "800px",
+//           maxHeight: "90vh",
+//           overflowY: "auto",
+//           padding: "2rem",
+//           position: "relative",
+//           direction: "rtl",
+//           fontFamily: "Heebo, sans-serif",
+//         }}
+//       >
+//         {/* כפתור סגירה */}
+//         <button
+//           onClick={onClose}
+//           style={{
+//             position: "absolute",
+//             top: "1rem",
+//             left: "1rem",
+//             background: "transparent",
+//             border: "none",
+//             cursor: "pointer",
+//           }}
+//         />
+//         <div style={{ display: "flex", gap: "1rem" }}>
+//           <PrimaryButton onClick={() => printCoverLetter(content, jobTitle)}>
+//             הדפס / תצוגה
+//           </PrimaryButton>
+//           <PrimaryButton onClick={onClose}>סגור</PrimaryButton>
+//           <PrimaryButton onClick={sendCoverLetter}>
+//             שליחת מכתב למשרה
+//           </PrimaryButton>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+// export default CoverLetterModal;
+
+
+import React, { useEffect, useState } from "react";
 import PrimaryButton from "../../../globalComponents/ui/PrimaryButton";
+import { printCoverLetter } from "../../../utils/printCoverLetter";
+import { useUploadCoverLetterMutation } from "../resumeApi";
+import { supabase } from "../../../config/supabaseConfig";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../../app/store";
+
 interface CoverLetterModalProps {
   content: string;
   onClose: () => void;
   onChange: (newContent: string) => void;
   jobTitle: string;
+  jobId: string;
+  userId?: string;
 }
+
 const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
   content,
   onClose,
   onChange,
   jobTitle,
+  jobId,
+  userId,
 }) => {
-  const handleCopy = () => {
-    navigator.clipboard.writeText(content);
+  const [uploadCoverLetter] = useUploadCoverLetterMutation();
+  const currentUser = useSelector((state: RootState) => state.auth.user);
+  const [internalUserId, setInternalUserId] = useState(userId || currentUser?.id || "");
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (!internalUserId) {
+        try {
+          const { data, error } = await supabase.auth.getSession();
+          console.log("📦 Session info:", data?.session);
+
+          if (data?.session?.user?.id) {
+            setInternalUserId(data.session.user.id);
+          } else {
+            console.warn("⚠️ לא נמצא משתמש מחובר או סשן חסר:", error);
+          }
+        } catch (err) {
+          console.error("❌ שגיאה בבדיקת הסשן:", err);
+        }
+      }
+    };
+
+    fetchUser();
+  }, [internalUserId]);
+
+  const sendCoverLetter = async () => {
+    const uid = internalUserId.trim();
+    console.log("🔍 מזהה משתמש פנימי:", uid);
+
+    if (!jobId || !uid) {
+      alert("⚠️ חסר מזהה משתמש או מזהה משרה – לא ניתן לשלוח מכתב.");
+      return;
+    }
+
+    try {
+      const blob = new Blob([], { type: "application/pdf" });
+      const file = new File([blob], "cover_letter.pdf", {
+        type: "application/pdf",
+      });
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("job_id", jobId);
+      formData.append("user_id", uid);
+      formData.append("summary_text", content.slice(0, 20));
+      formData.append("cover_letter_url", content); // טקסט המכתב בשלמותו
+
+      await uploadCoverLetter(formData).unwrap();
+      alert("✅ המכתב נשלח בהצלחה!");
+    } catch (error: any) {
+      console.error("❌ שגיאה בשליחה:", error);
+      alert("שגיאה בשליחת המכתב: " + error.message);
+    }
   };
+
   return (
     <div
       style={{
         position: "fixed",
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        backgroundColor: "rgba(0, 0, 0, 0.4)",
+        top: "0",
+        right: "0",
+        bottom: "0",
+        left: "0",
+        backgroundColor: "rgba(0,0,0,0.4)",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        zIndex: 1000,
+        zIndex: 999,
       }}
     >
       <div
         style={{
           backgroundColor: "white",
-          borderRadius: "12px",
-          width: "90%",
-          maxWidth: "800px",
-          maxHeight: "90vh",
-          overflowY: "auto",
           padding: "2rem",
-          position: "relative",
+          borderRadius: "12px",
+          width: "80%",
+          maxHeight: "80%",
+          overflowY: "auto",
           direction: "rtl",
-          fontFamily: "Heebo, sans-serif",
         }}
       >
-        {/* כפתור סגירה */}
-        <button
-          onClick={onClose}
+        <h2 style={{ marginBottom: "1rem" }}>טיוטת מכתב מקדים</h2>
+        <textarea
+          value={content}
+          onChange={(e) => onChange(e.target.value)}
           style={{
-            position: "absolute",
-            top: "1rem",
-            left: "1rem",
-            background: "transparent",
-            border: "none",
-            cursor: "pointer",
-          }}
-          aria-label="סגור"
-        >
-          <CloseIcon style={{ color: "#000", fontSize: 28 }} />
-        </button>
-        {/* כותרת */}
-        <h2 style={{ textAlign: "center", marginBottom: "1rem", fontSize: "1.5rem", color: "#442063" }}>
-          הצעה למכתב מקדים
-        </h2>
-        {/* טקסט המכתב */}
-        <div
-          style={{
-            backgroundColor: "#F6F6F6",
-            borderRadius: "8px",
+            width: "100%",
+            height: "200px",
             padding: "1rem",
-            whiteSpace: "pre-wrap",
-            textAlign: "right",
-            lineHeight: 1.6,
-            marginBottom: "1.5rem",
+            direction: "rtl",
+            fontSize: "16px",
+            lineHeight: "1.6",
+            marginBottom: "1rem",
           }}
-        >
-          {content}
-        </div>
-        {/* שורת כפתורים תחתונה - תרגום, העתקה */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "1rem",
-          }}
-        >
-          <PrimaryButton onClick={handleCopy}>
-            <ContentCopyIcon style={{ marginLeft: "0.5rem" }} />
-            העתקה
+        />
+        <div style={{ display: "flex", gap: "1rem" }}>
+          <PrimaryButton onClick={() => printCoverLetter(content, jobTitle)}>
+            הדפס / תצוגה
+          </PrimaryButton>
+          <PrimaryButton onClick={onClose}>סגור</PrimaryButton>
+          <PrimaryButton onClick={sendCoverLetter}>
+            שליחת מכתב למשרה
           </PrimaryButton>
         </div>
       </div>
     </div>
   );
 };
+
 export default CoverLetterModal;

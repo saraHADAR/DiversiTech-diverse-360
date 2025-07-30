@@ -1,3 +1,56 @@
+// import apiSlice from "../../app/apiSlice";
+
+// const resumeApi = apiSlice.injectEndpoints({
+//   endpoints: (builder) => ({
+//     uploadResume: builder.mutation<void, FormData>({
+//       query: (formData) => ({
+//         url: "/api/resumes/upload",
+//         method: "POST",
+//         body: formData,
+//       }),
+//       invalidatesTags: ["Resume"],
+//     }),
+
+//     getResumesByJob: builder.query<{ url: string }[], string>({
+//       query: (jobId) => `/resumes/${jobId}`,
+//       providesTags: ["Resume"],
+//     }),
+
+//     analyzeResume: builder.mutation<{ analysis: string }, FormData>({
+//       query: (formData) => ({
+//         url: "/api/analyze-resume",
+//         method: "POST",
+//         body: formData,
+//       }),
+//     }),
+
+// generateCoverLetter: builder.mutation<{ content:string }, FormData>({
+//   query: (formData) => ({
+//     url: '/api/coverLetter',
+//     method: 'POST',
+//     body: formData,
+//   }),
+
+  
+// })
+
+
+//   }),
+  
+  
+
+// });
+
+// export const {
+//   useUploadResumeMutation,
+//  // useGetResumesByJobQuery,
+//   useAnalyzeResumeMutation,
+//   useGenerateCoverLetterMutation,
+// } = resumeApi;
+
+// export default resumeApi;
+
+
 import apiSlice from "../../app/apiSlice";
 import { Job } from "../../types/jobsTypes"; // ודאי שהנתיב נכון
 
@@ -59,22 +112,32 @@ const resumeApi = apiSlice.injectEndpoints({
     }),
     
     // analyzeResume: נשתמש בגרסה המפורטת יותר שלך
-    analyzeResume: builder.mutation<{ analysis: ResumeAnalysisResult, matchedJobs: Job[] }, FormData>({
+    analyzeResume: builder.mutation<{ analysis: string, matchedJobs: Job[] }, FormData>({
       query: (formData) => ({
         url: "/api/analyze-resume",
         method: "POST",
         body: formData,
       }),
     }),
-    
-    // generateCoverLetter: נשאר זהה בשני הקבצים
+
+
     generateCoverLetter: builder.mutation<{ content: string }, FormData>({
       query: (formData) => ({
-        url: '/api/coverLetter',
-        method: 'POST',
+        url: "/api/coverLetter",
+        method: "POST",
         body: formData,
       }),
-    })
+    }),
+
+
+    uploadCoverLetter: builder.mutation<any, FormData>({
+      query: (formData) => ({
+        url: "/api/coverLetter/upload-cover-letter",
+        method: "POST",
+        body: formData,
+      }),
+    }),
+
   }),
 });
 
@@ -83,6 +146,7 @@ export const {
   useGetResumesByJobQuery,
   useAnalyzeResumeMutation,
   useGenerateCoverLetterMutation,
+  useUploadCoverLetterMutation,
 } = resumeApi;
 
 export default resumeApi;
