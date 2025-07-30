@@ -1,7 +1,6 @@
 
 import apiSlice from "../../app/apiSlice";
 import { Job } from "../../types/jobsTypes";
-
 const jobApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getAllJobs: builder.query<Job[], void>({
@@ -13,7 +12,6 @@ const jobApiSlice = apiSlice.injectEndpoints({
       query: (id) => `/jobs/${id}`,
       providesTags: ["Job"],
     }),
-
     createJob: builder.mutation<
       Job,
       Pick<Job, "title" | "description" | "location" | "requirements">
@@ -25,7 +23,6 @@ const jobApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Job"],
     }),
-
     updateJob: builder.mutation<Job, Job>({
       query: (updateJob) => ({
         url: `/jobs/${updateJob.id}`,
@@ -34,7 +31,6 @@ const jobApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Job"],
     }),
-
     deleteJob: builder.mutation<void, string>({
       query: (id) => ({
         url: `/jobs/${id}`,
@@ -79,7 +75,6 @@ const jobApiSlice = apiSlice.injectEndpoints({
     }),
   }),
 });
-
 export const {
 
   useGetJobsWithPaginationQuery,

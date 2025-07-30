@@ -42,8 +42,9 @@ export default function LogInPage() {
         },
         token: response.data.token,
       }));
- 
+     
       await logAuthEvent(response.data.user.id, 'login');
+      
   
       navigate('/');
     } catch (error: any) {
@@ -162,12 +163,27 @@ export default function LogInPage() {
     }
   };
 
+  const handleForgotPassword = async (email: string): Promise<string> => {
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      return data.message || 'אם כתובת המייל קיימת, נשלח קישור לאיפוס סיסמה';
+    } catch (e) {
+      return 'שגיאה בשליחת קישור איפוס סיסמה';
+    }
+  };
+
   return (
     <Box>
       <LogInForm
         onSubmit={handleLogIn}
         isLoading={loading}
         errorMessage={loginError}
+        onForgotPassword={handleForgotPassword}
       />
     </Box>
   );

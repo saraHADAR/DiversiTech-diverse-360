@@ -3,7 +3,7 @@ import { Job } from '../../../../src/types/jobsTypes';
 
 export const adminJobsApi = createApi({
   reducerPath: 'adminJobsApi',
-  baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3001' }),
+  baseQuery: fetchBaseQuery({ baseUrl: process.env.REACT_APP_API_URL }),
   tagTypes: ['AdminJob'],
   endpoints: (builder) => ({
     getJobs: builder.query<Job[], void>({
@@ -12,7 +12,9 @@ export const adminJobsApi = createApi({
     }),
 
     getMatchingCandidates: builder.query<
-      { id: string; name?: string; resumeUrl: string; score: number }[],
+      {
+        fullName: string; id: string; name?: string; resumeUrl: string; score: number 
+}[],
       string
     >({
       query: (jobId) => `/jobs/${jobId}/matching-candidates`,

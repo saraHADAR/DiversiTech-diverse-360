@@ -6,6 +6,7 @@ import { MapPin, Clock, Briefcase } from 'lucide-react';
 import { Job } from '../../../../types/jobsTypes';
 // ייבוא פונקציה שמחזירה טקסט של זמן
 import { getTimeAgo } from '../../../../utils/jobUtils';
+
 interface JobDetailsProps {
   job: Job;
 }
@@ -34,4 +35,5 @@ return (
     </div>
   );
 };
+
 export default JobDetails;

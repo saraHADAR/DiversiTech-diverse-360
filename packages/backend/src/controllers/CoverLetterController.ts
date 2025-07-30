@@ -20,6 +20,7 @@ export const generateCoverLetter = async (
     }
 
     const coverLetter = await generateCoverLetterFromResume(file.buffer, job);
+    
     return res.status(200).json({ content: coverLetter });
   } catch (err: any) {
     console.error("שגיאה ביצירת מכתב מקדים:", err);

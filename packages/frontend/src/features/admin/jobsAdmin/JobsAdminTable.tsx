@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconButton, Tooltip, Chip } from '@mui/material';
+import { IconButton, Tooltip, Chip, Dialog, DialogContent } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -25,7 +25,7 @@ const JobsAdminCards: React.FC = () => {
   const [editingJob, setEditingJob] = useState<Job | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [jobIdToDelete, setJobIdToDelete] = useState<string | null>(null);
-  const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null); // ✅ הוספה
+  const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null);
 
   const handleOpenDeleteDialog = (jobId: string) => {
     setJobIdToDelete(jobId);
@@ -93,14 +93,14 @@ const JobsAdminCards: React.FC = () => {
                 <p><strong>תיאור:</strong> {job.description?.slice(0, 50)}...</p>
                 <p><strong>דרישות:</strong> {job.requirements?.slice(0, 50)}...</p>
 
-                <p>
+                <div>
                   <strong>סטטוס:</strong>{' '}
                   {job.isActive ? (
                     <Chip label="פעילה" color="success" size="small" />
                   ) : (
                     <Chip label="לא פעילה" color="default" size="small" />
                   )}
-                </p>
+                </div>
 
                 <p>
                   <strong>סוג משרה:</strong>{' '}
@@ -188,12 +188,23 @@ const JobsAdminCards: React.FC = () => {
         afterDelete={() => { }}
       />
 
-      {selectedJobForMatch && (
-        <SmartMatchingResults
-          jobId={selectedJobForMatch.id}
-          onClose={() => setSelectedJobForMatch(null)}
-        />
-      )}
+      {/* מודאל של מועמדים מתאימים */}
+      <Dialog
+        open={Boolean(selectedJobForMatch)}
+        onClose={() => setSelectedJobForMatch(null)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ style: { borderRadius: 12, padding: 16 } }}
+      >
+        <DialogContent style={{ padding: 0 }}>
+          {selectedJobForMatch && (
+            <SmartMatchingResults
+              jobId={selectedJobForMatch.id}
+              onClose={() => setSelectedJobForMatch(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

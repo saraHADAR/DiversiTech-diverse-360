@@ -28,4 +28,11 @@ export async function uploadFileToBucket(
   return filePath;
 }
 
+export async function deleteFileFromBucket(bucket: string, filePath: string): Promise<void> {
+  const { error } = await supabase.storage
+    .from(bucket)
+    .remove([filePath]);  // remove מקבל מערך של נתיבים
+
+  if (error) throw error;
+}
 
