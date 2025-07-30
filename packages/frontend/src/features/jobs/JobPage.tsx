@@ -310,10 +310,10 @@ const JobPage: React.FC = () => {
           </div>
 
           <div className="jobpage-buttons">
-            <button onClick={() => setShowSuggestions(true)} className="suggest-cv-button">
+            {/* <button onClick={() => setShowSuggestions(true)} className="suggest-cv-button">
               <Sparkles size={18} color="white" />
               <span>התאם לי משרות</span>
-            </button>
+            </button> */}
 
             <button onClick={() => setShowSavedJobs(!showSavedJobs)} className="saved-jobs-button">
               <Bookmark size={20} color="white" />
