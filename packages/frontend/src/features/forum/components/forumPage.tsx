@@ -460,7 +460,7 @@ export default function ForumPage() {
             boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
           }}
         >
-          {userRole== "manager" && (
+          {userRole=== "manager" && (
         <div style={{ marginBottom: "1rem" }}>
             <Button
               onClick={() => setShowForm(true)}
