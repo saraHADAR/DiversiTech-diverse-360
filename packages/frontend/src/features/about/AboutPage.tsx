@@ -285,6 +285,7 @@ const AboutPage: React.FC = () => {
           fontFamily: "'Heebo', sans-serif",
         }}
       >
+
         {/* רקע נוסף עם תמונת הניווט */}
         <div
           style={{
@@ -303,7 +304,7 @@ const AboutPage: React.FC = () => {
         <Stack
           className="about-page"
           sx={{
-            mt: { xs: "80px", md: "100px" },
+            mt: { xs: "100px", md: "120px" },
             maxWidth: 900,
             mx: "auto",
             px: { xs: 2, md: 0 },
