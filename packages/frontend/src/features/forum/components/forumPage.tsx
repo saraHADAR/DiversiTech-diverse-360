@@ -332,6 +332,7 @@ import { useLazyGetAllForumsQuery } from "../fourmApi"; // path might vary
 interface CustomJwtPayload {
   role: string;
   userId: string;
+  id: string;
 }
 
 export default function ForumPage() {
@@ -348,8 +349,10 @@ export default function ForumPage() {
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     userRole = decoded.role;
-    decodedUserId = decoded.userId;
-    console.log("userId", decoded.userId);
+    decodedUserId = decoded.userId|| decoded.id; 
+    console.log( decoded);
+    console.log("userId", decodedUserId);
+ 
   }
 
   const { data: messages = [], isLoading: isLoadingMessages } =
