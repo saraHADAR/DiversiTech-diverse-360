@@ -42,7 +42,6 @@ import { logFeatureClick } from 'features/admin/components/logFeatureClick';
 
 import JobDetailsPage from 'features/jobs/components/JobDetailsPage';
 import { ErrorModal } from 'rateLimiter/ErrorModal';
-import NotificationForm from 'features/notifications/components/NotificationForm';
 import { logAuthEvent } from 'features/auth/components/AuthEvent';
 
 
@@ -174,10 +173,6 @@ function App() {
               <Route path="carousels" element={<CarouselAdmin />} />
               <Route path="projectsAdmin" element={<ProjectsAdmin />} />
               <Route path="users" element={<UsersList />} />
-              <Route path="notifications" element={<NotificationForm onSubmit={(data) => {
-                console.log('Data submitted:', data);
-              }} />
-              } />
             </Route>
           )}
         </Routes>
