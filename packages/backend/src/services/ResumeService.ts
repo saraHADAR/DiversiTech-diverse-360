@@ -118,8 +118,10 @@ function isNumberArray(arr: any): arr is number[] {
     return Array.isArray(arr) && arr.every(num => typeof num === 'number');
 }
 
-export const handleUpload = async (req: Request, file: Express.Multer.File, userId?: string) => { // <-- שינוי חתימת הפונקציה
+export const handleUpload = async (req: Request, file: Express.Multer.File, userId?: string) => {
+    // console.log('📥 Uploaded by user:', req.user);
     console.log("----------- Starting file upload -----------");
+    console.log("🔐 userId received in handleUpload:", userId);
     const jobId = req.body.job_id;
     const wantsEmail = req.body.wantsEmail === 'true';
 
@@ -181,13 +183,30 @@ export const handleUpload = async (req: Request, file: Express.Multer.File, user
         user_id: userId, // <-- שמירת ה-userId
         file_name: file.originalname,
         wants_email: wantsEmail,
-        user_name: userName, // <-- שמירת שם המשתמש
-        user_email: userEmail, // <-- שמירת אימייל המשתמש
     };
 
+    // try {
+    //     console.log("📄 Attempting to insert resume into DB. Payload:");
+    //     console.log(JSON.stringify(newResume, null, 2));
+    //     const { error } = await supabase.from('resumes').insert([newResume]);
+    //     if (error) throw error;
+    //     console.log("✅ Resume inserted into DB");
+    // } catch (e) {
+    //     console.error("❌ Error inserting resume:", e);
+    //     throw new Error("שגיאה בשמירת פרטי קורות החיים במסד הנתונים.");
+    //     console.log(JSON.stringify(e, null, 2));
+    // }
     try {
+        console.log("📄 Attempting to insert resume into DB. Payload:");
+        console.log(JSON.stringify(newResume, null, 2));
+
         const { error } = await supabase.from('resumes').insert([newResume]);
-        if (error) throw error;
+
+        if (error) {
+            console.error("❌ Supabase insert error:", JSON.stringify(error, null, 2));
+            throw error;
+        }
+
         console.log("✅ Resume inserted into DB");
     } catch (e) {
         console.error("❌ Error inserting resume:", e);

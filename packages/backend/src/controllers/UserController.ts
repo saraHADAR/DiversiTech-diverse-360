@@ -26,16 +26,12 @@ export class UserController {
       if (!isPasswordValid)
         return res.status(401).json({ success: false, message: "אימייל או סיסמה שגויים" });
 
-      // const token = jwt.sign(
-      //   {  role: user.role, email: user.email },
-      //   process.env.JWT_SECRET as string,
-      //   { expiresIn: "1d" }
-      // );
       const token = jwt.sign(
-        { id: user.id, role: user.role, email: user.email }, // הוסף את השדה 'id'
+        {  role: user.role, email: user.email },
         process.env.JWT_SECRET as string,
         { expiresIn: "1d" }
       );
+
       res.cookie("token", token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -66,10 +62,8 @@ export class UserController {
       const users = await userService.getAllUsers();
       res.json({ success: true, data: users });
     } catch (error: unknown) {
-      res.status(500).json({
-        success: false, message: error instanceof Error ?
-          error.message : "Unknown error"
-      });
+      res.status(500).json({ success: false, message: error instanceof Error ? 
+        error.message : "Unknown error" });
     }
   }
 
@@ -97,46 +91,46 @@ export class UserController {
     }
   }
 
-  async createUser(req: Request, res: Response) {
-    console.log("📥 Received POST request:", req.body);
-    try {
-      const {
-        firstName,
-        lastName,
-        email,
-        password,
-        phone,
-        createdAt = new Date().toISOString(),
-      } = req.body;
+async createUser(req: Request, res: Response) {
+  console.log("📥 Received POST request:", req.body);
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      phone,
+      createdAt = new Date().toISOString(),
+    } = req.body;
 
-      const existingUser = await userService.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      await userService.createUser({
-        firstName,
-        lastName,
-        email,
-        password: hashedPassword,
-        phone,
-        role: 'student', // Default role, can be changed later
-        createdAt: new Date()
-      });
-
-
-      res.status(201).json({
-        success: true,
-        message: `המשתמש ${firstName} נוצר בהצלחה`,
-      });
-
-    } catch (error) {
-      console.error("Error in createUser:", error);
-      res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
+    const existingUser = await userService.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ success: false, message: "אימייל כבר קיים" });
     }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await userService.createUser({
+  firstName,
+  lastName,
+  email,
+  password: hashedPassword,
+  phone,
+   role: 'student', // Default role, can be changed later
+  createdAt: new Date()
+});
+
+
+    res.status(201).json({
+      success: true,
+      message: `המשתמש ${firstName} נוצר בהצלחה`,
+    });
+
+  } catch (error) {
+    console.error("Error in createUser:", error);
+    res.status(500).json({ success: false, message: "אירעה שגיאה ביצירת המשתמש" });
   }
+}
 
 
   async updateUser(req: Request, res: Response) {
@@ -151,20 +145,20 @@ export class UserController {
     }
   }
   async getAllEmails(req: Request, res: Response) {
-    try {
-      const { data, error } = await supabase.from("users").select("email");
-      if (error) throw error;
-      const emails = data?.map(user => user.email) || [];
-      res.json({ success: true, emails });
-    } catch (error: unknown) {
-      console.log("שגיאת קונטרולר:", error);
-      res.status(500).json({
-        success: false,
-        message: error instanceof Error ? error.message : "Unknown error"
-      });
-    }
+  try {
+    const { data, error } = await supabase.from("users").select("email");
+    if (error) throw error;
+    const emails = data?.map(user => user.email) || [];
+    res.json({ success: true, emails });
+  } catch (error: unknown) {
+    console.log("שגיאת קונטרולר:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: error instanceof Error ? error.message : "Unknown error" 
+    });
   }
-  async importUsers(req: MulterRequest, res: Response) {
+}
+async importUsers(req: MulterRequest, res: Response) {
     try {
       if (!req.file) {
         return res.status(400).json({ success: false, message: "לא הועלה קובץ" });
@@ -269,10 +263,8 @@ export class UserController {
         return res.status(404).json({ success: false, message: "User not found" });
       res.json({ success: true, message: "User deleted" });
     } catch (error: unknown) {
-      res.status(500).json({
-        success: false, message: error instanceof Error
-          ? error.message : "Unknown error"
-      });
+      res.status(500).json({ success: false, message: error instanceof Error 
+        ? error.message : "Unknown error" });
     }
   }
 }

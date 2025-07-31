@@ -21,7 +21,5 @@ export interface Resume {
     embedding?: number[]; 
     user_id?: string;
     file_name?: string;
-    wants_email?: boolean; 
-    user_name: string;     // שם המשתמש שהעלה את קורות החיים
-    user_email: string;    // אימייל המשתמש שהעלה את קורות החיים
+    wants_email?: boolean;
 }
