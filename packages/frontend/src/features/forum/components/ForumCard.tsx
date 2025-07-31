@@ -73,17 +73,17 @@ const [go3,setGo3]=useState(false)
   return (
     <div style={{boxShadow:" 0 4px 10px rgba(0, 0, 0, 0.3)",padding: 0 }}>
       <div style={{ display: "flex", gap: 0 , flexDirection: "column"}}>
-        <button style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go1?"#d8cee5":"white"}} 
+        <button style={{color: "black", width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go1?"#d8cee5":"white"}} 
         onClick={() =>{ setEditing(true)}}
         onMouseEnter={() => setGo1(true)}
         onMouseLeave={() => setGo1(false)}
         >עריכה</button>
-        <button  style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go2?"#d8cee5":"white"}} 
+        <button  style={{color: "black",width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go2?"#d8cee5":"white"}} 
          onClick={() => setDeleting(true)}
         onMouseEnter={() => setGo2(true)}
         onMouseLeave={() => setGo2(false)}
          >מחיקה</button>
-        <button  style={{width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go3?"#d8cee5":"white"}} 
+        <button  style={{color: "black",width:"100px", height:"20px",borderRadius:"0px",backgroundColor:go3?"#d8cee5":"white"}} 
         onClick={() => setShowPopup(true)}
         onMouseEnter={() => setGo3(true)}
         onMouseLeave={() => setGo3(false)}

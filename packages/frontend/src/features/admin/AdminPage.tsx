@@ -26,7 +26,7 @@ const AdminPage = () => {
   };
 
   return (
-    <div style={{ marginTop: "50px" }}>
+    <div style={{ marginTop: "80px" }}>
       {/* רקע עם תמונת הניווט */}
       <div
         style={{
@@ -42,6 +42,7 @@ const AdminPage = () => {
           zIndex: 999,
         }}
       />
+
       <nav style={navStyle}>
         <NavLink
           to="jobs"
@@ -91,14 +92,6 @@ const AdminPage = () => {
           onMouseOut={handleMouseOut}
         >
           אנליטיקות
-        </NavLink>
-        <NavLink
-          to="notifications"
-          style={({ isActive }) => getLinkStyle(isActive)}
-          onMouseOver={handleMouseOver}
-          onMouseOut={handleMouseOut}
-        >
-          הודעות למשתמשים
         </NavLink>
       </nav>
 

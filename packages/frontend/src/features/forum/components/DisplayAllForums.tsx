@@ -22,6 +22,7 @@ interface DisplayAllForumsProps {
 interface CustomJwtPayload {
   role: string;
   userId: string;
+  id: string;
 }
 
 const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
@@ -49,8 +50,8 @@ const DisplayAllForums: React.FC<DisplayAllForumsProps> = ({
     userId: string | null = null;
   if (token) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
-    userRole = decoded.role;
-    userId = decoded.userId;
+    userRole = decoded.role||"student";
+    userId = decoded.userId|| decoded.id ;
   }
 
   const [trigger, { data: pageData, isLoading: loadingPage, error: pageError }] = useLazyGetAllForumsQuery();

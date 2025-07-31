@@ -63,29 +63,31 @@ const resumeApi = apiSlice.injectEndpoints({
             query: (jobId) => `/resumes/${jobId}`,
             providesTags: ["Resume"],
         }),
-        // analyzeResume: builder.mutation<{ analysis: string, matchedJobs: Job[] }, FormData>({
-        //     query: (formData) => ({
-        //         url: "/api/analyze-resume",
-        //         method: "POST",
-        //         body: formData,
-        //     }),
-        // }),
-        analyzeResume: builder.mutation<{ analysis: ResumeAnalysisResult, matchedJobs: Job[] }, FormData>({
+
+        analyzeResume: builder.mutation<{ analysis: string, matchedJobs: Job[] }, FormData>({
             query: (formData) => ({
                 url: "/api/analyze-resume",
                 method: "POST",
                 body: formData,
             }),
         }),
+
         generateCoverLetter: builder.mutation<{ content: string }, FormData>({
             query: (formData) => ({
                 url: '/api/coverLetter',
                 method: 'POST',
                 body: formData,
             }),
+        }),
+        uploadCoverLetter: builder.mutation<any, FormData>({
+            query: (formData) => ({
+                url: "/api/coverLetter/upload-cover-letter",
+                method: "POST",
+                body: formData,
+            }),
         })
     }),
-})
+});
 
 export const {
     useUploadResumeMutation,
@@ -93,6 +95,7 @@ export const {
     useGetResumesByJobQuery,
     useAnalyzeResumeMutation,
     useGenerateCoverLetterMutation,
+    useUploadCoverLetterMutation,
 } = resumeApi;
 
 export default resumeApi;

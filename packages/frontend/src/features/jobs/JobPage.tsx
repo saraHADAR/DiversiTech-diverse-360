@@ -44,10 +44,16 @@ const JobPage: React.FC = () => {
     };
   }, [location.pathname, userId, addAnalytics]);
 
-  useEffect(() => {
+ useEffect(() => {
+  const sameLength = filteredJobs.length === allJobs.length;
+  const sameContent = filteredJobs.every((job, i) => job.id === allJobs[i]?.id);
+
+  if (!sameLength || !sameContent) {
     setFilteredJobs(allJobs);
     setPage(1);
-  }, [allJobs]);
+  }
+}, [allJobs, filteredJobs]);
+
  
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -304,10 +310,10 @@ const JobPage: React.FC = () => {
           </div>
 
           <div className="jobpage-buttons">
-            <button onClick={() => setShowSuggestions(true)} className="suggest-cv-button">
+            {/* <button onClick={() => setShowSuggestions(true)} className="suggest-cv-button">
               <Sparkles size={18} color="white" />
               <span>התאם לי משרות</span>
-            </button>
+            </button> */}
 
             <button onClick={() => setShowSavedJobs(!showSavedJobs)} className="saved-jobs-button">
               <Bookmark size={20} color="white" />

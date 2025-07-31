@@ -16,6 +16,8 @@ import LinkPreview from "./LinkPreview";
 import { ForumMessage } from "../forumMessageTypes";
 import { MessageSquareMore } from "lucide-react";
 import { ms } from "date-fns/locale";
+import React from "react";
+
 
 
 
@@ -191,7 +193,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
             const previewUrl = urlMatch?.[0];
 
             return (
-              <>
+              <React.Fragment key={msg.id}>
             {msg.is_deleted ? (
   <div
     key={msg.id}
@@ -445,7 +447,7 @@ export default function ForumMessages({ forum, onSelectForumMessage }: ForumMess
               </div>
 )}
 
-            </>
+            </React.Fragment >
 
             );
           })}

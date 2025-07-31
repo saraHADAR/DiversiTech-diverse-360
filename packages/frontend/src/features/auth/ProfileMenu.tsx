@@ -55,7 +55,21 @@ console.log('user:', user);
         aria-expanded={open ? 'true' : undefined}
       >
         {isLoggedIn && user?.firstName ? (
-  <Avatar className="profile-avatar">{user.firstName}</Avatar>
+  <Avatar 
+    className="profile-avatar" 
+    sx={{ 
+      bgcolor: 'white', 
+      color: '#4a148c', 
+      fontWeight: 'bold',
+      border: '2px solid #4a148c',
+      fontFamily: "'Heebo', sans-serif",
+      width: 45,
+      height: 45,
+      fontSize: '1.5rem'
+    }}
+  >
+    {user.firstName.charAt(0)}
+  </Avatar>
 ) : (
   <AccountCircleIcon fontSize="medium" />
 )}
