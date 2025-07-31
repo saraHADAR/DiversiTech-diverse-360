@@ -1,14 +1,15 @@
+
 import React, { useState } from 'react';
 import { IconButton, Tooltip, Chip, Dialog, DialogContent } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-
 import { useGetJobsQuery } from './adminJobsApi';
 import { Job } from '../../../types/jobsTypes';
 import EditJobModal from './EditJobModal';
 import Card from '../../../globalComponents/ui/Card';
 import DeleteJobDialog from './DeleteJobDialog';
+import ViewApplicantsModal from './ViewApplicantsModal';
 import SmartMatchingResults from '../SmartMatchingResults';
 
 const JobsAdminCards: React.FC = () => {
@@ -35,6 +36,22 @@ const JobsAdminCards: React.FC = () => {
   const handleCloseDeleteDialog = () => {
     setJobIdToDelete(null);
     setDeleteDialogOpen(false);
+  };
+
+  const [isViewApplicantsModalOpen, setIsViewApplicantsModalOpen] = useState(false);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [selectedJobTitle, setSelectedJobTitle] = useState('');
+
+  const handleOpenViewApplicantsModal = (jobId: string, jobTitle: string) => {
+    setSelectedJobId(jobId);
+    setSelectedJobTitle(jobTitle);
+    setIsViewApplicantsModalOpen(true);
+  };
+
+  const handleCloseViewApplicantsModal = () => {
+    setIsViewApplicantsModalOpen(false);
+    setSelectedJobId(null);
+    setSelectedJobTitle('');
   };
 
   if (isLoading) return <p>טוען משרות...</p>;
@@ -144,7 +161,7 @@ const JobsAdminCards: React.FC = () => {
 
                 <Tooltip title="צפייה במועמדות">
                   <IconButton
-                    onClick={() => console.log('צפייה במועמדות', job.id)}
+                    onClick={() => handleOpenViewApplicantsModal(job.id, job.title)} // <-- זהו המיקום הנכון היחיד של הקריאה לפונקציה זו!
                     style={{
                       color: '#6c757d',
                       backgroundColor: '#f8f9fa',
@@ -154,6 +171,7 @@ const JobsAdminCards: React.FC = () => {
                     <VisibilityIcon />
                   </IconButton>
                 </Tooltip>
+
                 <Tooltip title="התאמה חכמה עם AI">
                   <IconButton
                     onClick={() => setSelectedJobForMatch(job)}
@@ -188,25 +206,35 @@ const JobsAdminCards: React.FC = () => {
         afterDelete={() => { }}
       />
 
-      {/* מודאל של מועמדים מתאימים */}
-      <Dialog
-        open={Boolean(selectedJobForMatch)}
-        onClose={() => setSelectedJobForMatch(null)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ style: { borderRadius: 12, padding: 16 } }}
-      >
-        <DialogContent style={{ padding: 0 }}>
-          {selectedJobForMatch && (
+      {/* מודל צפייה במועמדות */}
+      {isViewApplicantsModalOpen && selectedJobId && (
+        <ViewApplicantsModal
+          open={isViewApplicantsModalOpen}
+          onClose={handleCloseViewApplicantsModal}
+          jobId={selectedJobId}
+          jobTitle={selectedJobTitle}
+        />
+      )}
+
+      {/* תוצאות התאמה חכמה - דיאלוג מעוצב */}
+      {selectedJobForMatch && (
+        <Dialog
+          open={Boolean(selectedJobForMatch)}
+          onClose={() => setSelectedJobForMatch(null)}
+          maxWidth="md"
+          fullWidth
+          PaperProps={{ style: { borderRadius: 12, padding: 16 } }}
+        >
+          <DialogContent style={{ padding: 0 }}>
             <SmartMatchingResults
               jobId={selectedJobForMatch.id}
               onClose={() => setSelectedJobForMatch(null)}
             />
-          )}
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
+
     </>
   );
 };
-
 export default JobsAdminCards;

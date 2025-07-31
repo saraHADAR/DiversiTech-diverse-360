@@ -16,15 +16,34 @@ export const userService = {
     return (data as User[]) || [];
   },
 
-  async getUserById(id: string): Promise<User | null> {
-    const { data, error } = await supabase
-      .from("users")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-    if (error) throw error;
-    return data as User | null;
-  },
+  // async getUserById(id: string): Promise<User | null> {
+  //   const { data, error } = await supabase
+  //     .from("users")
+  //     .select("*")
+  //     .eq("id", id)
+  //     .maybeSingle();
+  //   if (error) throw error;
+  //   return data as User | null;
+  // },
+      getUserById: async (userId: string) => {
+        console.log(`[UserService] Attempting to fetch user with ID: ${userId}`);
+        const { data, error } = await supabase
+            .from('users') // ודא שזה שם טבלת המשתמשים הנכון שלך
+            .select('id, firstName, lastName, email')
+            .eq('id', userId)
+            .single();
+
+        if (error) {
+            console.error(`[UserService] Error fetching user ${userId}:`, error.message);
+            return null;
+        }
+        if (!data) {
+            console.warn(`[UserService] No user found for ID: ${userId}`);
+            return null;
+        }
+        console.log(`[UserService] User found:`, data);
+        return data;
+    },
 
   async getUserByEmail(email: string): Promise<User | null> {
     const { data, error } = await supabase
